@@ -3102,7 +3102,7 @@
   <div class="card">
     <div class="section-head" style="margin-bottom:6px;">
       <h2 class="section-title">앱 버전 · 업데이트 확인</h2>
-      <span class="section-note" id="appVersionLabel">v1.2.5</span>
+      <span class="section-note" id="appVersionLabel">v1.2.6</span>
     </div>
     <p class="settings-desc">새 버전이 나와도 저절로 바뀌지 않아요. 아래 버튼으로 확인하고, 원할 때만 업데이트할 수 있어요. 업데이트해도 이 폰에 저장된 기록은 그대로 남아요.</p>
     <div class="settings-btn-row">
@@ -5606,6 +5606,33 @@
     render();
   });
 
+  // Swipe left/right on main calendar card to switch months
+  const calCardEl = document.querySelector('section[aria-label="월간 매출 달력"]');
+  if (calCardEl) {
+    let sx = 0, sy = 0, swiping = false;
+    calCardEl.addEventListener("touchstart", (ev) => {
+      if (ev.touches.length !== 1) return;
+      sx = ev.touches[0].clientX;
+      sy = ev.touches[0].clientY;
+      swiping = true;
+    }, { passive: true });
+    calCardEl.addEventListener("touchend", (ev) => {
+      if (!swiping || !ev.changedTouches.length) return;
+      swiping = false;
+      const dx = ev.changedTouches[0].clientX - sx;
+      const dy = ev.changedTouches[0].clientY - sy;
+      if (Math.abs(dx) < 52 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+      if (dx < 0) {
+        viewMonth++;
+        if (viewMonth > 12) { viewMonth = 1; viewYear++; }
+      } else {
+        viewMonth--;
+        if (viewMonth < 1) { viewMonth = 12; viewYear--; }
+      }
+      render();
+    }, { passive: true });
+  }
+
   if ($("toggleCalSummaryBtn") && $("calTopSummary")) {
     $("toggleCalSummaryBtn").addEventListener("click", () => {
       calSummaryOpen = !calSummaryOpen;
@@ -7732,7 +7759,7 @@
 
   // ── 앱 버전 · 선택적 업데이트 ────────────────────────────────────────────
   // 버전을 올릴 때는 이 값과 version.json, sw.js의 버전을 함께 바꿉니다.
-  const APP_VERSION = "1.2.5";
+  const APP_VERSION = "1.2.6";
   const UPDATE_DISMISS_KEY = "dl_update_dismissed";
   const VERSION_URL = "./version.json";
   let latestRemoteVersion = "";
