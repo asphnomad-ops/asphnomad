@@ -3050,7 +3050,7 @@
   <div class="card">
     <div class="section-head" style="margin-bottom:6px;">
       <h2 class="section-title">앱 버전 · 업데이트 확인</h2>
-      <span class="section-note" id="appVersionLabel">v1.1.9</span>
+      <span class="section-note" id="appVersionLabel">v1.2.0</span>
     </div>
     <p class="settings-desc">새 버전이 나와도 저절로 바뀌지 않아요. 아래 버튼으로 확인하고, 원할 때만 업데이트할 수 있어요. 업데이트해도 이 폰에 저장된 기록은 그대로 남아요.</p>
     <div class="settings-btn-row">
@@ -3140,6 +3140,18 @@
     <div class="day-ride-bar" id="dayRideBar" style="display:none;"></div>
 
     <div class="day-entries" id="dayEntries"></div>
+
+    <div class="day-memo-box" id="dayMemoBox" style="margin-top:10px;background:var(--fill);border-radius:14px;padding:10px 12px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+        <span style="font-size:12px;font-weight:700;color:var(--text);">이날 메모 <span style="font-weight:500;color:var(--quiet);">(성과와 별도)</span></span>
+        <span id="dayMemoStatus" style="font-size:11px;font-weight:700;color:#10B981;"></span>
+      </div>
+      <textarea class="input" id="dayMemoInp" rows="2" placeholder="날씨, 특이사항, 컨디션 등 자유롭게 기록" style="min-height:54px;padding:8px 10px;font-size:13px;line-height:1.45;resize:vertical;margin-bottom:7px;"></textarea>
+      <div style="display:flex;gap:6px;justify-content:flex-end;">
+        <button class="settings-btn" id="dayMemoDelBtn" type="button" style="display:none;min-height:32px;padding:0 12px;font-size:12px;color:#DC2626;">삭제</button>
+        <button class="settings-btn primary" id="dayMemoSaveBtn" type="button" style="min-height:32px;padding:0 14px;font-size:12px;">메모 저장</button>
+      </div>
+    </div>
 
     <div class="sheet-actions">
       <button class="btn-primary" id="dayAddBtn" type="button">
@@ -4177,7 +4189,7 @@
         )].slice(0, 4);
         dotsHtml = `<div class="cal-dots">${promoPlats.map((p) => `<span class="cal-dot" style="background:${getPlatColor(p)}"></span>`).join("")}</div>`;
       }
-      const hasMemoDot = !!(dayData && dayData.items.some((x) => String(x.memo || "").trim() !== ""));
+      const hasMemoDot = !!(getDayMemo(dateStr) || (dayData && dayData.items.some((x) => String(x.memo || "").trim() !== "")));
       const memoDotHtml = hasMemoDot ? `<span class="cal-memo-dot" title="메모 있음" aria-label="메모 있음"></span>` : "";
 
       cellsHtml += `
@@ -4789,7 +4801,7 @@
             )].slice(0, 4);
             dotsHtml = `<div class="cal-dots">${promoPlats.map((p) => `<span class="cal-dot" style="background:${getPlatColor(p)}"></span>`).join("")}</div>`;
           }
-          const hasMemoDot = !!(dd && dd.items.some((x) => String(x.memo || "").trim() !== ""));
+          const hasMemoDot = !!(getDayMemo(ds) || (dd && dd.items.some((x) => String(x.memo || "").trim() !== "")));
           const memoDotHtml = hasMemoDot ? `<span class="cal-memo-dot" title="메모 있음" aria-label="메모 있음"></span>` : "";
 
           cells += `
@@ -5177,14 +5189,57 @@
     }).join("");
   }
 
+  const DAY_MEMO_PREFIX = "dl_day_memo_";
+  function getDayMemo(dateStr) {
+    if (!dateStr) return "";
+    return (localStorage.getItem(DAY_MEMO_PREFIX + dateStr) || "").trim();
+  }
+  function saveDayMemo(dateStr, text) {
+    if (!dateStr) return;
+    const t = String(text || "").trim();
+    if (t) localStorage.setItem(DAY_MEMO_PREFIX + dateStr, t);
+    else localStorage.removeItem(DAY_MEMO_PREFIX + dateStr);
+  }
+
   function openDayModal(dateStr) {
     renderDayModal(dateStr);
+    const dm = getDayMemo(dateStr);
+    if ($("dayMemoInp")) $("dayMemoInp").value = dm;
+    if ($("dayMemoStatus")) $("dayMemoStatus").textContent = "";
+    if ($("dayMemoDelBtn")) $("dayMemoDelBtn").style.display = dm ? "inline-flex" : "none";
     $("dayModal").classList.add("open");
   }
 
   function closeDayModal() {
     selectedDayStr = null;
     $("dayModal").classList.remove("open");
+  }
+
+  if ($("dayMemoSaveBtn")) {
+    $("dayMemoSaveBtn").addEventListener("click", () => {
+      if (!selectedDayStr) return;
+      const val = ($("dayMemoInp")?.value || "").trim();
+      saveDayMemo(selectedDayStr, val);
+      if ($("dayMemoDelBtn")) $("dayMemoDelBtn").style.display = val ? "inline-flex" : "none";
+      if ($("dayMemoStatus")) {
+        $("dayMemoStatus").textContent = val ? "저장됨!" : "지워짐";
+        setTimeout(() => { if ($("dayMemoStatus")) $("dayMemoStatus").textContent = ""; }, 1800);
+      }
+      render();
+    });
+  }
+  if ($("dayMemoDelBtn")) {
+    $("dayMemoDelBtn").addEventListener("click", () => {
+      if (!selectedDayStr) return;
+      saveDayMemo(selectedDayStr, "");
+      if ($("dayMemoInp")) $("dayMemoInp").value = "";
+      $("dayMemoDelBtn").style.display = "none";
+      if ($("dayMemoStatus")) {
+        $("dayMemoStatus").textContent = "삭제됨";
+        setTimeout(() => { if ($("dayMemoStatus")) $("dayMemoStatus").textContent = ""; }, 1800);
+      }
+      render();
+    });
   }
 
   function renderPlatChips(selectedName) {
@@ -7462,7 +7517,7 @@
 
   // ── 앱 버전 · 선택적 업데이트 ────────────────────────────────────────────
   // 버전을 올릴 때는 이 값과 version.json, sw.js의 버전을 함께 바꿉니다.
-  const APP_VERSION = "1.1.9";
+  const APP_VERSION = "1.2.0";
   const UPDATE_DISMISS_KEY = "dl_update_dismissed";
   const VERSION_URL = "./version.json";
   let latestRemoteVersion = "";
