@@ -2679,7 +2679,7 @@
     <div class="desktop-add-row">
       <button class="desktop-add-btn" id="desktopAddBtn" type="button">
         <svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>
-        성과 기록
+        매출입력
       </button>
       <button class="desktop-add-btn secondary" id="desktopRideBtn" type="button">
         운행기록
@@ -2951,7 +2951,7 @@
   <div class="card">
     <div class="section-head" style="margin-bottom:6px;">
       <h2 class="section-title">앱 버전 · 업데이트 확인</h2>
-      <span class="section-note" id="appVersionLabel">v1.0.6</span>
+      <span class="section-note" id="appVersionLabel">v1.0.7</span>
     </div>
     <p class="settings-desc">새 버전이 나와도 저절로 바뀌지 않아요. 아래 버튼으로 확인하고, 원할 때만 업데이트할 수 있어요. 업데이트해도 이 폰에 저장된 기록은 그대로 남아요.</p>
     <div class="settings-btn-row">
@@ -3038,7 +3038,7 @@
   <div class="fab-row">
     <button class="fab" id="mobileAddBtn" type="button">
       <svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>
-      성과 기록
+      매출입력
     </button>
     <button class="fab secondary" id="mobileRideBtn" type="button">
       운행기록
@@ -3128,7 +3128,7 @@
 <div class="backdrop" id="entryModal" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
   <div class="sheet">
     <div class="sheet-head">
-      <h2 class="sheet-title" id="sheetTitle">성과 기록</h2>
+      <h2 class="sheet-title" id="sheetTitle">매출입력</h2>
       <button class="icon-btn" id="closeEntryModal" type="button" aria-label="닫기">
         <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
       </button>
@@ -5284,7 +5284,7 @@
       $("deleteEntryBtn").textContent = "삭제";
     } else {
       editingId = null;
-      $("sheetTitle").textContent = "성과 기록";
+      $("sheetTitle").textContent = "매출입력";
       const ymPrefix = `${viewYear}-${String(viewMonth).padStart(2, "0")}`;
       const t = todayStr();
       const targetDate = presetDate || (t.startsWith(ymPrefix) ? t : `${ymPrefix}-01`);
@@ -7201,7 +7201,7 @@
 
   // ── 앱 버전 · 선택적 업데이트 ────────────────────────────────────────────
   // 버전을 올릴 때는 이 값과 version.json, sw.js의 버전을 함께 바꿉니다.
-  const APP_VERSION = "1.0.6";
+  const APP_VERSION = "1.0.7";
   const UPDATE_DISMISS_KEY = "dl_update_dismissed";
   const VERSION_URL = "./version.json";
   let latestRemoteVersion = "";
