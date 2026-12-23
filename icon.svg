@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="창달판">
+  <!-- 딥 마린 배경 -->
+  <rect width="512" height="512" rx="112" fill="#132A3E"/>
+
+  <!-- 달력 카드 -->
+  <rect x="112" y="128" width="288" height="288" rx="44" fill="#F2F4F7"/>
+  <!-- 달력 머리띠 -->
+  <path d="M112 172 C112 147.7 131.7 128 156 128 H356 C380.3 128 400 147.7 400 172 V204 H112 Z" fill="#4ADE80"/>
+  <!-- 달력 고리 -->
+  <rect x="170" y="98" width="26" height="64" rx="13" fill="#F2F4F7"/>
+  <rect x="316" y="98" width="26" height="64" rx="13" fill="#F2F4F7"/>
+
+  <!-- 스쿠터 (딥 마린) -->
+  <g fill="none" stroke="#132A3E" stroke-linecap="round" stroke-linejoin="round">
+    <!-- 뒷바퀴 · 앞바퀴 -->
+    <circle cx="196" cy="372" r="27" fill="#132A3E" stroke="none"/>
+    <circle cx="196" cy="372" r="9" fill="#F2F4F7" stroke="none"/>
+    <circle cx="346" cy="372" r="27" fill="#132A3E" stroke="none"/>
+    <circle cx="346" cy="372" r="9" fill="#F2F4F7" stroke="none"/>
+    <!-- 데크 · 스템 · 핸들바 -->
+    <path d="M196 368 H314" stroke-width="16"/>
+    <path d="M314 368 L338 274" stroke-width="16"/>
+    <path d="M308 268 H380" stroke-width="18"/>
+    <!-- 배달 박스 받침 -->
+    <path d="M256 368 V320" stroke-width="12"/>
+  </g>
+  <!-- 배달 박스 -->
+  <rect x="214" y="268" width="84" height="52" rx="12" fill="#132A3E"/>
+  <rect x="214" y="286" width="84" height="10" fill="#4ADE80"/>
+</svg>

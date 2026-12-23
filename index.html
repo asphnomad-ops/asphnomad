@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#132A3E">
+<meta name="description" content="창달판 — 배달 라이더를 위한 나만의 성과 기록·분석·목표 앱">
+<meta name="application-name" content="창달판">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="창달판">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<title>창달판</title>
+<style>
+  :root {
+    --ground: #F2F4F7;
+    --card: #FFFFFF;
+    --fill: #F3F4F6;
+    --text: #111214;
+    --quiet: #6B7078;
+    --faint: #9AA0A8;
+    --marine: #132A3E;
+    --marine-2: #1B3B54;
+    --mint: #4ADE80;
+    --mint-deep: #16A34A;
+    --sky: #38BDF8;
+    --sky-deep: #0284C7;
+    --blue: #3B82F6;
+    --teal: #14B8A6;
+    --red: #DC2626;
+    --line: rgba(15, 23, 42, 0.08);
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background:
+      radial-gradient(900px 420px at 50% -120px, rgba(19, 42, 62, 0.10), transparent 70%),
+      var(--ground);
+    color: var(--text);
+    font-family: Pretendard, "Apple SD Gothic Neo", system-ui, -apple-system, "Malgun Gothic", sans-serif;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+    line-height: 1.45;
+  }
+  .wrap {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 16px 16px calc(36px + env(safe-area-inset-bottom));
+    display: grid;
+    gap: 18px;
+  }
+
+  /* ── 히어로 ─────────────────────────────────────────────── */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(140deg, #132A3E 0%, #1B3B54 58%, #23506F 100%);
+    color: #FFFFFF;
+    border-radius: 28px;
+    padding: 24px 22px 22px;
+    display: grid;
+    gap: 12px;
+    box-shadow: 0 18px 44px rgba(19, 42, 62, 0.26);
+  }
+  .hero::before,
+  .hero::after {
+    content: "";
+    position: absolute;
+    border-radius: 999px;
+    pointer-events: none;
+  }
+  .hero::before {
+    width: 260px; height: 260px;
+    right: -90px; top: -110px;
+    background: radial-gradient(circle, rgba(74, 222, 128, 0.22), transparent 68%);
+  }
+  .hero::after {
+    width: 220px; height: 220px;
+    left: -80px; bottom: -120px;
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.20), transparent 68%);
+  }
+  .hero > * { position: relative; z-index: 1; }
+  .hero-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .hero-icon {
+    width: 62px;
+    height: 62px;
+    border-radius: 16px;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28);
+    flex-shrink: 0;
+  }
+  .version-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 11px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.10);
+    border: 1px solid rgba(255, 255, 255, 0.20);
+    font-size: 11.5px;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.92);
+    white-space: nowrap;
+  }
+  .hero-title {
+    margin: 4px 0 0;
+    font-size: 36px;
+    font-weight: 900;
+    letter-spacing: -0.035em;
+    line-height: 1.1;
+  }
+  .hero-sub {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.84);
+  }
+  .cta {
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 58px;
+    padding: 0 18px;
+    border-radius: 18px;
+    background: var(--mint);
+    color: #0B2233;
+    font-size: 17.5px;
+    font-weight: 900;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+    box-shadow: 0 10px 24px rgba(74, 222, 128, 0.30);
+    transition: transform 120ms ease-out, box-shadow 120ms ease-out;
+  }
+  .cta:hover { box-shadow: 0 12px 28px rgba(74, 222, 128, 0.38); }
+  .cta:active { transform: scale(0.985); }
+  .cta .arrow { font-size: 18px; line-height: 1; }
+  .hero-note {
+    margin: 0;
+    text-align: center;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.62);
+  }
+
+  /* ── 섹션 공통 ──────────────────────────────────────────── */
+  .section { display: grid; gap: 10px; }
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 0 2px;
+  }
+  .section-title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .dummy-note {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--quiet);
+    background: rgba(19, 42, 62, 0.07);
+    padding: 4px 8px;
+    border-radius: 999px;
+  }
+
+  /* ── 미리보기 목업 ──────────────────────────────────────── */
+  .mock {
+    max-width: 430px;
+    width: 100%;
+    margin: 0 auto;
+    background: #E9EDF2;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 26px;
+    padding: 12px;
+    display: grid;
+    gap: 10px;
+    box-shadow: 0 14px 34px rgba(19, 42, 62, 0.12);
+  }
+  .mock-tabs {
+    display: inline-grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3px;
+    background: var(--fill);
+    padding: 3px;
+    border-radius: 12px;
+    width: 196px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--quiet);
+  }
+  .mock-tabs span {
+    text-align: center;
+    padding: 6px 0;
+    border-radius: 9px;
+  }
+  .mock-tabs .active {
+    background: var(--card);
+    color: var(--text);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  }
+  .mock-hero {
+    background: linear-gradient(135deg, #132A3E 0%, #1B3B54 100%);
+    color: #FFFFFF;
+    border-radius: 18px;
+    padding: 12px 14px;
+    display: grid;
+    gap: 10px;
+    box-shadow: 0 8px 20px rgba(19, 42, 62, 0.20);
+  }
+  .mg-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .mg-caption { font-size: 11px; font-weight: 600; color: rgba(255, 255, 255, 0.84); }
+  .mg-amt { font-size: 13.5px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
+  .mg-amt em { font-style: normal; font-size: 11px; font-weight: 600; color: rgba(255, 255, 255, 0.70); margin-left: 3px; }
+  .mg-bar {
+    position: relative;
+    height: 18px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.42);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+  }
+  .mg-bar.weekly { height: 15px; }
+  .mg-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #0284C7, #38BDF8);
+  }
+  .mg-fill.mint { background: linear-gradient(90deg, #16A34A, #4ADE80); }
+  .mg-pacer {
+    position: absolute;
+    top: 0; bottom: 0;
+    border-right: 1.5px dashed rgba(255, 255, 255, 0.68);
+  }
+  .mg-pct {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 800;
+    color: #FFFFFF;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.42);
+  }
+  .mg-bar.weekly .mg-pct { font-size: 9.5px; }
+
+  .mock-card {
+    background: var(--card);
+    border-radius: 18px;
+    padding: 12px 12px 12px;
+    display: grid;
+    gap: 8px;
+    box-shadow: 0 2px 10px rgba(19, 42, 62, 0.05);
+  }
+  .mc-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 800;
+  }
+  .mc-sub { font-size: 10.5px; font-weight: 600; color: var(--quiet); }
+  .mc-seg { display: inline-flex; gap: 2px; background: var(--fill); padding: 2px; border-radius: 8px; }
+  .mc-seg span { font-size: 9.5px; font-weight: 700; color: var(--quiet); padding: 3px 7px; border-radius: 6px; }
+  .mc-seg .on { background: var(--card); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+
+  .cal-wds, .cal-grid-mock {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 2px;
+  }
+  .cal-wds span {
+    text-align: center;
+    font-size: 9.5px;
+    font-weight: 700;
+    color: var(--quiet);
+  }
+  .cal-wds .sun, .mc-cell.sun .n { color: var(--red); }
+  .cal-wds .sat, .mc-cell.sat .n { color: var(--blue); }
+  .mc-cell {
+    aspect-ratio: 1 / 1.05;
+    border: 1px solid rgba(15, 23, 42, 0.10);
+    border-radius: 5px;
+    background: rgba(243, 244, 246, 0.75);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 3px 1px 2px;
+    min-width: 0;
+  }
+  .mc-cell.blank { border-color: transparent; background: transparent; }
+  .mc-cell .n { font-size: 9.5px; font-weight: 600; line-height: 1.15; }
+  .mc-cell .v { font-size: 8px; font-weight: 700; color: var(--quiet); line-height: 1.1; }
+  .mc-cell.hit {
+    border: 1.5px solid rgba(16, 185, 129, 0.80);
+    background: rgba(16, 185, 129, 0.15);
+  }
+  .mc-cell.hit .v { color: #047857; font-weight: 800; }
+  .mc-cell.today .n {
+    background: #111214;
+    color: #FFFFFF;
+    border-radius: 999px;
+    padding: 0 4px;
+  }
+  .mc-cell.today { border: 1.5px solid #10B981; }
+
+  .bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 5px;
+    height: 66px;
+    padding: 2px 2px 0;
+  }
+  .bars i {
+    flex: 1;
+    border-radius: 5px 5px 3px 3px;
+    background: linear-gradient(180deg, #38BDF8, #0284C7);
+    display: block;
+  }
+  .bars i.mint { background: linear-gradient(180deg, #4ADE80, #16A34A); }
+  .plat-rows { display: grid; gap: 6px; }
+  .prow {
+    display: grid;
+    grid-template-columns: 8px 62px 1fr 30px;
+    align-items: center;
+    gap: 6px;
+    font-size: 10.5px;
+    font-weight: 700;
+  }
+  .pdot { width: 8px; height: 8px; border-radius: 999px; }
+  .pdot.teal { background: var(--teal); }
+  .pdot.blue { background: var(--blue); }
+  .pbar { height: 6px; border-radius: 999px; background: var(--fill); overflow: hidden; }
+  .pbar i { display: block; height: 100%; border-radius: 999px; }
+  .pbar i.teal { background: var(--teal); }
+  .pbar i.blue { background: var(--blue); }
+  .prow b { text-align: right; font-weight: 800; color: var(--quiet); }
+
+  /* ── 기능 목록 ──────────────────────────────────────────── */
+  .features {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+  }
+  .feature {
+    display: grid;
+    grid-template-columns: 34px 1fr;
+    gap: 11px;
+    align-items: start;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 14px 14px 13px;
+    box-shadow: 0 3px 10px rgba(19, 42, 62, 0.04);
+  }
+  .fnum {
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #132A3E, #1B3B54);
+    color: var(--mint);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 900;
+  }
+  .feature h3 {
+    margin: 1px 0 3px;
+    font-size: 14.5px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .feature p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--quiet);
+  }
+  .feature a {
+    color: #0B6B3A;
+    font-weight: 800;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .feature .pill {
+    display: inline-block;
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(74, 222, 128, 0.22);
+    color: #0B6B3A;
+    margin-left: 4px;
+    vertical-align: 1px;
+  }
+
+  /* ── 설치 방법 ──────────────────────────────────────────── */
+  .steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+  }
+  .steps li {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 12px 14px;
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+  .steps .snum {
+    width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    background: var(--marine);
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12.5px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+  .steps b { font-weight: 800; }
+  .steps .dots {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 8px;
+    background: var(--fill);
+    font-size: 14px;
+    line-height: 1;
+  }
+  .install-note {
+    margin: 2px 2px 0;
+    font-size: 12px;
+    line-height: 1.55;
+    color: var(--quiet);
+  }
+
+  /* ── 푸터 ───────────────────────────────────────────────── */
+  .footer {
+    display: grid;
+    gap: 8px;
+    padding-top: 6px;
+    text-align: center;
+  }
+  .footer-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 48px;
+    border-radius: 15px;
+    background: var(--marine);
+    color: #FFFFFF;
+    font-size: 14.5px;
+    font-weight: 800;
+    text-decoration: none;
+    padding: 0 18px;
+  }
+  .footer-cta:active { transform: scale(0.985); }
+  .footer small {
+    font-size: 11.5px;
+    color: var(--faint);
+    line-height: 1.5;
+  }
+
+  @media (min-width: 720px) {
+    .wrap { padding-top: 28px; gap: 24px; }
+    .hero { padding: 34px 34px 30px; border-radius: 32px; }
+    .hero-title { font-size: 44px; }
+    .hero-sub { font-size: 16.5px; }
+    .cta { max-width: 360px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <header class="hero">
+    <div class="hero-top">
+      <img class="hero-icon" src="./icon.svg" alt="창달판 아이콘" width="62" height="62">
+      <span class="version-badge" id="versionBadge">앱 버전 v1.0.0</span>
+    </div>
+    <h1 class="hero-title">창달판</h1>
+    <p class="hero-sub">배달 라이더를 위한 나만의 성과 기록·분석·목표 앱</p>
+    <a class="cta" href="./app.html">창달판 시작하기 <span class="arrow" aria-hidden="true">→</span></a>
+    <p class="hero-note">가입도 서버도 없이, 기록은 이 폰에만 저장돼요.</p>
+  </header>
+
+  <section class="section" aria-labelledby="previewTitle">
+    <div class="section-head">
+      <h2 class="section-title" id="previewTitle">이렇게 생겼어요</h2>
+      <span class="dummy-note">예시 화면 · 실제 데이터 아님 (단위: 만원)</span>
+    </div>
+
+    <div class="mock" aria-hidden="true">
+      <div class="mock-tabs"><span class="active">기록장</span><span>분석</span><span>설정</span></div>
+
+      <div class="mock-hero">
+        <div class="mock-goal">
+          <div class="mg-head">
+            <span class="mg-caption">월간목표</span>
+            <span class="mg-amt">3,240,000원<em>18건</em></span>
+          </div>
+          <div class="mg-bar">
+            <div class="mg-fill" style="width:64%"></div>
+            <div class="mg-pacer" style="left:66%"></div>
+            <span class="mg-pct">64%</span>
+          </div>
+        </div>
+        <div class="mock-goal">
+          <div class="mg-head">
+            <span class="mg-caption">주간목표</span>
+            <span class="mg-amt">860,000원</span>
+          </div>
+          <div class="mg-bar weekly">
+            <div class="mg-fill mint" style="width:72%"></div>
+            <div class="mg-pacer" style="left:74%"></div>
+            <span class="mg-pct">72%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="mock-card">
+        <div class="mc-title">
+          <span>2026년 12월</span>
+          <span class="mc-sub">도달일은 민트 테두리</span>
+        </div>
+        <div class="cal-wds">
+          <span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span>
+        </div>
+        <div class="cal-grid-mock">
+        <span class="mc-cell blank"></span>
+        <span class="mc-cell blank"></span>
+        <span class="mc-cell"><span class="n">1</span><span class="v">18.4</span></span>
+        <span class="mc-cell"><span class="n">2</span><span class="v">9.2</span></span>
+        <span class="mc-cell hit"><span class="n">3</span><span class="v">21.6</span></span>
+        <span class="mc-cell"><span class="n">4</span><span class="v">15.1</span></span>
+        <span class="mc-cell sat"><span class="n">5</span><span class="v"></span></span>
+        <span class="mc-cell sun hit"><span class="n">6</span><span class="v">24.0</span></span>
+        <span class="mc-cell"><span class="n">7</span><span class="v">11.3</span></span>
+        <span class="mc-cell"><span class="n">8</span><span class="v">17.8</span></span>
+        <span class="mc-cell"><span class="n">9</span><span class="v">8.6</span></span>
+        <span class="mc-cell hit"><span class="n">10</span><span class="v">19.5</span></span>
+        <span class="mc-cell"><span class="n">11</span><span class="v">14.2</span></span>
+        <span class="mc-cell sat hit"><span class="n">12</span><span class="v">22.7</span></span>
+        <span class="mc-cell sun"><span class="n">13</span><span class="v">10.4</span></span>
+        <span class="mc-cell"><span class="n">14</span><span class="v">16.9</span></span>
+        <span class="mc-cell"><span class="n">15</span><span class="v">7.8</span></span>
+        <span class="mc-cell hit"><span class="n">16</span><span class="v">20.3</span></span>
+        <span class="mc-cell"><span class="n">17</span><span class="v">12.6</span></span>
+        <span class="mc-cell"><span class="n">18</span><span class="v">18.1</span></span>
+        <span class="mc-cell sat"><span class="n">19</span><span class="v">9.9</span></span>
+        <span class="mc-cell sun hit"><span class="n">20</span><span class="v">23.4</span></span>
+        <span class="mc-cell"><span class="n">21</span><span class="v">13.7</span></span>
+        <span class="mc-cell"><span class="n">22</span><span class="v">17.2</span></span>
+        <span class="mc-cell today"><span class="n">23</span><span class="v">15.8</span></span>
+        <span class="mc-cell"><span class="n">24</span><span class="v">6.5</span></span>
+        <span class="mc-cell hit"><span class="n">25</span><span class="v">21.1</span></span>
+        <span class="mc-cell sat"><span class="n">26</span><span class="v">11.8</span></span>
+        <span class="mc-cell sun"><span class="n">27</span><span class="v">19.0</span></span>
+        <span class="mc-cell"><span class="n">28</span><span class="v">8.4</span></span>
+        <span class="mc-cell hit"><span class="n">29</span><span class="v">16.3</span></span>
+        <span class="mc-cell"><span class="n">30</span><span class="v">12.9</span></span>
+        <span class="mc-cell hit"><span class="n">31</span><span class="v">22.5</span></span>
+        </div>
+      </div>
+
+      <div class="mock-card">
+        <div class="mc-title">
+          <span>기간별 추이</span>
+          <span class="mc-seg"><span class="on">매출</span><span>건수</span><span>시급</span></span>
+        </div>
+        <div class="bars">
+          <i style="height:42%"></i>
+          <i style="height:58%"></i>
+          <i style="height:48%"></i>
+          <i class="mint" style="height:74%"></i>
+          <i style="height:62%"></i>
+          <i class="mint" style="height:92%"></i>
+          <i style="height:70%"></i>
+        </div>
+        <div class="plat-rows">
+          <div class="prow">
+            <span class="pdot teal"></span><span>플랫폼 A</span>
+            <span class="pbar"><i class="teal" style="width:62%"></i></span><b>62%</b>
+          </div>
+          <div class="prow">
+            <span class="pdot blue"></span><span>플랫폼 B</span>
+            <span class="pbar"><i class="blue" style="width:38%"></i></span><b>38%</b>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="featuresTitle">
+    <div class="section-head">
+      <h2 class="section-title" id="featuresTitle">주요 기능</h2>
+    </div>
+    <ul class="features">
+      <li class="feature">
+        <span class="fnum">1</span>
+        <div>
+          <h3>폰 내부 개인 저장</h3>
+          <p>가입도 서버도 없어요. 적은 기록은 이 폰(브라우저) 안에만 저장되고, 밖으로 나가지 않아요.</p>
+        </div>
+      </li>
+      <li class="feature">
+        <span class="fnum">2</span>
+        <div>
+          <h3>달력 · 목표 · 6종 지표</h3>
+          <p>월간목표·주간목표·추가목표 게이지와 달력으로 하루하루 성과를 채워요. 금액·건수·시급·건단가·거리·시간 6종 토글로 원하는 기준을 바로 볼 수 있어요.</p>
+        </div>
+      </li>
+      <li class="feature">
+        <span class="fnum">3</span>
+        <div>
+          <h3>분석 탭</h3>
+          <p>플랫폼 누적 막대, 요일별 비교, 미션·프로모션 비중까지 한눈에. 기간별 추이 그래프와 수익 기준을 함께 볼 수 있어요.</p>
+        </div>
+      </li>
+      <li class="feature">
+        <span class="fnum">4</span>
+        <div>
+          <h3>구글 스프레드시트 연동 <span class="pill">선택</span></h3>
+          <p>본인 구글 시트의 Apps Script 웹앱(<code>/exec</code>) 주소를 넣으면 입력·수정·삭제가 시트에 실시간 반영되고, 시트↔앱 양방향 동기화가 돼요. 비워 두면 폰 저장 전용으로 동작해요. <a href="./apps-script.gs" download>apps-script.gs 내려받기</a>로 내 시트에 붙여 넣어 쓰세요.</p>
+        </div>
+      </li>
+      <li class="feature">
+        <span class="fnum">5</span>
+        <div>
+          <h3>선택적 업데이트</h3>
+          <p>새 버전이 나와도 저절로 바뀌지 않아요. 화면 위 배너에서 <b>[업데이트]</b> 또는 <b>[나중에]</b>를 직접 고르고, 업데이트해도 저장된 기록은 그대로 남아요.</p>
+        </div>
+      </li>
+    </ul>
+  </section>
+
+  <section class="section" aria-labelledby="installTitle">
+    <div class="section-head">
+      <h2 class="section-title" id="installTitle">홈 화면에 설치하기</h2>
+    </div>
+    <ol class="steps">
+      <li><span class="snum">1</span><span>크롬에서 이 주소를 연다</span></li>
+      <li><span class="snum">2</span><span>크롬 오른쪽 위 <span class="dots">⋮</span> 메뉴를 누른다</span></li>
+      <li><span class="snum">3</span><span><b>홈 화면에 추가</b> (또는 <b>앱 설치</b>)를 누른다</span></li>
+    </ol>
+    <p class="install-note">설치하면 홈 화면 아이콘을 누를 때 소개 화면을 거치지 않고 바로 창달판 앱이 열려요.</p>
+  </section>
+
+  <footer class="footer">
+    <a class="footer-cta" href="./app.html">창달판 시작하기 →</a>
+    <small>버전 v1.0.0 · 기록은 각자 폰에만 저장됩니다 · 창달판</small>
+  </footer>
+
+</main>
+<script>
+  // 랜딩 페이지: version.json에서 최신 버전 배지 읽기 + 앱 Service Worker 등록
+  (function () {
+    if (location.protocol === "file:") return;
+    fetch("./version.json?t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        var v = d && String(d.version || "").trim();
+        if (v && /^\d+(\.\d+){0,2}$/.test(v)) {
+          var badge = document.getElementById("versionBadge");
+          if (badge) badge.textContent = "앱 버전 v" + v;
+        }
+      })
+      .catch(function () {});
+    if ("serviceWorker" in navigator && location.protocol !== "file:") {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("./sw.js").catch(function () {});
+      });
+    }
+  })();
+</script>
+</body>
+</html>
