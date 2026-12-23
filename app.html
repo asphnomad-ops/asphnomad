@@ -2615,7 +2615,6 @@
 </div>
 
 <div class="app-tabs-wrap">
-  <div class="app-title" id="appTitle">창달판</div>
   <nav class="app-tabs" role="tablist" aria-label="화면 전환">
     <button class="app-tab-btn active" id="tabBtnHome" type="button" role="tab" aria-selected="true">기록장</button>
     <button class="app-tab-btn" id="tabBtnStats" type="button" role="tab" aria-selected="false">분석</button>
@@ -2920,6 +2919,81 @@
 
   <div class="card">
     <div class="section-head" style="margin-bottom:6px;">
+      <h2 class="section-title">주 시작요일 설정 (전체 적용)</h2>
+    </div>
+    <p class="settings-desc">여기서 한 번 설정하면 달력 배열과 분석 탭의 주간 집계 기준이 앱 전체에 똑같이 적용돼요.</p>
+    <select class="select-box" id="globalWeekStartSel" style="width:100%;min-height:44px;font-size:14px;font-weight:700;">
+      <option value="1">월요일 시작</option>
+      <option value="2">화요일 시작</option>
+      <option value="3">수요일 시작</option>
+      <option value="4">목요일 시작</option>
+      <option value="5">금요일 시작</option>
+      <option value="6">토요일 시작</option>
+      <option value="0">일요일 시작</option>
+    </select>
+  </div>
+
+  <div class="card">
+    <div class="section-head" style="margin-bottom:6px;">
+      <h2 class="section-title">상단 탭 이름 설정</h2>
+    </div>
+    <p class="settings-desc">앱 맨 위 3개 탭 이름을 원하는 말로 바꿀 수 있어요.</p>
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:8px;">
+      <input class="input" id="tabNameHomeInp" type="text" placeholder="기록장" maxlength="8" style="min-height:38px;font-size:13px;text-align:center;">
+      <input class="input" id="tabNameStatsInp" type="text" placeholder="분석" maxlength="8" style="min-height:38px;font-size:13px;text-align:center;">
+      <input class="input" id="tabNameSettingsInp" type="text" placeholder="설정" maxlength="8" style="min-height:38px;font-size:13px;text-align:center;">
+    </div>
+    <div class="settings-btn-row">
+      <button class="settings-btn primary" id="saveTabNamesBtn" type="button">이름 저장</button>
+      <button class="settings-btn" id="resetTabNamesBtn" type="button">기본값 복원</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-head" style="margin-bottom:6px;">
+      <h2 class="section-title">플랫폼 관리</h2>
+    </div>
+    <p class="settings-desc">배민·쿠팡 같은 플랫폼 목록을 추가·삭제할 수 있어요.</p>
+    <button class="settings-btn" id="openPlatCfgSettings" type="button" style="width:100%;">플랫폼 목록 설정</button>
+  </div>
+
+  <div class="card">
+    <div class="section-head" style="margin-bottom:6px;">
+      <h2 class="section-title">구글 스프레드시트 자동 저장 (선택)</h2>
+    </div>
+    <p class="settings-desc">안 해도 이 폰에 잘 저장돼요! 본인 구글 시트에도 자동으로 쌓고 싶을 때만 아래 3단계만 따라 해 주세요.</p>
+    <div style="background:var(--fill);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:12px;line-height:1.55;color:var(--text);">
+      <div style="color:#DC2626;font-weight:700;margin-bottom:4px;">※ PC 크롬 또는 폰 크롬(메뉴 ⋮ → 데스크톱 사이트 체크)에서 열어야 확장 프로그램 메뉴가 보여요! (모바일 시트 앱에는 없음)</div>
+      <div><b>1.</b> 구글 시트 새로 만들기 → 위 메뉴 <b>확장 프로그램 → Apps Script</b></div>
+      <div><b>2.</b> 아래 <b>[스크립트 복사]</b> 눌러 붙여넣기 → <b>저장 → 배포 → 새 배포 → 웹 앱</b></div>
+      <div><b>3.</b> 나온 주소(끝이 <code>/exec</code>)를 아래 칸에 넣고 <b>[연결 저장]</b>!</div>
+      <div style="margin-top:8px;">
+        <button class="settings-btn" id="copyGasBtn" type="button" style="width:100%;min-height:36px;font-size:12.5px;">스크립트 코드 복사</button>
+      </div>
+    </div>
+    <div style="display:grid;gap:7px;margin-bottom:8px;">
+      <input class="input" id="sheetUrlInp" type="url" placeholder="여기에 웹 앱 주소 붙여넣기 (https://script.google.com/.../exec)" style="min-height:40px;font-size:12.5px;">
+      <details style="font-size:12px;color:var(--quiet);">
+        <summary style="cursor:pointer;font-weight:700;padding:2px 0;">추가 설정 (비밀번호 · 자동전송)</summary>
+        <div style="display:grid;gap:7px;margin-top:7px;">
+          <input class="input" id="sheetTokenInp" type="text" placeholder="비밀번호/토큰 (선택, 안 써도 됨)" style="min-height:36px;font-size:12.5px;">
+          <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--text);cursor:pointer;">
+            <input id="sheetAutoChk" type="checkbox" checked style="width:16px;height:16px;">
+            입력·수정·삭제할 때마다 시트에 바로 저장
+          </label>
+        </div>
+      </details>
+    </div>
+    <div id="sheetSyncStatus" style="font-size:11.5px;font-weight:700;color:var(--quiet);margin-bottom:8px;min-height:16px;"></div>
+    <div class="settings-btn-row" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+      <button class="settings-btn primary" id="saveSheetCfgBtn" type="button">연결 저장</button>
+      <button class="settings-btn" id="pullSheetBtn" type="button">시트 가져오기</button>
+      <button class="settings-btn" id="pushSheetBtn" type="button">시트로 보내기</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-head" style="margin-bottom:6px;">
       <h2 class="section-title">상세데이터 CSV 저장</h2>
     </div>
     <p class="settings-desc">날짜·요일·플랫폼·매출·건수·프로모션 내역·운행시간·시작/종료 km·운행거리·시급·건단가·km당 단가·메모와 월간 요약까지 모두 담긴 엑셀용 CSV 파일을 저장해요.</p>
@@ -2951,52 +3025,6 @@
 
   <div class="card">
     <div class="section-head" style="margin-bottom:6px;">
-      <h2 class="section-title">앱 이름 · 내 아이콘 만들기</h2>
-    </div>
-    <p class="settings-desc">원하는 이름으로 바꾸면 앱 화면과 아래 아이콘 미리보기가 같이 바뀌어요. (안드로이드 크롬은 설치 후 아이콘 자동 변경이 막혀 있어서, 이미지로 저장하거나 새로 홈 화면에 추가할 때 쓰세요!)</p>
-    <div style="display:flex;gap:12px;align-items:center;margin-bottom:10px;">
-      <canvas id="customIconCanvas" width="192" height="192" style="width:68px;height:68px;border-radius:16px;flex-shrink:0;background:#000;box-shadow:0 4px 12px rgb(0 0 0 / .16);"></canvas>
-      <div style="flex:1;min-width:0;">
-        <input class="input" id="appNameInp" type="text" placeholder="창달판" maxlength="10" style="min-height:42px;font-size:14px;margin-bottom:6px;">
-        <button class="settings-btn" id="downloadCustomIconBtn" type="button" style="width:100%;min-height:34px;font-size:12px;">아이콘 이미지 저장</button>
-      </div>
-    </div>
-    <div class="settings-btn-row">
-      <button class="settings-btn primary" id="saveAppNameBtn" type="button">이름 저장</button>
-      <button class="settings-btn" id="resetAppNameBtn" type="button">기본값 복원</button>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="section-head" style="margin-bottom:6px;">
-      <h2 class="section-title">앱 버전 · 업데이트 확인</h2>
-      <span class="section-note" id="appVersionLabel">v1.1.4</span>
-    </div>
-    <p class="settings-desc">새 버전이 나와도 저절로 바뀌지 않아요. 아래 버튼으로 확인하고, 원할 때만 업데이트할 수 있어요. 업데이트해도 이 폰에 저장된 기록은 그대로 남아요.</p>
-    <div class="settings-btn-row">
-      <button class="settings-btn primary" id="checkUpdateBtn" type="button">업데이트 확인</button>
-    </div>
-    <div id="updateStatus" style="font-size:11.5px;font-weight:700;color:var(--quiet);margin-top:8px;min-height:16px;"></div>
-  </div>
-
-  <div class="card">
-    <div class="section-head" style="margin-bottom:6px;">
-      <h2 class="section-title">상단 탭 이름 설정</h2>
-    </div>
-    <p class="settings-desc">앱 맨 위 3개 탭 이름을 원하는 말로 바꿀 수 있어요.</p>
-    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:8px;">
-      <input class="input" id="tabNameHomeInp" type="text" placeholder="기록장" maxlength="8" style="min-height:38px;font-size:13px;text-align:center;">
-      <input class="input" id="tabNameStatsInp" type="text" placeholder="분석" maxlength="8" style="min-height:38px;font-size:13px;text-align:center;">
-      <input class="input" id="tabNameSettingsInp" type="text" placeholder="설정" maxlength="8" style="min-height:38px;font-size:13px;text-align:center;">
-    </div>
-    <div class="settings-btn-row">
-      <button class="settings-btn primary" id="saveTabNamesBtn" type="button">이름 저장</button>
-      <button class="settings-btn" id="resetTabNamesBtn" type="button">기본값 복원</button>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="section-head" style="margin-bottom:6px;">
       <h2 class="section-title">전체 기록 백업 · 불러오기</h2>
     </div>
     <p class="settings-desc">폰을 바꾸거나 실수로 지웠을 때를 대비해, 앱 안의 <b>모든 기록과 설정(플랫폼·목표·탭 이름)을 파일 하나</b>로 저장하고 그대로 되살려요. <span style="color:var(--quiet);">(파일 형식: .json)</span></p>
@@ -3009,60 +3037,14 @@
 
   <div class="card">
     <div class="section-head" style="margin-bottom:6px;">
-      <h2 class="section-title">주 시작요일 설정 (전체 적용)</h2>
+      <h2 class="section-title">앱 버전 · 업데이트 확인</h2>
+      <span class="section-note" id="appVersionLabel">v1.1.5</span>
     </div>
-    <p class="settings-desc">여기서 한 번 설정하면 달력 배열과 상세 탭의 주간 집계 기준이 앱 전체에 똑같이 적용돼요.</p>
-    <select class="select-box" id="globalWeekStartSel" style="width:100%;min-height:44px;font-size:14px;font-weight:700;">
-      <option value="1">월요일 시작</option>
-      <option value="2">화요일 시작</option>
-      <option value="3">수요일 시작</option>
-      <option value="4">목요일 시작</option>
-      <option value="5">금요일 시작</option>
-      <option value="6">토요일 시작</option>
-      <option value="0">일요일 시작</option>
-    </select>
-  </div>
-
-  <div class="card">
-    <div class="section-head" style="margin-bottom:6px;">
-      <h2 class="section-title">구글 스프레드시트 자동 저장 (선택)</h2>
+    <p class="settings-desc">새 버전이 나와도 저절로 바뀌지 않아요. 아래 버튼으로 확인하고, 원할 때만 업데이트할 수 있어요. 업데이트해도 이 폰에 저장된 기록은 그대로 남아요.</p>
+    <div class="settings-btn-row">
+      <button class="settings-btn primary" id="checkUpdateBtn" type="button">업데이트 확인</button>
     </div>
-    <p class="settings-desc">안 해도 이 폰에 잘 저장돼요! 본인 구글 시트에도 자동으로 쌓고 싶을 때만 아래 3단계만 따라 해 주세요.</p>
-    <div style="background:var(--fill);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:12px;line-height:1.55;color:var(--text);">
-      <div><b>1.</b> 구글 시트 새로 만들기 → 위 메뉴 <b>확장 프로그램 → Apps Script</b></div>
-      <div><b>2.</b> 아래 <b>[스크립트 복사]</b> 눌러 붙여넣기 → <b>배포 → 새 배포 → 웹 앱</b></div>
-      <div><b>3.</b> 나온 주소(<code>https://script.google.com/...</code>)를 아래 칸에 넣고 <b>[연결 저장]</b>!</div>
-      <div style="margin-top:8px;">
-        <button class="settings-btn" id="copyGasBtn" type="button" style="width:100%;min-height:36px;font-size:12.5px;">스크립트 코드 복사</button>
-      </div>
-    </div>
-    <div style="display:grid;gap:7px;margin-bottom:8px;">
-      <input class="input" id="sheetUrlInp" type="url" placeholder="여기에 웹 앱 주소 붙여넣기 (https://script.google.com/...)" style="min-height:40px;font-size:12.5px;">
-      <details style="font-size:12px;color:var(--quiet);">
-        <summary style="cursor:pointer;font-weight:700;padding:2px 0;">추가 설정 (비밀번호 · 자동전송)</summary>
-        <div style="display:grid;gap:7px;margin-top:7px;">
-          <input class="input" id="sheetTokenInp" type="text" placeholder="비밀번호/토큰 (선택, 안 써도 됨)" style="min-height:36px;font-size:12.5px;">
-          <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--text);cursor:pointer;">
-            <input id="sheetAutoChk" type="checkbox" checked style="width:16px;height:16px;">
-            입력·수정·삭제할 때마다 시트에 바로 저장
-          </label>
-        </div>
-      </details>
-    </div>
-    <div id="sheetSyncStatus" style="font-size:11.5px;font-weight:700;color:var(--quiet);margin-bottom:8px;min-height:16px;"></div>
-    <div class="settings-btn-row" style="grid-template-columns:repeat(3,minmax(0,1fr));">
-      <button class="settings-btn primary" id="saveSheetCfgBtn" type="button">연결 저장</button>
-      <button class="settings-btn" id="pullSheetBtn" type="button">시트 가져오기</button>
-      <button class="settings-btn" id="pushSheetBtn" type="button">시트로 보내기</button>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="section-head" style="margin-bottom:6px;">
-      <h2 class="section-title">플랫폼 관리</h2>
-    </div>
-    <p class="settings-desc">배민·쿠팡 같은 플랫폼 목록을 추가·삭제할 수 있어요.</p>
-    <button class="settings-btn" id="openPlatCfgSettings" type="button" style="width:100%;">플랫폼 목록 설정</button>
+    <div id="updateStatus" style="font-size:11.5px;font-weight:700;color:var(--quiet);margin-top:8px;min-height:16px;"></div>
   </div>
 </section>
 
@@ -7463,7 +7445,7 @@
 
   // ── 앱 버전 · 선택적 업데이트 ────────────────────────────────────────────
   // 버전을 올릴 때는 이 값과 version.json, sw.js의 버전을 함께 바꿉니다.
-  const APP_VERSION = "1.1.4";
+  const APP_VERSION = "1.1.5";
   const UPDATE_DISMISS_KEY = "dl_update_dismissed";
   const VERSION_URL = "./version.json";
   let latestRemoteVersion = "";
