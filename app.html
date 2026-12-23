@@ -3128,7 +3128,7 @@
   <div class="card">
     <div class="section-head" style="margin-bottom:6px;">
       <h2 class="section-title">앱 버전 · 업데이트 확인</h2>
-      <span class="section-note" id="appVersionLabel">v1.2.7</span>
+      <span class="section-note" id="appVersionLabel">v1.2.8</span>
     </div>
     <p class="settings-desc">새 버전이 나와도 저절로 바뀌지 않아요. 아래 버튼으로 확인하고, 원할 때만 업데이트할 수 있어요. 업데이트해도 이 폰에 저장된 기록은 그대로 남아요.</p>
     <div class="settings-btn-row">
@@ -3173,7 +3173,7 @@
     <div class="row-2">
       <div class="field-group">
         <label class="field-label" for="rStartKm">시작 km <span class="ride-missing-tag" id="rStartMiss" style="display:none;">미입력</span></label>
-        <input class="input" id="rStartKm" type="text" inputmode="decimal" placeholder="예: 12340">
+        <input class="input" id="rStartKm" type="text" inputmode="text" placeholder="예: -56 또는 12340">
       </div>
       <div class="field-group">
         <label class="field-label" for="rEndKm">종료 km <span class="ride-missing-tag" id="rEndMiss" style="display:none;">미입력</span></label>
@@ -3589,6 +3589,16 @@
     return Number.isFinite(v) && v > 0 ? Math.round(v * 10) / 10 : 0;
   }
 
+  function parseSignedDec(str) {
+    let cleaned = String(str || "").replace(/[^\d.\-]/g, "");
+    const neg = cleaned.trim().startsWith("-");
+    cleaned = cleaned.replace(/-/g, "");
+    const v = parseFloat(cleaned);
+    if (!Number.isFinite(v)) return 0;
+    const rounded = Math.round(v * 10) / 10;
+    return neg ? -rounded : rounded;
+  }
+
   function todayStr() {
     const d = new Date();
     return toDateStr(d);
@@ -3712,7 +3722,7 @@
     const e = Number(rm.endKm || 0);
     const hasLegacyDist = s === 0 && e === 0 && Number(rm.distance || 0) > 0;
     if (hasLegacyDist) return h <= 0;
-    return h <= 0 || s <= 0 || e <= 0;
+    return h <= 0 || s === 0 || e === 0;
   }
 
   function updateRideMissingBadges(dateStr) {
@@ -5228,13 +5238,13 @@
       count += Number(e.count || 0);
     }
 
-    if (rm && (rm.hours > 0 || rm.distance > 0 || rm.startKm > 0 || rm.endKm > 0)) {
+    if (rm && (rm.hours > 0 || rm.distance > 0 || rm.startKm !== 0 || rm.endKm !== 0)) {
       let distLabel = rm.distance > 0 ? `${rm.distance}km` : "-";
-      if (rm.startKm > 0 && rm.endKm > 0) {
+      if (rm.startKm !== 0 && rm.endKm !== 0) {
         distLabel = `${rm.distance}km (${rm.startKm}→${rm.endKm})`;
-      } else if (rm.startKm > 0) {
+      } else if (rm.startKm !== 0) {
         distLabel = `시작 ${rm.startKm}km (종료 미입력)`;
-      } else if (rm.endKm > 0) {
+      } else if (rm.endKm !== 0) {
         distLabel = `종료 ${rm.endKm}km (시작 미입력)`;
       }
       const missTag = hasMissingRideFields(rm) ? `<span class="ride-missing-tag">미입력</span>` : "";
@@ -5444,12 +5454,12 @@
     const sRaw = $("rStartKm").value.trim();
     const eRaw = $("rEndKm").value.trim();
     const h = parseDec(hRaw);
-    const s = parseDec(sRaw);
-    const e = parseDec(eRaw);
+    const s = parseSignedDec(sRaw);
+    const e = parseSignedDec(eRaw);
     const el = $("rDistCalc");
     if ($("rHoursMiss")) $("rHoursMiss").style.display = h <= 0 ? "inline" : "none";
-    if ($("rStartMiss")) $("rStartMiss").style.display = (s <= 0 && !(s === 0 && e === 0 && legacyDistForDate > 0)) ? "inline" : "none";
-    if ($("rEndMiss")) $("rEndMiss").style.display = (e <= 0 && !(s === 0 && e === 0 && legacyDistForDate > 0)) ? "inline" : "none";
+    if ($("rStartMiss")) $("rStartMiss").style.display = (sRaw === "" && !(s === 0 && e === 0 && legacyDistForDate > 0)) ? "inline" : "none";
+    if ($("rEndMiss")) $("rEndMiss").style.display = (eRaw === "" && !(s === 0 && e === 0 && legacyDistForDate > 0)) ? "inline" : "none";
     if (sRaw !== "" && eRaw !== "") {
       if (e >= s) {
         const diff = Math.round((e - s) * 10) / 10;
@@ -5474,8 +5484,8 @@
   function loadRideInputsForDate(dateStr) {
     const rm = getDayMeta(dateStr);
     $("rHours").value = rm.hours > 0 ? rm.hours : "";
-    $("rStartKm").value = rm.startKm > 0 ? rm.startKm : "";
-    $("rEndKm").value = rm.endKm > 0 ? rm.endKm : "";
+    $("rStartKm").value = rm.startKm !== 0 ? rm.startKm : "";
+    $("rEndKm").value = rm.endKm !== 0 ? rm.endKm : "";
     legacyDistForDate = (rm.startKm === 0 && rm.endKm === 0 && rm.distance > 0) ? rm.distance : 0;
     updateRideDistCalcHint();
   }
@@ -5720,8 +5730,8 @@
     const hours = parseDec($("rHours").value);
     const startRaw = $("rStartKm").value.trim();
     const endRaw = $("rEndKm").value.trim();
-    const startKm = parseDec(startRaw);
-    const endKm = parseDec(endRaw);
+    const startKm = parseSignedDec(startRaw);
+    const endKm = parseSignedDec(endRaw);
     if (startRaw !== "" && endRaw !== "" && endKm < startKm) {
       $("rideErr").textContent = "종료 km가 시작 km보다 작을 수 없어요.";
       return;
@@ -7435,8 +7445,8 @@
         promo || "",
         promoDetail,
         hours || "",
-        rm.startKm > 0 ? rm.startKm : "",
-        rm.endKm > 0 ? rm.endKm : "",
+        rm.startKm !== 0 ? rm.startKm : "",
+        rm.endKm !== 0 ? rm.endKm : "",
         dist || "",
         hourly,
         unitPrice,
@@ -7803,7 +7813,7 @@
 
   // ── 앱 버전 · 선택적 업데이트 ────────────────────────────────────────────
   // 버전을 올릴 때는 이 값과 version.json, sw.js의 버전을 함께 바꿉니다.
-  const APP_VERSION = "1.2.7";
+  const APP_VERSION = "1.2.8";
   const UPDATE_DISMISS_KEY = "dl_update_dismissed";
   const VERSION_URL = "./version.json";
   let latestRemoteVersion = "";
