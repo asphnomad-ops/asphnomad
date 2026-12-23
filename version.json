@@ -1,1 +1,1 @@
-{"version":"1.1.8","releasedAt":"2026-12-24","notes":"Apps Script bulk_sync 배열/객체 운행기록 처리 버그 수정"}
+{"version":"1.1.9","releasedAt":"2026-12-24","notes":"메모만 단독 저장 허용 및 달력 우상단 메모 표시 점 추가"}

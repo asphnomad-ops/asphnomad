@@ -1377,6 +1377,18 @@
     height: 5px;
     border-radius: 999px;
   }
+  .cal-memo-dot {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    z-index: 2;
+    width: 5px;
+    height: 5px;
+    border-radius: 999px;
+    background: #F59E0B;
+    box-shadow: 0 0 0 1px rgb(255 255 255 / .75);
+    pointer-events: none;
+  }
 
   .cal-foot {
     display: flex;
@@ -3038,7 +3050,7 @@
   <div class="card">
     <div class="section-head" style="margin-bottom:6px;">
       <h2 class="section-title">앱 버전 · 업데이트 확인</h2>
-      <span class="section-note" id="appVersionLabel">v1.1.8</span>
+      <span class="section-note" id="appVersionLabel">v1.1.9</span>
     </div>
     <p class="settings-desc">새 버전이 나와도 저절로 바뀌지 않아요. 아래 버튼으로 확인하고, 원할 때만 업데이트할 수 있어요. 업데이트해도 이 폰에 저장된 기록은 그대로 남아요.</p>
     <div class="settings-btn-row">
@@ -4165,10 +4177,13 @@
         )].slice(0, 4);
         dotsHtml = `<div class="cal-dots">${promoPlats.map((p) => `<span class="cal-dot" style="background:${getPlatColor(p)}"></span>`).join("")}</div>`;
       }
+      const hasMemoDot = !!(dayData && dayData.items.some((x) => String(x.memo || "").trim() !== ""));
+      const memoDotHtml = hasMemoDot ? `<span class="cal-memo-dot" title="메모 있음" aria-label="메모 있음"></span>` : "";
 
       cellsHtml += `
-        <button class="${classes.join(" ")}" type="button" data-date="${dateStr}" aria-label="${viewMonth}월 ${day}일${holidayName ? ` ${holidayName}` : ""}${dayData ? ` 매출 ${fmtWon(dayData.gross)}원${ariaGoalNote}` : ""}">
+        <button class="${classes.join(" ")}" type="button" data-date="${dateStr}" aria-label="${viewMonth}월 ${day}일${holidayName ? ` ${holidayName}` : ""}${dayData ? ` 매출 ${fmtWon(dayData.gross)}원${ariaGoalNote}` : ""}${hasMemoDot ? " 메모 있음" : ""}">
           ${fillHtml}
+          ${memoDotHtml}
           <span class="cal-day-num">${day}</span>
           ${valHtml}
           ${dotsHtml}
@@ -4774,10 +4789,13 @@
             )].slice(0, 4);
             dotsHtml = `<div class="cal-dots">${promoPlats.map((p) => `<span class="cal-dot" style="background:${getPlatColor(p)}"></span>`).join("")}</div>`;
           }
+          const hasMemoDot = !!(dd && dd.items.some((x) => String(x.memo || "").trim() !== ""));
+          const memoDotHtml = hasMemoDot ? `<span class="cal-memo-dot" title="메모 있음" aria-label="메모 있음"></span>` : "";
 
           cells += `
-            <button class="${cls.join(" ")}" type="button" data-date="${ds}" aria-label="${mNum}월 ${d}일">
+            <button class="${cls.join(" ")}" type="button" data-date="${ds}" aria-label="${mNum}월 ${d}일${hasMemoDot ? " 메모 있음" : ""}">
               ${fillHtml}
+              ${memoDotHtml}
               <span class="cal-day-num">${d}</span>
               ${valHtml}
               ${dotsHtml}
@@ -5584,8 +5602,8 @@
       $("entryErr").textContent = "날짜를 선택해 주세요.";
       return;
     }
-    if (gross <= 0) {
-      $("entryErr").textContent = "성과 금액을 입력해 주세요.";
+    if (gross <= 0 && !memo && promo <= 0 && count <= 0) {
+      $("entryErr").textContent = "성과 금액이나 메모 중 하나 이상을 입력해 주세요.";
       return;
     }
 
@@ -7444,7 +7462,7 @@
 
   // ── 앱 버전 · 선택적 업데이트 ────────────────────────────────────────────
   // 버전을 올릴 때는 이 값과 version.json, sw.js의 버전을 함께 바꿉니다.
-  const APP_VERSION = "1.1.8";
+  const APP_VERSION = "1.1.9";
   const UPDATE_DISMISS_KEY = "dl_update_dismissed";
   const VERSION_URL = "./version.json";
   let latestRemoteVersion = "";
