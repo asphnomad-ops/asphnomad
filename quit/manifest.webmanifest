@@ -1,6 +1,6 @@
 {
-  "name": "금연",
-  "short_name": "금연",
+  "name": "quit",
+  "short_name": "quit",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

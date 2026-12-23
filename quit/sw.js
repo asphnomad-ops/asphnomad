@@ -1,4 +1,4 @@
-const CACHE = "quit-pwa-v1.0.0";
+const CACHE = "quit-pwa-v1.0.1";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./version.json", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => Promise.all(SHELL.map((u) => fetch(u, { cache: "reload" }).then((r) => (r.ok ? c.put(u, r) : null)).catch(() => null)))));
