@@ -3050,7 +3050,7 @@
   <div class="card">
     <div class="section-head" style="margin-bottom:6px;">
       <h2 class="section-title">앱 버전 · 업데이트 확인</h2>
-      <span class="section-note" id="appVersionLabel">v1.2.1</span>
+      <span class="section-note" id="appVersionLabel">v1.2.2</span>
     </div>
     <p class="settings-desc">새 버전이 나와도 저절로 바뀌지 않아요. 아래 버튼으로 확인하고, 원할 때만 업데이트할 수 있어요. 업데이트해도 이 폰에 저장된 기록은 그대로 남아요.</p>
     <div class="settings-btn-row">
@@ -3715,10 +3715,17 @@
     return map;
   }
 
-  function getGoal() {
-    const raw = localStorage.getItem(GOAL_KEY);
-    const n = raw ? parseInt(raw, 10) : 0;
-    return Number.isFinite(n) && n > 0 ? n : 0;
+  const DEFAULT_MONTHLY_GOAL = 6000000;
+  function goalKeyFor(y, m) {
+    const yy = y || viewYear;
+    const mm = m || viewMonth;
+    return `${GOAL_KEY}_${yy}-${String(mm).padStart(2, "0")}`;
+  }
+  function getGoal(y, m) {
+    const raw = localStorage.getItem(goalKeyFor(y, m));
+    if (raw === null) return DEFAULT_MONTHLY_GOAL;
+    const n = parseInt(raw, 10);
+    return Number.isFinite(n) && n > 0 ? n : DEFAULT_MONTHLY_GOAL;
   }
 
   function getWeeklyGoal() {
@@ -4715,6 +4722,7 @@
       const mTotal = mGross + mPromo;
       const mUnit = mCount > 0 ? Math.round(mTotal / mCount) : 0;
       const isOpen = expandedHistoryYm === ym;
+      const goal = getGoal(yNum, mNum);
 
       let bodyHtml = "";
       if (isOpen) {
@@ -6233,13 +6241,14 @@
   });
   $("saveGoalBtn").addEventListener("click", () => {
     const v = parseNum($("fGoal").value);
-    if (v > 0) localStorage.setItem(GOAL_KEY, String(v));
-    else localStorage.removeItem(GOAL_KEY);
+    const key = goalKeyFor(viewYear, viewMonth);
+    if (v > 0) localStorage.setItem(key, String(v));
+    else localStorage.removeItem(key);
     $("goalModal").classList.remove("open");
     render();
   });
   $("clearGoalBtn").addEventListener("click", () => {
-    localStorage.removeItem(GOAL_KEY);
+    localStorage.removeItem(goalKeyFor(viewYear, viewMonth));
     $("goalModal").classList.remove("open");
     render();
   });
@@ -7588,7 +7597,7 @@
 
   // ── 앱 버전 · 선택적 업데이트 ────────────────────────────────────────────
   // 버전을 올릴 때는 이 값과 version.json, sw.js의 버전을 함께 바꿉니다.
-  const APP_VERSION = "1.2.1";
+  const APP_VERSION = "1.2.2";
   const UPDATE_DISMISS_KEY = "dl_update_dismissed";
   const VERSION_URL = "./version.json";
   let latestRemoteVersion = "";
