@@ -1390,6 +1390,57 @@
     filter: drop-shadow(0 1px 1px rgb(0 0 0 / .22));
     pointer-events: none;
   }
+  .cal-top-row {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    max-width: 100%;
+    line-height: 1;
+  }
+  .cal-wx-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 1px;
+    margin-left: 1px;
+    vertical-align: middle;
+    flex-shrink: 0;
+  }
+  .cal-wx-ico {
+    width: 9px;
+    height: 9px;
+    display: block;
+    flex-shrink: 0;
+  }
+  .wx-chips {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .wx-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 32px;
+    padding: 0 6px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .wx-chip.active {
+    background: var(--key);
+    color: var(--on-key);
+    border-color: var(--key);
+  }
+  .wx-chip svg { width: 12px; height: 12px; flex-shrink: 0; }
 
   .cal-foot {
     display: flex;
@@ -3051,7 +3102,7 @@
   <div class="card">
     <div class="section-head" style="margin-bottom:6px;">
       <h2 class="section-title">앱 버전 · 업데이트 확인</h2>
-      <span class="section-note" id="appVersionLabel">v1.2.4</span>
+      <span class="section-note" id="appVersionLabel">v1.2.5</span>
     </div>
     <p class="settings-desc">새 버전이 나와도 저절로 바뀌지 않아요. 아래 버튼으로 확인하고, 원할 때만 업데이트할 수 있어요. 업데이트해도 이 폰에 저장된 기록은 그대로 남아요.</p>
     <div class="settings-btn-row">
@@ -3141,6 +3192,14 @@
     <div class="day-ride-bar" id="dayRideBar" style="display:none;"></div>
 
     <div class="day-entries" id="dayEntries"></div>
+
+    <div class="day-weather-box" id="dayWeatherBox" style="margin-top:10px;background:var(--fill);border-radius:14px;padding:9px 11px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+        <span style="font-size:12px;font-weight:700;color:var(--text);">날씨 <span style="font-weight:500;color:var(--quiet);">(최대 2개)</span></span>
+        <span id="dayWeatherStatus" style="font-size:11px;font-weight:700;color:var(--quiet);"></span>
+      </div>
+      <div class="wx-chips" id="dayWeatherChips"></div>
+    </div>
 
     <div class="day-memo-box" id="dayMemoBox" style="margin-top:10px;background:var(--fill);border-radius:14px;padding:10px 12px;">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
@@ -4213,7 +4272,7 @@
         <button class="${classes.join(" ")}" type="button" data-date="${dateStr}" aria-label="${viewMonth}월 ${day}일${holidayName ? ` ${holidayName}` : ""}${dayData ? ` 매출 ${fmtWon(dayData.gross)}원${ariaGoalNote}` : ""}${hasMemoDot ? " 메모 있음" : ""}">
           ${fillHtml}
           ${memoDotHtml}
-          <span class="cal-day-num">${day}</span>
+          <div class="cal-top-row"><span class="cal-day-num">${day}</span>${renderWeatherRowHtml(dateStr)}</div>
           ${valHtml}
           ${dotsHtml}
         </button>
@@ -4826,7 +4885,7 @@
             <button class="${cls.join(" ")}" type="button" data-date="${ds}" aria-label="${mNum}월 ${d}일${hasMemoDot ? " 메모 있음" : ""}">
               ${fillHtml}
               ${memoDotHtml}
-              <span class="cal-day-num">${d}</span>
+              <div class="cal-top-row"><span class="cal-day-num">${d}</span>${renderWeatherRowHtml(ds)}</div>
               ${valHtml}
               ${dotsHtml}
             </button>
@@ -5208,6 +5267,53 @@
   }
 
   const DAY_MEMO_PREFIX = "dl_day_memo_";
+  const DAY_WEATHER_PREFIX = "dl_day_weather_";
+  const WEATHER_TYPES = [
+    { key: "heat", label: "혹서", color: "#EF4444", svg: '<path d="M12 2c.5 4.2 5 6.3 5 11a5 5 0 1 1-10 0c0-2.5 1.3-4.6 3-6.1-.2 1.6.7 2.8 1.6 3.1.1-2.6 0-5.4.4-8z" fill="#EF4444"/>' },
+    { key: "cold", label: "혹한", color: "#1E40AF", svg: '<path d="M12 2 18 12l-6 10L6 12z" fill="#1E40AF"/><path d="M12 5.5 15.2 12 12 18.5 8.8 12z" fill="#60A5FA"/>' },
+    { key: "rain_all", label: "종일우천", color: "#2563EB", svg: '<path d="M12 2.5C12 2.5 6 9.8 6 14.2a6 6 0 0 0 12 0C18 9.8 12 2.5 12 2.5z" fill="#2563EB"/>' },
+    { key: "rain_part", label: "부분우천", color: "#0EA5E9", svg: '<path d="M12 3.2C12 3.2 6.6 10 6.6 14a5.4 5.4 0 0 0 10.8 0C17.4 10 12 3.2 12 3.2z" fill="none" stroke="#0EA5E9" stroke-width="2.4"/><path d="M6.8 14a5.2 5.2 0 0 0 10.4 0z" fill="#0EA5E9"/>' },
+    { key: "snow_all", label: "종일눈", color: "#6366F1", svg: '<circle cx="12" cy="12" r="9.2" fill="#6366F1"/><path d="M12 6.5v11M7.2 9.2l9.6 5.6M16.8 9.2l-9.6 5.6" stroke="#fff" stroke-width="2" stroke-linecap="round"/>' },
+    { key: "snow_part", label: "부분눈", color: "#818CF8", svg: '<path d="M12 4.5v15M5.5 8.2l13 7.6M18.5 8.2l-13 7.6" stroke="#818CF8" stroke-width="2.5" stroke-linecap="round"/>' }
+  ];
+  const WEATHER_MAP = Object.fromEntries(WEATHER_TYPES.map((w) => [w.key, w]));
+
+  function getDayWeather(dateStr) {
+    if (!dateStr) return [];
+    try {
+      const raw = localStorage.getItem(DAY_WEATHER_PREFIX + dateStr);
+      const arr = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(arr)) return [];
+      return arr.filter((k) => !!WEATHER_MAP[k]).slice(0, 2);
+    } catch (e) { return []; }
+  }
+  function saveDayWeather(dateStr, arr) {
+    if (!dateStr) return;
+    const clean = (Array.isArray(arr) ? arr : []).filter((k) => !!WEATHER_MAP[k]).slice(0, 2);
+    if (clean.length) localStorage.setItem(DAY_WEATHER_PREFIX + dateStr, JSON.stringify(clean));
+    else localStorage.removeItem(DAY_WEATHER_PREFIX + dateStr);
+  }
+  function renderWeatherRowHtml(dateStr) {
+    const arr = getDayWeather(dateStr);
+    if (!arr.length) return "";
+    return `<span class="cal-wx-row">${arr.map((k) => {
+      const w = WEATHER_MAP[k];
+      return `<svg class="cal-wx-ico" viewBox="0 0 24 24" aria-label="${w.label}" title="${w.label}">${w.svg}</svg>`;
+    }).join("")}</span>`;
+  }
+  function renderDayWeatherChips(dateStr) {
+    const wrap = $("dayWeatherChips");
+    if (!wrap) return;
+    const active = getDayWeather(dateStr);
+    wrap.innerHTML = WEATHER_TYPES.map((w) => {
+      const isAct = active.includes(w.key);
+      return `<button class="wx-chip ${isAct ? "active" : ""}" type="button" data-wx="${w.key}"><svg viewBox="0 0 24 24" aria-hidden="true">${w.svg}</svg><span>${w.label}</span></button>`;
+    }).join("");
+    if ($("dayWeatherStatus")) {
+      $("dayWeatherStatus").textContent = active.length ? `${active.length}/2 선택` : "";
+    }
+  }
+
   function getDayMemo(dateStr) {
     if (!dateStr) return "";
     return (localStorage.getItem(DAY_MEMO_PREFIX + dateStr) || "").trim();
@@ -5221,6 +5327,7 @@
 
   function openDayModal(dateStr) {
     renderDayModal(dateStr);
+    renderDayWeatherChips(dateStr);
     const dm = getDayMemo(dateStr);
     if ($("dayMemoInp")) $("dayMemoInp").value = dm;
     if ($("dayMemoStatus")) $("dayMemoStatus").textContent = "";
@@ -5231,6 +5338,36 @@
   function closeDayModal() {
     selectedDayStr = null;
     $("dayModal").classList.remove("open");
+  }
+
+  if ($("dayWeatherChips")) {
+    $("dayWeatherChips").addEventListener("click", (ev) => {
+      const btn = ev.target.closest(".wx-chip");
+      if (!btn || !selectedDayStr) return;
+      const key = btn.dataset.wx;
+      let cur = getDayWeather(selectedDayStr);
+      if (cur.includes(key)) {
+        cur = cur.filter((k) => k !== key);
+      } else {
+        if (cur.length >= 2) {
+          if ($("dayWeatherStatus")) {
+            $("dayWeatherStatus").textContent = "최대 2개까지 가능!";
+            $("dayWeatherStatus").style.color = "#DC2626";
+            setTimeout(() => {
+              if ($("dayWeatherStatus")) {
+                $("dayWeatherStatus").style.color = "var(--quiet)";
+                $("dayWeatherStatus").textContent = `${getDayWeather(selectedDayStr).length}/2 선택`;
+              }
+            }, 1400);
+          }
+          return;
+        }
+        cur.push(key);
+      }
+      saveDayWeather(selectedDayStr, cur);
+      renderDayWeatherChips(selectedDayStr);
+      render();
+    });
   }
 
   if ($("dayMemoSaveBtn")) {
@@ -7595,7 +7732,7 @@
 
   // ── 앱 버전 · 선택적 업데이트 ────────────────────────────────────────────
   // 버전을 올릴 때는 이 값과 version.json, sw.js의 버전을 함께 바꿉니다.
-  const APP_VERSION = "1.2.4";
+  const APP_VERSION = "1.2.5";
   const UPDATE_DISMISS_KEY = "dl_update_dismissed";
   const VERSION_URL = "./version.json";
   let latestRemoteVersion = "";
