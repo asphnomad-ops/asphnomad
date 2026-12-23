@@ -2970,7 +2970,7 @@
   <div class="card">
     <div class="section-head" style="margin-bottom:6px;">
       <h2 class="section-title">앱 버전 · 업데이트 확인</h2>
-      <span class="section-note" id="appVersionLabel">v1.1.2</span>
+      <span class="section-note" id="appVersionLabel">v1.1.3</span>
     </div>
     <p class="settings-desc">새 버전이 나와도 저절로 바뀌지 않아요. 아래 버튼으로 확인하고, 원할 때만 업데이트할 수 있어요. 업데이트해도 이 폰에 저장된 기록은 그대로 남아요.</p>
     <div class="settings-btn-row">
@@ -3634,6 +3634,8 @@
           const item = JSON.parse(localStorage.getItem(k));
           if (item && item.date) {
             item.id = k.slice(PREFIX.length);
+            if (item.gross == null && item.amount != null) item.gross = Number(item.amount) || 0;
+            if (item.promo == null && Array.isArray(item.promos)) item.promo = item.promos.reduce((t, p) => t + (Number((p && p.amount) || 0)), 0);
             overridden.add(`${item.date}|${item.platform || "기타"}`);
             list.push(item);
           }
@@ -3646,14 +3648,16 @@
         if (!s || !s.date) continue;
         const key = `${s.date}|${s.platform || "기타"}`;
         if (overridden.has(key) || deleted.has(key)) continue;
-        const promo = Number(s.promo || 0);
+        const promosArr = Array.isArray(s.promos) ? s.promos : [];
+        const promo = Number(s.promo != null ? s.promo : promosArr.reduce((t, p) => t + (Number((p && p.amount) || 0)), 0));
+        const gross = Number(s.gross != null ? s.gross : (s.amount || 0));
         list.push({
           id: `seed_${s.date}_${s.platform || "기타"}`,
           date: s.date,
           platform: s.platform || "기타",
-          gross: Number(s.gross || 0),
+          gross,
           promo,
-          promos: promo > 0 ? [{ name: "프로모션", amount: promo }] : [],
+          promos: promosArr.length > 0 ? promosArr : (promo > 0 ? [{ name: "프로모션", amount: promo }] : []),
           count: Number(s.count || 0),
           memo: s.memo || "",
           hours: 0,
@@ -7212,7 +7216,7 @@
             if (base > 0 || promo > 0 || count > 0) {
               const id = `imp_${date.replace(/-/g, "")}_${encodeURIComponent(plat).replace(/%/g, "")}`;
               const payload = {
-                date, platform: plat, amount: base, count,
+                date, platform: plat, gross: base, promo, count,
                 promos: promo > 0 ? [{ name: "프로모션", amount: promo }] : [],
                 memo, updatedAt: Date.now()
               };
@@ -7240,6 +7244,7 @@
                 hours: hours !== null && hours > 0 ? hours : (prev.hours || 0),
                 startKm: startKm !== null ? startKm : (prev.startKm ?? ""),
                 endKm: endKm !== null ? endKm : (prev.endKm ?? ""),
+                distance: distKm !== null && distKm > 0 ? distKm : (prev.distance || 0),
                 distKm: distKm !== null && distKm > 0 ? distKm : (prev.distKm || 0)
               };
               localStorage.setItem(DAY_META_PREFIX + date, JSON.stringify(nextMeta));
@@ -7438,7 +7443,7 @@
 
   // ── 앱 버전 · 선택적 업데이트 ────────────────────────────────────────────
   // 버전을 올릴 때는 이 값과 version.json, sw.js의 버전을 함께 바꿉니다.
-  const APP_VERSION = "1.1.2";
+  const APP_VERSION = "1.1.3";
   const UPDATE_DISMISS_KEY = "dl_update_dismissed";
   const VERSION_URL = "./version.json";
   let latestRemoteVersion = "";

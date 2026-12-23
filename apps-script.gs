@@ -14,11 +14,11 @@ const entries = [], rides = {};
 for (let i = 1; i < es.length; i++) {
 const r = es[i], d = ds_(r[0]); if (!d) continue;
 const pr = Number(r[3]) || 0;
-entries.push({ date: d, platform: String(r[1] || '기타'), amount: Number(r[2]) || 0, count: Number(r[4]) || 0, promos: pr ? [{ name: '프로모션', amount: pr }] : [], memo: String(r[5] || '') });
+entries.push({ date: d, platform: String(r[1] || '기타'), gross: Number(r[2]) || 0, amount: Number(r[2]) || 0, promo: pr, count: Number(r[4]) || 0, promos: pr ? [{ name: '프로모션', amount: pr }] : [], memo: String(r[5] || '') });
 }
 for (let i = 1; i < rs.length; i++) {
 const r = rs[i], d = ds_(r[0]); if (!d) continue;
-rides[d] = { hours: Number(r[1]) || 0, startKm: r[2] === '' ? '' : Number(r[2]), endKm: r[3] === '' ? '' : Number(r[3]), distKm: Number(r[4]) || 0 };
+rides[d] = { hours: Number(r[1]) || 0, startKm: r[2] === '' ? '' : Number(r[2]), endKm: r[3] === '' ? '' : Number(r[3]), distance: Number(r[4]) || 0, distKm: Number(r[4]) || 0 };
 }
 return j_({ ok: true, entries, rides });
 } catch (err) { return j_({ ok: false, error: String(err) }); }
