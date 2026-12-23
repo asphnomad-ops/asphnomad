@@ -514,12 +514,15 @@
   <header class="hero">
     <div class="hero-top">
       <img class="hero-icon" src="./icon.svg" alt="창달판 아이콘" width="62" height="62">
-      <span class="version-badge" id="versionBadge">앱 버전 v1.0.0</span>
+      <span class="version-badge" id="versionBadge">앱 버전 v1.0.2</span>
     </div>
     <h1 class="hero-title">창달판</h1>
     <p class="hero-sub">배달 라이더를 위한 나만의 성과 기록·분석·목표 앱</p>
-    <a class="cta" href="./app.html">창달판 시작하기 <span class="arrow" aria-hidden="true">→</span></a>
-    <p class="hero-note">가입도 서버도 없이, 기록은 이 폰에만 저장돼요.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
+      <button class="cta" id="installPwaBtn" type="button" style="background:#10B981;color:#FFFFFF;border:none;cursor:pointer;">앱 설치하기</button>
+      <a class="cta" href="./app.html" style="background:rgba(255,255,255,0.14);color:#FFFFFF;border:1px solid rgba(255,255,255,0.28);">바로 열기 <span class="arrow" aria-hidden="true">→</span></a>
+    </div>
+    <p class="hero-note" id="installHintText">가입도 서버도 없이, 기록은 이 폰에만 저장돼요.</p>
   </header>
 
   <section class="section" aria-labelledby="previewTitle">
@@ -686,7 +689,7 @@
 
   <footer class="footer">
     <a class="footer-cta" href="./app.html">창달판 시작하기 →</a>
-    <small>버전 v1.0.0 · 기록은 각자 폰에만 저장됩니다 · 창달판</small>
+    <small>버전 v1.0.2 · 기록은 각자 폰에만 저장됩니다 · 창달판</small>
   </footer>
 
 </main>
@@ -707,6 +710,40 @@
     if ("serviceWorker" in navigator && location.protocol !== "file:") {
       window.addEventListener("load", function () {
         navigator.serviceWorker.register("./sw.js").catch(function () {});
+      });
+    }
+
+    var deferredPrompt = null;
+    var installBtn = document.getElementById("installPwaBtn");
+    var hintEl = document.getElementById("installHintText");
+    window.addEventListener("beforeinstallprompt", function (e) {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (installBtn) installBtn.textContent = "앱 설치하기";
+    });
+    window.addEventListener("appinstalled", function () {
+      deferredPrompt = null;
+      if (installBtn) installBtn.textContent = "설치 완료 ✓";
+      if (hintEl) hintEl.textContent = "홈 화면에 추가됐어요! 아이콘으로 바로 실행할 수 있어요.";
+    });
+    if (installBtn) {
+      installBtn.addEventListener("click", function () {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          deferredPrompt.userChoice.then(function (choice) {
+            if (choice && choice.outcome === "accepted") {
+              if (hintEl) hintEl.textContent = "홈 화면에 창달판 아이콘을 추가하고 있어요!";
+            }
+            deferredPrompt = null;
+          });
+        } else {
+          var isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+          if (hintEl) {
+            hintEl.textContent = isIOS
+              ? "아이폰은 Safari 하단 [공유] → [홈 화면에 추가]로 설치하세요."
+              : "크롬 오른쪽 위 [⋮] → [홈 화면에 추가] 또는 [앱 설치]를 눌러 주세요. (카톡 내부 브라우저라면 Chrome으로 열기)";
+          }
+        }
       });
     }
   })();

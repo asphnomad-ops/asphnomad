@@ -7,14 +7,16 @@
  * · 이 파일은 localStorage / 사용자 기록을 절대 건드리지 않습니다.
  *   (캐시는 changdalpan- 접두사가 붙은 이전 버전 정적 캐시만 정리)
  */
-const VERSION = "1.0.1";
+const VERSION = "1.0.2";
 const CACHE_NAME = `changdalpan-v${VERSION}`;
 const APP_SHELL = [
   "./",
   "./index.html",
   "./app.html",
   "./manifest.webmanifest",
-  "./icon.svg"
+  "./icon.svg",
+  "./icon-192.png",
+  "./icon-512.png"
 ];
 
 self.addEventListener("install", (event) => {

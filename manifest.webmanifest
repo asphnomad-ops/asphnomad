@@ -2,13 +2,26 @@
   "name": "창달판",
   "short_name": "창달판",
   "description": "배달 라이더를 위한 나만의 성과 기록·분석·목표 앱",
-  "lang": "ko",
   "start_url": "./app.html",
   "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "theme_color": "#132A3E",
   "background_color": "#F2F4F7",
+  "lang": "ko",
   "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
     {
       "src": "icon.svg",
       "sizes": "any",
