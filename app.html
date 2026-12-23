@@ -2970,7 +2970,7 @@
   <div class="card">
     <div class="section-head" style="margin-bottom:6px;">
       <h2 class="section-title">앱 버전 · 업데이트 확인</h2>
-      <span class="section-note" id="appVersionLabel">v1.1.3</span>
+      <span class="section-note" id="appVersionLabel">v1.1.4</span>
     </div>
     <p class="settings-desc">새 버전이 나와도 저절로 바뀌지 않아요. 아래 버튼으로 확인하고, 원할 때만 업데이트할 수 있어요. 업데이트해도 이 폰에 저장된 기록은 그대로 남아요.</p>
     <div class="settings-btn-row">
@@ -5768,7 +5768,32 @@
           return;
         }
         const entries = Array.isArray(data.entries) ? data.entries : [];
-        const rides = Array.isArray(data.rides) ? data.rides : [];
+        const rawRides = data.rides;
+        const ridesObj = {};
+        if (Array.isArray(rawRides)) {
+          rawRides.forEach((r) => {
+            if (!r || !r.date) return;
+            const dVal = r.distance != null ? r.distance : r.distKm;
+            ridesObj[r.date] = {
+              hours: r.hours === null || r.hours === undefined || r.hours === "" ? undefined : Number(r.hours),
+              startKm: r.startKm === null || r.startKm === undefined || r.startKm === "" ? undefined : Number(r.startKm),
+              endKm: r.endKm === null || r.endKm === undefined || r.endKm === "" ? undefined : Number(r.endKm),
+              distance: dVal === null || dVal === undefined || dVal === "" ? undefined : Number(dVal)
+            };
+          });
+        } else if (rawRides && typeof rawRides === "object") {
+          Object.keys(rawRides).forEach((ds) => {
+            const r = rawRides[ds];
+            if (!r || typeof r !== "object") return;
+            const dVal = r.distance != null ? r.distance : r.distKm;
+            ridesObj[ds] = {
+              hours: r.hours === null || r.hours === undefined || r.hours === "" ? undefined : Number(r.hours),
+              startKm: r.startKm === null || r.startKm === undefined || r.startKm === "" ? undefined : Number(r.startKm),
+              endKm: r.endKm === null || r.endKm === undefined || r.endKm === "" ? undefined : Number(r.endKm),
+              distance: dVal === null || dVal === undefined || dVal === "" ? undefined : Number(dVal)
+            };
+          });
+        }
         // Replace local overrides with fresh sheet snapshot
         const toDel = [];
         for (let i = 0; i < localStorage.length; i++) {
@@ -5777,28 +5802,23 @@
         }
         toDel.forEach((k) => localStorage.removeItem(k));
         window.SEED_DATA = {
-          entries: entries.map((e) => ({
-            date: e.date,
-            platform: e.platform || "배민",
-            gross: Number(e.gross || 0),
-            promo: Number(e.promo || 0),
-            count: Number(e.count || 0),
-            memo: e.memo || ""
-          })),
-          rides: rides.reduce((acc, r) => {
-            if (!r || !r.date) return acc;
-            acc[r.date] = {
-              hours: r.hours === null || r.hours === undefined ? undefined : Number(r.hours),
-              startKm: r.startKm === null || r.startKm === undefined ? undefined : Number(r.startKm),
-              endKm: r.endKm === null || r.endKm === undefined ? undefined : Number(r.endKm),
-              distance: r.distance === null || r.distance === undefined ? undefined : Number(r.distance)
+          entries: entries.map((e) => {
+            const prArr = Array.isArray(e.promos) ? e.promos : [];
+            const prVal = e.promo != null ? Number(e.promo) : prArr.reduce((t, p) => t + Number((p && p.amount) || 0), 0);
+            return {
+              date: e.date,
+              platform: e.platform || "배민",
+              gross: Number(e.gross != null ? e.gross : (e.amount || 0)),
+              promo: Number.isFinite(prVal) ? prVal : 0,
+              count: Number(e.count || 0),
+              memo: e.memo || ""
             };
-            return acc;
-          }, {})
+          }),
+          rides: ridesObj
         };
         localStorage.setItem("dl_cached_sheet_data", JSON.stringify(window.SEED_DATA));
         render();
-        setSheetStatus(`동기화 완료! 성과 ${entries.length}건 · 운행 ${rides.length}일`);
+        setSheetStatus(`동기화 완료! 성과 ${entries.length}건 · 운행 ${Object.keys(ridesObj).length}일`);
       } catch (e) {
         setSheetStatus("불러오기 실패 (독립 실행 HTML/PWA에서 사용해 주세요.)", true);
       }
@@ -7443,7 +7463,7 @@
 
   // ── 앱 버전 · 선택적 업데이트 ────────────────────────────────────────────
   // 버전을 올릴 때는 이 값과 version.json, sw.js의 버전을 함께 바꿉니다.
-  const APP_VERSION = "1.1.3";
+  const APP_VERSION = "1.1.4";
   const UPDATE_DISMISS_KEY = "dl_update_dismissed";
   const VERSION_URL = "./version.json";
   let latestRemoteVersion = "";
