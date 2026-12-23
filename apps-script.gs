@@ -56,7 +56,8 @@ return j_({ ok: true });
 if (a === 'upsert_ride' && d) { upsertR_(rSh, d, b); return j_({ ok: true }); }
 if (a === 'bulk_sync') {
 (b.entries || []).forEach((x) => upsertE_(eSh, x));
-Object.keys(b.rides || {}).forEach((k) => upsertR_(rSh, k, b.rides[k]));
+if (Array.isArray(b.rides)) b.rides.forEach((x) => { const rd = ds_(x && x.date); if (rd) upsertR_(rSh, rd, x); });
+else Object.keys(b.rides || {}).forEach((k) => upsertR_(rSh, ds_(k), b.rides[k]));
 return j_({ ok: true });
 }
 return j_({ ok: false, error: 'unknown_action' });
