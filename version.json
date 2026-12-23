@@ -1,1 +1,1 @@
-{"version":"1.1.6","releasedAt":"2026-12-24","notes":"매출입력 팝업의 목록·주 시작일 수정 버튼 삭제"}
+{"version":"1.1.7","releasedAt":"2026-12-24","notes":"Apps Script 시트로 보내기(upsertE_/upsertR_) gross·promo·distance 필드 버그 수정"}

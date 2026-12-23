@@ -25,8 +25,9 @@ return j_({ ok: true, entries, rides });
 }
 function upsertE_(eSh, x) {
 const ed = ds_(x.date), pl = String(x.platform || '기타');
-const pr = (x.promos || []).reduce((t, o) => t + (Number(o.amount) || 0), 0);
-const row = [ed, pl, Number(x.amount) || 0, pr, Number(x.count) || 0, String(x.memo || '')];
+const gVal = x.gross != null ? Number(x.gross) : (Number(x.amount) || 0);
+const pr = x.promo != null ? Number(x.promo) : (x.promos || []).reduce((t, o) => t + (Number(o.amount) || 0), 0);
+const row = [ed, pl, Number.isFinite(gVal) ? gVal : 0, Number.isFinite(pr) ? pr : 0, Number(x.count) || 0, String(x.memo || '')];
 const vals = eSh.getDataRange().getValues();
 for (let i = 1; i < vals.length; i++) if (ds_(vals[i][0]) === ed && String(vals[i][1]) === pl) { eSh.getRange(i + 1, 1, 1, 6).setValues([row]); return; }
 eSh.appendRow(row);
@@ -34,7 +35,7 @@ eSh.appendRow(row);
 function upsertR_(rSh, d, b) {
 const sk = b.startKm === '' || b.startKm == null ? '' : Number(b.startKm);
 const ek = b.endKm === '' || b.endKm == null ? '' : Number(b.endKm);
-const dk = b.distKm != null ? Number(b.distKm) : (sk !== '' && ek !== '' ? Math.round((ek - sk) * 10) / 10 : '');
+const dk = b.distance != null && b.distance !== '' ? Number(b.distance) : (b.distKm != null && b.distKm !== '' ? Number(b.distKm) : (sk !== '' && ek !== '' ? Math.round((ek - sk) * 10) / 10 : ''));
 const row = [d, Number(b.hours) || '', sk, ek, dk];
 const vals = rSh.getDataRange().getValues();
 for (let i = 1; i < vals.length; i++) if (ds_(vals[i][0]) === d) { rSh.getRange(i + 1, 1, 1, 5).setValues([row]); return; }
