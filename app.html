@@ -3038,7 +3038,7 @@
   <div class="card">
     <div class="section-head" style="margin-bottom:6px;">
       <h2 class="section-title">앱 버전 · 업데이트 확인</h2>
-      <span class="section-note" id="appVersionLabel">v1.1.5</span>
+      <span class="section-note" id="appVersionLabel">v1.1.6</span>
     </div>
     <p class="settings-desc">새 버전이 나와도 저절로 바뀌지 않아요. 아래 버튼으로 확인하고, 원할 때만 업데이트할 수 있어요. 업데이트해도 이 폰에 저장된 기록은 그대로 남아요.</p>
     <div class="settings-btn-row">
@@ -3165,7 +3165,6 @@
     <div class="field-group">
       <div class="field-label-row">
         <span class="field-label">플랫폼 · 구분</span>
-        <button class="inline-link-btn" id="openPlatCfgEntry" type="button">목록 · 주 시작일 수정</button>
       </div>
       <div class="chips" id="platChips"></div>
     </div>
@@ -5842,7 +5841,7 @@
   }
 
   // Platform settings events
-  $("openPlatCfgEntry").addEventListener("click", openPlatCfgModal);
+  if ($("openPlatCfgEntry")) $("openPlatCfgEntry").addEventListener("click", openPlatCfgModal);
   $("closePlatCfgModal").addEventListener("click", closePlatCfgModal);
   $("platCfgModal").addEventListener("click", (ev) => {
     if (ev.target === $("platCfgModal")) closePlatCfgModal();
@@ -7445,7 +7444,7 @@
 
   // ── 앱 버전 · 선택적 업데이트 ────────────────────────────────────────────
   // 버전을 올릴 때는 이 값과 version.json, sw.js의 버전을 함께 바꿉니다.
-  const APP_VERSION = "1.1.5";
+  const APP_VERSION = "1.1.6";
   const UPDATE_DISMISS_KEY = "dl_update_dismissed";
   const VERSION_URL = "./version.json";
   let latestRemoteVersion = "";
