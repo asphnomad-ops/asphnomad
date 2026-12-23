@@ -1,0 +1,1568 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>금연</title>
+<meta name="theme-color" content="#0B2D2A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="금연">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png">
+<style>
+  :root {
+    --bg: #F3F7F6;
+    --surface: #FFFFFF;
+    --surface-soft: #ECF4F2;
+    --text: #0F1F1C;
+    --muted: #4B635E;
+    --quiet: #7A918C;
+    --border: rgba(15, 31, 28, 0.08);
+    --accent: #0D9488;
+    --accent-2: #10B981;
+    --accent-soft: rgba(16, 185, 129, 0.12);
+    --danger: #DC2626;
+    --danger-soft: rgba(220, 38, 38, 0.10);
+    --hero-bg: radial-gradient(circle at 18% 12%, #115E59 0%, #0B2D2A 52%, #071917 100%);
+    --hero-text: #F0FDFA;
+    --hero-muted: rgba(204, 251, 241, 0.72);
+    --shadow: 0 10px 30px rgba(7, 25, 23, 0.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #071312;
+      --surface: #0E201E;
+      --surface-soft: #132C29;
+      --text: #ECFDF5;
+      --muted: #A7C4BE;
+      --quiet: #6B8E87;
+      --border: rgba(236, 253, 245, 0.09);
+      --accent: #2DD4BF;
+      --accent-2: #34D399;
+      --accent-soft: rgba(45, 212, 191, 0.14);
+      --danger: #F87171;
+      --danger-soft: rgba(248, 113, 113, 0.14);
+      --hero-bg: radial-gradient(circle at 18% 12%, #134E4A 0%, #0A2422 52%, #040E0D 100%);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    min-height: 100%;
+    overflow-x: hidden;
+  }
+  body {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+
+  .app {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 14px 16px 24px;
+  }
+  @media (min-width: 780px) {
+    .app { max-width: 780px; }
+  }
+
+  /* Top Segment Tabs */
+  .tabs-wrap {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    padding: 10px 0 12px;
+    background: linear-gradient(180deg, var(--bg) 78%, transparent);
+  }
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    padding: 4px;
+    border-radius: 16px;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+  }
+  .tab-btn {
+    min-height: 44px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .18s, color .18s, transform .1s;
+  }
+  .tab-btn:active { transform: scale(.97); }
+  .tab-btn.active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 3px 10px rgba(7,25,23,.08);
+  }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 18px;
+    box-shadow: var(--shadow);
+  }
+  .stack { display: grid; gap: 14px; }
+
+  /* Hero */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    border-radius: 28px;
+    padding: 26px 20px 24px;
+    background: var(--hero-bg);
+    color: var(--hero-text);
+    box-shadow: 0 20px 44px rgba(4, 24, 22, 0.28);
+    text-align: center;
+  }
+  .hero::before {
+    content: "";
+    position: absolute;
+    width: 280px; height: 280px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(45,212,191,.22), transparent 68%);
+    top: -90px; right: -80px;
+    pointer-events: none;
+  }
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(240, 253, 250, 0.11);
+    border: 1px solid rgba(204, 251, 241, 0.18);
+    font-size: 12px;
+    font-weight: 700;
+    color: #99F6E4;
+    margin-bottom: 14px;
+  }
+  .pulse-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: #34D399;
+    box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.65); }
+    70% { box-shadow: 0 0 0 10px rgba(52, 211, 153, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+  }
+
+  /* Breathing Ring */
+  .ring-wrap {
+    position: relative;
+    width: 214px;
+    height: 214px;
+    margin: 4px auto 14px;
+    display: grid;
+    place-items: center;
+  }
+  .ring-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%; height: 100%;
+    transform: rotate(-90deg);
+  }
+  .ring-bg {
+    fill: none;
+    stroke: rgba(255,255,255,0.11);
+    stroke-width: 10;
+  }
+  .ring-fg {
+    fill: none;
+    stroke: url(#ringGrad);
+    stroke-width: 10;
+    stroke-linecap: round;
+    transition: stroke-dashoffset .6s ease;
+  }
+  .ring-glow {
+    position: absolute;
+    inset: 22px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(45,212,191,.16) 0%, transparent 72%);
+    animation: breathe 4.6s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes breathe {
+    0%, 100% { transform: scale(.93); opacity: .65; }
+    50% { transform: scale(1.06); opacity: 1; }
+  }
+  .ring-center {
+    position: relative;
+    z-index: 2;
+    padding: 0 16px;
+  }
+  .ring-days {
+    font-family: "Barlow Condensed", "Pretendard", sans-serif;
+    font-size: 56px;
+    font-weight: 800;
+    line-height: .95;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  .ring-days-unit {
+    font-size: 16px;
+    font-weight: 700;
+    color: #99F6E4;
+    margin-left: 2px;
+  }
+  .ring-clock {
+    margin-top: 6px;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: .02em;
+    color: rgba(240, 253, 250, 0.92);
+    font-variant-numeric: tabular-nums;
+  }
+  .hero-sub {
+    font-size: 13px;
+    color: var(--hero-muted);
+    margin: 0;
+  }
+
+  /* Idle Hero */
+  .idle-orb {
+    width: 120px; height: 120px;
+    margin: 8px auto 18px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #5EEAD4, #0D9488 60%, #115E59);
+    box-shadow: 0 0 40px rgba(45, 212, 191, 0.35);
+    animation: breathe 4.2s ease-in-out infinite;
+    display: grid;
+    place-items: center;
+  }
+  .idle-title {
+    margin: 0 0 8px;
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .idle-desc {
+    margin: 0 0 22px;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--hero-muted);
+  }
+
+  /* Buttons */
+  .btn {
+    min-height: 48px;
+    border: 0;
+    border-radius: 15px;
+    padding: 0 18px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform .1s, opacity .15s;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn-hero {
+    width: 100%;
+    background: linear-gradient(135deg, #5EEAD4, #10B981);
+    color: #04201C;
+    box-shadow: 0 10px 24px rgba(16, 185, 129, 0.35);
+  }
+  .btn-primary {
+    width: 100%;
+    background: var(--text);
+    color: var(--bg);
+  }
+  .btn-soft {
+    background: var(--surface-soft);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-danger {
+    width: 100%;
+    background: var(--danger-soft);
+    color: var(--danger);
+    border: 1px solid rgba(220, 38, 38, 0.18);
+  }
+
+  /* KPI Grid */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+  }
+  .kpi-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--quiet);
+    margin-bottom: 6px;
+  }
+  .kpi-val {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.15;
+  }
+  .kpi-val.accent { color: var(--accent); }
+  .kpi-sub {
+    margin-top: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  /* Spotlight Card */
+  .spot-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .spot-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 800;
+  }
+  .pct-pill {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+  .bar-track {
+    width: 100%;
+    height: 10px;
+    border-radius: 999px;
+    background: var(--surface-soft);
+    overflow: hidden;
+    margin: 10px 0 8px;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #0D9488, #34D399);
+    transition: width .4s ease;
+  }
+  .spot-name { font-size: 16px; font-weight: 800; margin: 0 0 4px; }
+  .spot-desc { font-size: 13px; color: var(--muted); line-height: 1.5; margin: 0; }
+  .spot-meta { font-size: 12px; color: var(--quiet); font-weight: 700; display: flex; justify-content: space-between; }
+
+  /* Health list */
+  .health-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 14px 16px;
+    border-radius: 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+  .h-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 14px 16px;
+  }
+  .h-item.done {
+    border-color: rgba(16, 185, 129, 0.4);
+    background: linear-gradient(180deg, var(--accent-soft), var(--surface) 60%);
+  }
+  .h-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .h-time {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--accent);
+    margin-bottom: 2px;
+  }
+  .h-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.3;
+  }
+  .h-pct {
+    font-size: 13px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--surface-soft);
+    color: var(--text);
+  }
+  .h-item.done .h-pct {
+    background: #10B981;
+    color: #fff;
+  }
+  .h-desc {
+    margin: 6px 0 0;
+    font-size: 13px;
+    line-height: 1.48;
+    color: var(--muted);
+  }
+  .h-rem {
+    margin-top: 6px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--quiet);
+  }
+
+  /* Settings */
+  .section-title { margin: 0 0 6px; font-size: 16px; font-weight: 800; }
+  .section-desc { margin: 0 0 12px; font-size: 13px; line-height: 1.5; color: var(--muted); }
+  .ratio-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .chip-btn {
+    min-height: 44px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .chip-btn.active {
+    background: var(--text);
+    color: var(--bg);
+    border-color: var(--text);
+  }
+  .share-preview-wrap {
+    border-radius: 16px;
+    overflow: hidden;
+    background: #071917;
+    margin-bottom: 12px;
+    border: 1px solid var(--border);
+  }
+  .share-preview-wrap canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* History list */
+  .hist-item {
+    padding: 13px 14px;
+    border-radius: 14px;
+    background: var(--surface-soft);
+    display: grid;
+    gap: 4px;
+  }
+  .hist-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .hist-dur { font-size: 15px; font-weight: 800; color: var(--accent); }
+  .hist-date { font-size: 12px; font-weight: 600; color: var(--quiet); }
+  .hist-meta { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+  .hist-note { font-size: 12.5px; color: var(--text); background: var(--surface); padding: 7px 9px; border-radius: 10px; margin-top: 3px; }
+  .hist-del {
+    border: 0;
+    background: transparent;
+    color: var(--danger);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 4px 6px;
+  }
+
+  /* Modal */
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgba(4, 15, 14, 0.56);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0;
+  }
+  .backdrop.open { display: flex; }
+  .sheet {
+    width: 100%;
+    max-width: 520px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: var(--surface);
+    color: var(--text);
+    border-radius: 26px 26px 0 0;
+    padding: 20px 18px calc(24px + env(safe-area-inset-bottom));
+    box-shadow: 0 -10px 40px rgba(0,0,0,.22);
+  }
+  @media (min-width: 600px) {
+    .backdrop { align-items: center; padding: 16px; }
+    .sheet { border-radius: 26px; padding-bottom: 22px; }
+  }
+  .sheet-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .sheet-title { margin: 0; font-size: 19px; font-weight: 800; }
+  .x-btn {
+    width: 38px; height: 38px;
+    border-radius: 12px;
+    border: 0;
+    background: var(--surface-soft);
+    color: var(--text);
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .field { margin-bottom: 14px; }
+  .field label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .inp {
+    width: 100%;
+    min-height: 46px;
+    border-radius: 13px;
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    padding: 0 13px;
+    outline: none;
+  }
+  .inp:focus { border-color: var(--accent); }
+  .quick-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 7px;
+  }
+  .q-chip {
+    min-height: 34px;
+    padding: 0 11px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .err { color: var(--danger); font-size: 12.5px; font-weight: 700; min-height: 18px; margin-bottom: 8px; }
+  .hidden { display: none !important; }
+  .toast {
+    position: fixed;
+    bottom: calc(22px + env(safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 80;
+    padding: 10px 18px;
+    border-radius: 999px;
+    background: #0F1F1C;
+    color: #F0FDFA;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: 0 10px 26px rgba(0,0,0,.28);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .22s;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<div id="updPill" style="display:none;position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:90;background:rgba(7,25,23,.92);color:#F0FDFA;border:1px solid rgba(94,234,212,.45);border-radius:999px;padding:6px 8px 6px 14px;align-items:center;gap:8px;font-size:12px;font-weight:700;box-shadow:0 10px 26px rgba(0,0,0,.3);backdrop-filter:blur(8px);white-space:nowrap;">
+  <span style="width:7px;height:7px;border-radius:50%;background:#34D399;display:inline-block;"></span>
+  <span id="updPillTxt">새 버전</span>
+  <button id="updNowBtn" type="button" style="border:0;border-radius:999px;background:#34D399;color:#04201C;font-weight:800;font-size:11.5px;padding:4px 10px;cursor:pointer;">업데이트</button>
+  <button id="updCloseBtn" type="button" style="border:0;background:transparent;color:#99F6E4;font-weight:800;font-size:14px;padding:0 4px;cursor:pointer;">×</button>
+</div>
+<div class="app">
+  <div class="tabs-wrap">
+    <nav class="tabs" role="tablist" aria-label="화면 전환">
+      <button class="tab-btn active" type="button" data-tab="home">홈</button>
+      <button class="tab-btn" type="button" data-tab="health">건강정보</button>
+      <button class="tab-btn" type="button" data-tab="settings">설정</button>
+    </nav>
+  </div>
+
+  <!-- HOME TAB -->
+  <section id="tabHome" class="stack">
+    <!-- Idle View -->
+    <div id="idleView" class="hero">
+      <div class="hero-badge"><span class="pulse-dot"></span> 금연 시작</div>
+      <div class="idle-orb" aria-hidden="true">
+        <svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="#F0FDFA" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3v18"/><path d="M12 7c-2.5 0-5 2-5 5.5 0 2.7 1.3 4.5 3.2 4.5 1.1 0 1.8-.6 1.8-1.6"/><path d="M12 7c2.5 0 5 2 5 5.5 0 2.7-1.3 4.5-3.2 4.5-1.1 0-1.8-.6-1.8-1.6"/>
+        </svg>
+      </div>
+      <h1 class="idle-title">오늘이 가장 가벼운 날</h1>
+      <p class="idle-desc">남은 담배를 내려놓는 순간,<br>20분 뒤부터 몸이 먼저 반응하기 시작해요.</p>
+      <button class="btn btn-hero" id="openStartBtn" type="button">금연 시작하기</button>
+    </div>
+
+    <!-- Active View -->
+    <div id="activeView" class="stack hidden">
+      <div class="hero">
+        <div class="hero-badge"><span class="pulse-dot"></span> 금연 진행 중</div>
+        <div class="ring-wrap">
+          <div class="ring-glow"></div>
+          <svg class="ring-svg" viewBox="0 0 200 200" aria-hidden="true">
+            <defs>
+              <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#5EEAD4"/>
+                <stop offset="100%" stop-color="#34D399"/>
+              </linearGradient>
+            </defs>
+            <circle class="ring-bg" cx="100" cy="100" r="86"/>
+            <circle class="ring-fg" id="heroRingFg" cx="100" cy="100" r="86" stroke-dasharray="540.35" stroke-dashoffset="540.35"/>
+          </svg>
+          <div class="ring-center">
+            <div><span class="ring-days" id="heroDays">0</span><span class="ring-days-unit">일</span></div>
+            <div class="ring-clock" id="heroClock">00:00:00</div>
+          </div>
+        </div>
+        <p class="hero-sub" id="heroStartedAt">시작: -</p>
+        <p class="hero-sub" id="heroDayNote" style="margin-top:4px;font-size:11.5px;opacity:.72;">24시간 경과마다 1일로 카운팅</p>
+      </div>
+
+      <div class="card" id="quoteCard" style="cursor:pointer;background:linear-gradient(135deg,var(--surface),var(--surface-soft));">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+          <span style="font-size:11.5px;font-weight:800;color:var(--accent);">오늘의 한마디</span>
+          <span style="font-size:11px;font-weight:700;color:var(--quiet);" id="quoteProgress">1 / 30 · 탭해서 다음</span>
+        </div>
+        <p id="quoteText" style="margin:0;font-size:14.5px;font-weight:700;line-height:1.5;color:var(--text);"></p>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">피우지 않은 담배</div>
+          <div class="kpi-val accent" id="kpiCigs">0개비</div>
+          <div class="kpi-sub" id="kpiPacks">0.0갑</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">절약한 금액</div>
+          <div class="kpi-val accent" id="kpiSaved">0원</div>
+          <div class="kpi-sub" id="kpiDaily">하루 0원 절약</div>
+        </div>
+      </div>
+
+      <div class="card" id="spotCard" style="cursor:pointer;">
+        <div class="spot-head">
+          <h2 class="spot-title">지금 몸에서 일어나는 변화</h2>
+          <span class="pct-pill" id="spotPct">0%</span>
+        </div>
+        <p class="spot-name" id="spotName">-</p>
+        <p class="spot-desc" id="spotDesc">-</p>
+        <div class="bar-track"><div class="bar-fill" id="spotBar" style="width:0%"></div></div>
+        <div class="spot-meta">
+          <span id="spotTarget">목표: -</span>
+          <span id="spotRemain">남은 시간: -</span>
+        </div>
+      </div>
+
+      <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+        <div>
+          <div style="font-size:12px;font-weight:700;color:var(--quiet);">되찾은 시간 (1개비당 11분)</div>
+          <div style="font-size:20px;font-weight:800;margin-top:2px;" id="kpiLife">0분</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:12px;font-weight:700;color:var(--quiet);">달성한 회복 단계</div>
+          <div style="font-size:20px;font-weight:800;color:var(--accent);margin-top:2px;" id="kpiDoneSteps">0 / 18</div>
+        </div>
+      </div>
+
+      <button class="btn btn-danger" id="openStopBtn" type="button">금연 중단하기</button>
+    </div>
+
+    <!-- Quick past count note on idle -->
+    <div id="idleHistPeek" class="card hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:14px;font-weight:800;">지난 도전 기록</span>
+        <button class="chip-btn" type="button" id="goSettingsHistBtn" style="min-height:34px;padding:0 12px;font-size:12px;">보러 가기</button>
+      </div>
+      <div style="font-size:13px;color:var(--muted);margin-top:6px;" id="idleHistText">-</div>
+    </div>
+  </section>
+
+  <!-- HEALTH TAB -->
+  <section id="tabHealth" class="stack hidden">
+    <div class="health-summary">
+      <div>
+        <div style="font-size:12px;font-weight:700;color:var(--quiet);">누적 신체 회복</div>
+        <div style="font-size:19px;font-weight:800;" id="healthSummaryTitle">금연을 시작하면 실시간 측정돼요</div>
+      </div>
+      <span class="pct-pill" id="healthSummaryPct">0 / 18</span>
+    </div>
+    <div class="stack" id="healthList"></div>
+  </section>
+
+  <!-- SETTINGS TAB -->
+  <section id="tabSettings" class="stack hidden">
+    <div class="card">
+      <h2 class="section-title">홈 화면에 앱 설치 · 업데이트</h2>
+      <p class="section-desc">크롬에서 버튼을 누르면 <b>금연</b> 앱 아이콘이 홈 화면에 바로 추가돼요. 기록은 이 폰에만 저장돼서 남과 절대 섞이지 않아요.</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button class="btn btn-primary" id="installPwaBtn" type="button">앱 설치하기</button>
+        <button class="btn btn-soft" id="checkUpdBtn" type="button">업데이트 확인</button>
+      </div>
+      <div id="updStatus" style="font-size:11.5px;font-weight:700;color:var(--quiet);margin-top:8px;">현재 버전 v1.0.0</div>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">홈 화면 위젯 만들기 (1×1 · 일수만)</h2>
+      <p class="section-desc">웹앱은 OS 보안상 실시간 자동 갱신 홈 위젯을 직접 추가할 수 없어요. 대신 아래 <b>1×1 미니 위젯 카드</b>를 저장해 사진 위젯/런처로 쓰시거나, 추후 독립 앱 연동 시 <b>안드로이드 KWGT 위젯</b>으로 자동 카운팅을 띄울 수 있어요.</p>
+      <div style="display:flex;align-items:center;gap:16px;margin-bottom:12px;">
+        <canvas id="widgetCanvas" width="320" height="320" style="width:92px;height:92px;border-radius:24px;box-shadow:0 8px 20px rgba(4,24,22,.22);flex-shrink:0;"></canvas>
+        <div style="font-size:12.5px;line-height:1.55;color:var(--muted);">
+          <div><b>1×1 미니 표시</b> · 현재 일수만 깔끔하게 노출</div>
+          <div style="margin-top:4px;font-size:11.5px;color:var(--quiet);">갤럭시 홈 화면 → 위젯 → 갤러리(사진 1×1)로 바로 올려 쓰실 수 있어요.</div>
+        </div>
+      </div>
+      <a class="btn btn-soft" id="saveWidgetImgBtn" download="금연-위젯-1x1.png" href="#" style="width:100%;">1×1 위젯 이미지 저장</a>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">인스타 공유용 이미지 저장</h2>
+      <p class="section-desc">현재 금연 현황을 깔끔한 한 장의 카드로 만들어 사진함에 저장해요.</p>
+      <div class="ratio-row">
+        <button class="chip-btn active" type="button" data-ratio="1080x1080">정방형 1:1 (피드)</button>
+        <button class="chip-btn" type="button" data-ratio="1080x1350">세로형 4:5 (피드)</button>
+      </div>
+      <div class="share-preview-wrap">
+        <canvas id="shareCanvas" width="1080" height="1080"></canvas>
+      </div>
+      <a class="btn btn-primary" id="saveShareImgBtn" download="금연현황.png" href="#">사진으로 저장하기</a>
+    </div>
+
+    <div class="card" id="editCfgCard">
+      <h2 class="section-title">금연 설정 수정</h2>
+      <p class="section-desc">담배 가격, 하루 흡연량, 시작 시간을 언제든 바꿀 수 있어요.</p>
+      <button class="btn btn-soft" id="openEditCfgBtn" type="button" style="width:100%;">설정 변경하기</button>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">중단한 금연 기록</h2>
+      <p class="section-desc">중간에 멈췄던 도전도 모두 자산이에요. 다음 기록과 비교해 볼 수 있어요.</p>
+      <div class="stack" id="historyList" style="gap:10px;"></div>
+    </div>
+  </section>
+</div>
+
+<!-- Start / Edit Modal -->
+<div class="backdrop" id="startModal" role="dialog" aria-modal="true">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="startModalTitle">금연 시작 설정</h2>
+      <button class="x-btn" id="closeStartModal" type="button" aria-label="닫기">×</button>
+    </div>
+
+    <div class="field">
+      <label for="inpPrice">담배 1갑(20개비) 가격 (원)</label>
+      <input class="inp" id="inpPrice" type="number" inputmode="numeric" min="500" step="100" value="4500">
+      <div class="quick-row">
+        <button class="q-chip" type="button" data-price="4500">4,500원</button>
+        <button class="q-chip" type="button" data-price="5000">5,000원</button>
+        <button class="q-chip" type="button" data-price="5500">5,500원</button>
+        <button class="q-chip" type="button" data-price="6000">6,000원</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="inpCigs">하루 평균 흡연량 (개비)</label>
+      <input class="inp" id="inpCigs" type="number" inputmode="decimal" min="1" step="1" value="20">
+      <div class="quick-row">
+        <button class="q-chip" type="button" data-cigs="10">반 갑 (10)</button>
+        <button class="q-chip" type="button" data-cigs="15">15개비</button>
+        <button class="q-chip" type="button" data-cigs="20">한 갑 (20)</button>
+        <button class="q-chip" type="button" data-cigs="30">한 갑 반 (30)</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>금연 시작 시간</label>
+      <div class="ratio-row" style="margin-bottom:8px;">
+        <button class="chip-btn active" type="button" id="modeNowBtn">지금 바로 시작</button>
+        <button class="chip-btn" type="button" id="modeCustomBtn">직접 지정</button>
+      </div>
+      <div id="customTimeWrap" class="hidden">
+        <input class="inp" id="inpStartAt" type="datetime-local">
+      </div>
+    </div>
+
+    <div class="err" id="startErr"></div>
+    <button class="btn btn-primary" id="confirmStartBtn" type="button">금연 시작하기</button>
+  </div>
+</div>
+
+<!-- Stop Modal -->
+<div class="backdrop" id="stopModal" role="dialog" aria-modal="true">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 class="sheet-title">금연 중단하기</h2>
+      <button class="x-btn" id="closeStopModal" type="button" aria-label="닫기">×</button>
+    </div>
+    <p style="font-size:13.5px;color:var(--muted);line-height:1.55;margin:0 0 14px;" id="stopSummaryText">
+      잠시 숨 고르기예요. 지금까지의 기록은 <b>중단한 금연 기록</b>에 안전하게 남겨 드릴게요.
+    </p>
+    <div class="field">
+      <label for="inpStopNote">중단 이유 / 메모 (선택)</label>
+      <input class="inp" id="inpStopNote" type="text" placeholder="예: 회식, 스트레스, 다음엔 꼭 넘기자">
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <button class="btn btn-soft" id="cancelStopBtn" type="button">계속 참아보기</button>
+      <button class="btn btn-danger" id="confirmStopBtn" type="button">중단하고 기록</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+  const K_ACTIVE = "qs_active_session";
+  const K_HISTORY = "qs_history_list";
+  const K_RATIO = "qs_share_ratio";
+  const K_QUOTE_QUEUE = "qs_quote_queue";
+  const K_QUOTE_CUR = "qs_quote_current";
+
+  const QUOTES = [
+    "흡연 충동은 딱 3분만 버티면 파도처럼 지나갑니다.",
+    "방금 참은 한 개비가 내일 아침 숨을 한결 가볍게 만듭니다.",
+    "찬물 한 잔 천천히 마시기 — 입과 손이 잠깐 쉬는 가장 빠른 방법이에요.",
+    "크게 들이마시고 4초 멈췄다 6초 내쉬어 보세요. 긴장이 확 내려갑니다.",
+    "담배는 스트레스를 푸는 게 아니라 니코틴 금단만 잠깐 미루는 거예요.",
+    "지금 이 순간에도 혈액 속 산소가 점점 더 맑아지고 있습니다.",
+    "오늘 안 피운 값은 그냥 사라지지 않고 내 통장에 쌓이는 중입니다.",
+    "남은 담배를 버린 그 선택이 올해 가장 멋있는 결정일지도 몰라요.",
+    "잠깐 자리에서 일어나 3분만 걸어 보세요. 머릿속 안개가 금방 걷힙니다.",
+    "피우고 싶은 마음은 잠시 손님일 뿐, 주인은 창희님입니다.",
+    "첫 사흘만 넘기면 몸이 먼저 니코틴 없이도 편안해지기 시작합니다.",
+    "커피 뒤 습관처럼 찾던 손을 물병이나 껌으로 바꿔 보세요.",
+    "완벽하지 않아도 괜찮지만, 오늘 하루는 확실히 이겨낼 수 있어요.",
+    "혀끝과 코끝이 돌아오는 순간, 평소 먹던 밥도 훨씬 맛있어집니다.",
+    "하루에 한 개비도 안 피우는 날이 쌓이면 몸이 거짓말처럼 가벼워져요.",
+    "아침에 일어났을 때 목이 칼칼하지 않은 기분, 꼭 다시 느껴보세요.",
+    "유혹이 올라올 땐 '지금은 안 피워' 딱 한 마디만 속으로 되뇌어 보세요.",
+    "오래 참은 시간이 아까워서라도 오늘 한 번 더 넘겨 볼 가치가 충분해요.",
+    "라이딩할 때 마스크 안 공기가 전보다 훨씬 상쾌하게 느껴질 거예요.",
+    "손과 입이 심심할 땐 무설탕 사탕이나 견과류가 최고의 방패예요.",
+    "회식이나 스트레스 날 딱 한 번 넘기면 자신감이 두 배로 뜁니다.",
+    "절약한 금액으로 나중에 나한테 주는 보상 하나 미리 정해 두세요.",
+    "심박수가 안정될수록 같은 하루를 살아도 피로가 덜 쌓입니다.",
+    "지금 참는 건 포기하는 게 아니라 내 숨을 되찾는 일입니다.",
+    "담배 냄새 대신 맑은 향기만 남는 옷, 생각만 해도 기분 좋죠.",
+    "잠깐 딴짓 5분이면 머릿속 타이머가 알아서 꺼집니다.",
+    "어제보다 24시간 더 깨끗해진 폐가 지금 열심히 청소 중이에요.",
+    "시작할 땐 막막해도 지나고 보면 가장 뿌듯한 기록이 됩니다.",
+    "오늘도 담배 대신 깊은 숨 한 번 — 충분히 잘하고 계세요.",
+    "한 번의 '안 피울래'가 수천 번의 건강한 숨으로 돌아옵니다."
+  ];
+
+  function shuffleIdx(n) {
+    const arr = Array.from({ length: n }, (_, i) => i);
+    for (let i = n - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+  function nextQuote(advance) {
+    let queue = [];
+    try {
+      const raw = localStorage.getItem(K_QUOTE_QUEUE);
+      const p = raw ? JSON.parse(raw) : [];
+      if (Array.isArray(p)) queue = p;
+    } catch (e) {}
+    let cur = null;
+    try {
+      const rawC = localStorage.getItem(K_QUOTE_CUR);
+      if (rawC !== null) {
+        const n = parseInt(rawC, 10);
+        if (Number.isFinite(n) && n >= 0 && n < QUOTES.length) cur = n;
+      }
+    } catch (e) {}
+    if (!advance && cur !== null) {
+      return { text: QUOTES[cur], seen: QUOTES.length - queue.length, total: QUOTES.length };
+    }
+    if (!queue.length) {
+      queue = shuffleIdx(QUOTES.length);
+      if (cur !== null && queue[0] === cur && queue.length > 1) {
+        [queue[0], queue[queue.length - 1]] = [queue[queue.length - 1], queue[0]];
+      }
+    }
+    const pick = queue.shift();
+    localStorage.setItem(K_QUOTE_QUEUE, JSON.stringify(queue));
+    localStorage.setItem(K_QUOTE_CUR, String(pick));
+    return { text: QUOTES[pick], seen: QUOTES.length - queue.length, total: QUOTES.length };
+  }
+  function renderQuote(advance) {
+    const qEl = $("quoteText");
+    if (!qEl) return;
+    const q = nextQuote(advance);
+    qEl.textContent = `"${q.text}"`;
+    if ($("quoteProgress")) $("quoteProgress").textContent = `${q.seen} / ${q.total} · 탭해서 다음`;
+  }
+  function renderWidgetCanvas() {
+    const canvas = $("widgetCanvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const W = 320, H = 320;
+    ctx.clearRect(0, 0, W, H);
+    const bg = ctx.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, "#115E59");
+    bg.addColorStop(1, "#071917");
+    ctx.fillStyle = bg;
+    roundRect(ctx, 0, 0, W, H, 68);
+    ctx.fill();
+    const g = ctx.createRadialGradient(240, 60, 12, 240, 60, 180);
+    g.addColorStop(0, "rgba(94,234,212,0.32)");
+    g.addColorStop(1, "rgba(94,234,212,0)");
+    ctx.fillStyle = g;
+    roundRect(ctx, 0, 0, W, H, 68);
+    ctx.fill();
+
+    const stats = calcStats(loadSession());
+    const days = stats ? Math.floor(stats.elapsedSec / 86400) : 0;
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#5EEAD4";
+    ctx.font = "800 128px 'Barlow Condensed', Pretendard, sans-serif";
+    ctx.fillText(`${days}`, W / 2, H / 2 - 14);
+    ctx.fillStyle = "#F0FDFA";
+    ctx.font = "800 40px Pretendard, sans-serif";
+    ctx.fillText("일", W / 2, H / 2 + 78);
+    ctx.textAlign = "start";
+    ctx.textBaseline = "alphabetic";
+    try {
+      $("saveWidgetImgBtn").href = canvas.toDataURL("image/png");
+      $("saveWidgetImgBtn").download = `금연-위젯-${days}일.png`;
+    } catch (e) {}
+  }
+
+  const MILESTONES = [
+    { sec: 20 * 60, time: "20분", title: "심박수·혈압 안정 시작", desc: "가속되던 심박수와 혈압이 서서히 정상 범위로 내려오기 시작합니다." },
+    { sec: 2 * 3600, time: "2시간", title: "손발 말초 혈액순환 개선", desc: "니코틴에 수축됐던 모세혈관이 풀리며 손끝·발끝이 따뜻해지기 시작합니다." },
+    { sec: 8 * 3600, time: "8시간", title: "일산화탄소 절반 감소", desc: "혈액 속 일산화탄소가 절반으로 줄고 산소 농도가 눈에 띄게 올라갑니다." },
+    { sec: 12 * 3600, time: "12시간", title: "혈중 산소 농도 완전 정상화", desc: "일산화탄소가 정상 수준까지 떨어져 몸 전체에 산소가 원활히 공급됩니다." },
+    { sec: 24 * 3600, time: "24시간", title: "심장마비 위험 감소 시작", desc: "하루만 참아도 급성 심장마비 위험이 떨어지기 시작하는 첫 번째 큰 고비입니다." },
+    { sec: 48 * 3600, time: "48시간", title: "미각·후각 신경 회복", desc: "무뎌졌던 후각과 미각 말단 신경이 살아나 음식 맛이 훨씬 선명해집니다." },
+    { sec: 72 * 3600, time: "72시간", title: "기관지 이완 · 니코틴 배출", desc: "기관지가 넓어져 숨 쉬기가 한결 편해지고, 체내 니코틴이 거의 다 빠져나갑니다." },
+    { sec: 7 * 86400, time: "1주", title: "수면 질 · 컨디션 개선", desc: "각성 효과가 사라져 깊은 수면이 늘고 아침 기상 피로가 조금씩 줄어듭니다." },
+    { sec: 14 * 86400, time: "2주", title: "혈액순환 · 폐 기능 향상", desc: "전신 혈액순환이 크게 좋아지고 폐 기능이 최대 30%까지 향상되기 시작합니다." },
+    { sec: 30 * 86400, time: "1개월", title: "기침·가래·숨참 감소", desc: "폐의 미세 섬모가 재생되면서 아침 기침과 답답함이 눈에 띄게 줄어듭니다." },
+    { sec: 60 * 86400, time: "2개월", title: "체력·피로 회복 속도 상승", desc: "산소 공급 효율이 높아져 일상 활동 뒤 피로가 훨씬 덜 쌓입니다." },
+    { sec: 90 * 86400, time: "3개월", title: "폐·혈관 기능 뚜렷한 회복", desc: "가벼운 달리기나 계단 오르기도 훨씬 수월해지는 체감 구간입니다." },
+    { sec: 180 * 86400, time: "6개월", title: "스트레스 대응력·호흡 안정", desc: "흡연 충동 빈도가 급감하고 만성 기침과 코막힘이 크게 완화됩니다." },
+    { sec: 270 * 86400, time: "9개월", title: "폐 섬모 기능 완전 복구", desc: "폐가 점액을 깨끗이 배출해 감기·기관지염 같은 호흡기 감염 위험이 줄어듭니다." },
+    { sec: 365 * 86400, time: "1년", title: "심장질환 위험 절반 감소", desc: "관상동맥 심장질환 위험이 계속 흡연할 때의 50% 수준까지 떨어집니다." },
+    { sec: 5 * 365 * 86400, time: "5년", title: "뇌졸중 위험 대폭 하락", desc: "뇌졸중과 구강·인두·식도·방광암 발병 위험이 크게 낮아집니다." },
+    { sec: 10 * 365 * 86400, time: "10년", title: "폐암 사망 위험 절반 감소", desc: "폐암으로 인한 사망 위험이 흡연자의 약 절반 수준까지 줄어듭니다." },
+    { sec: 15 * 365 * 86400, time: "15년", title: "심장질환 위험 비흡연자 동일", desc: "관상동맥 심장질환 위험이 평생 비흡연자와 같은 수준으로 돌아옵니다." }
+  ];
+
+  const $ = (id) => document.getElementById(id);
+  let activeTab = "home";
+  let startMode = "now";
+  let isEditingCfg = false;
+  let shareRatio = localStorage.getItem(K_RATIO) || "1080x1080";
+  let timer = null;
+
+  function showToast(msg) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    setTimeout(() => t.classList.remove("show"), 1900);
+  }
+
+  function loadSession() {
+    try {
+      const raw = localStorage.getItem(K_ACTIVE);
+      if (!raw) return null;
+      const obj = JSON.parse(raw);
+      return (obj && obj.startMs > 0) ? obj : null;
+    } catch (e) { return null; }
+  }
+  function saveSession(obj) {
+    if (obj) localStorage.setItem(K_ACTIVE, JSON.stringify(obj));
+    else localStorage.removeItem(K_ACTIVE);
+  }
+  function loadHistory() {
+    try {
+      const raw = localStorage.getItem(K_HISTORY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+  function saveHistory(arr) {
+    localStorage.setItem(K_HISTORY, JSON.stringify(arr));
+  }
+
+  function fmtWon(n) { return Math.round(n).toLocaleString("ko-KR"); }
+  function pad2(n) { return String(Math.floor(n)).padStart(2, "0"); }
+  function fmtDateTime(ms) {
+    const d = new Date(ms);
+    return `${d.getFullYear()}.${pad2(d.getMonth() + 1)}.${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+  }
+  function toLocalInputVal(ms) {
+    const d = new Date(ms);
+    return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+  }
+  function fmtDurationShort(sec) {
+    if (sec <= 0) return "0분";
+    const d = Math.floor(sec / 86400);
+    const h = Math.floor((sec % 86400) / 3600);
+    const m = Math.floor((sec % 3600) / 60);
+    if (d >= 365) {
+      const y = Math.floor(d / 365);
+      const rd = d % 365;
+      return `${y}년 ${rd}일`;
+    }
+    if (d > 0) return `${d}일 ${h}시간`;
+    if (h > 0) return `${h}시간 ${m}분`;
+    if (m > 0) return `${m}분`;
+    return `${Math.floor(sec)}초`;
+  }
+  function fmtLife(minutes) {
+    if (minutes < 60) return `${Math.floor(minutes)}분`;
+    const h = Math.floor(minutes / 60);
+    const m = Math.floor(minutes % 60);
+    if (h >= 24) {
+      const d = Math.floor(h / 24);
+      const rh = h % 24;
+      return `${d}일 ${rh}시간`;
+    }
+    return `${h}시간 ${m}분`;
+  }
+
+  function calcStats(session) {
+    if (!session) return null;
+    const elapsedSec = Math.max(0, (Date.now() - session.startMs) / 1000);
+    const days = elapsedSec / 86400;
+    const cigs = days * session.cigsPerDay;
+    const packs = cigs / 20;
+    const saved = packs * session.packPrice;
+    const dailySave = (session.cigsPerDay / 20) * session.packPrice;
+    const lifeMin = cigs * 11;
+    let doneCount = 0;
+    let nextIdx = MILESTONES.length - 1;
+    for (let i = 0; i < MILESTONES.length; i++) {
+      if (elapsedSec >= MILESTONES[i].sec) doneCount++;
+      else { nextIdx = i; break; }
+    }
+    const allDone = doneCount === MILESTONES.length;
+    const curMs = MILESTONES[nextIdx];
+    const curPct = allDone ? 100 : Math.min(99.9, (elapsedSec / curMs.sec) * 100);
+    return { elapsedSec, cigs, packs, saved, dailySave, lifeMin, doneCount, allDone, curMs, curPct };
+  }
+
+  function switchTab(tab) {
+    activeTab = tab;
+    document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+    $("tabHome").classList.toggle("hidden", tab !== "home");
+    $("tabHealth").classList.toggle("hidden", tab !== "health");
+    $("tabSettings").classList.toggle("hidden", tab !== "settings");
+    if (tab === "settings") {
+      renderShareCanvas();
+      renderWidgetCanvas();
+    }
+  }
+
+  function renderHealth(stats) {
+    const elapsed = stats ? stats.elapsedSec : 0;
+    const doneCount = stats ? stats.doneCount : 0;
+    $("healthSummaryPct").textContent = `${doneCount} / ${MILESTONES.length}`;
+    $("healthSummaryTitle").textContent = stats
+      ? (doneCount === MILESTONES.length ? "모든 회복 단계를 달성했어요!" : `${MILESTONES[doneCount].time} 단계 회복 진행 중`)
+      : "금연을 시작하면 실시간 측정돼요";
+
+    $("healthList").innerHTML = MILESTONES.map((m) => {
+      const pct = Math.min(100, (elapsed / m.sec) * 100);
+      const done = elapsed >= m.sec;
+      const pctLabel = done ? "달성 ✓" : `${pct < 10 ? pct.toFixed(1) : Math.floor(pct)}%`;
+      const rem = done ? "회복 단계 완료" : (stats ? `${fmtDurationShort(m.sec - elapsed)} 남음` : `${m.time} 경과 시 달성`);
+      return `
+        <div class="h-item ${done ? "done" : ""}">
+          <div class="h-top">
+            <div>
+              <div class="h-time">${m.time}</div>
+              <h3 class="h-title">${m.title}</h3>
+            </div>
+            <span class="h-pct">${pctLabel}</span>
+          </div>
+          <p class="h-desc">${m.desc}</p>
+          <div class="bar-track" style="height:7px;margin:9px 0 0;"><div class="bar-fill" style="width:${pct.toFixed(2)}%"></div></div>
+          <div class="h-rem">${rem}</div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function renderHistory() {
+    const list = loadHistory();
+    if (!list.length) {
+      $("historyList").innerHTML = `<div style="font-size:13px;color:var(--quiet);padding:8px 0;">아직 중단한 금연 기록이 없어요. 첫 도전을 끝까지 이어가 볼까요!</div>`;
+      return;
+    }
+    $("historyList").innerHTML = list.map((h, i) => `
+      <div class="hist-item">
+        <div class="hist-top">
+          <span class="hist-dur">${fmtDurationShort(h.elapsedSec)} 유지</span>
+          <button class="hist-del" type="button" data-del-idx="${i}">삭제</button>
+        </div>
+        <div class="hist-date">${fmtDateTime(h.startMs)} ~ ${fmtDateTime(h.endMs)}</div>
+        <div class="hist-meta">참은 담배 ${Math.floor(h.cigs)}개비 · 절약 ${fmtWon(h.saved)}원</div>
+        ${h.note ? `<div class="hist-note">${escapeHtml(h.note)}</div>` : ""}
+      </div>
+    `).join("");
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+  }
+
+  function renderShareCanvas() {
+    const canvas = $("shareCanvas");
+    if (!canvas) return;
+    const isTall = shareRatio === "1080x1350";
+    const W = 1080;
+    const H = isTall ? 1350 : 1080;
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext("2d");
+
+    // Deep emerald-night luxury gradient
+    const bg = ctx.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, "#0E4A45");
+    bg.addColorStop(0.5, "#072523");
+    bg.addColorStop(1, "#040F0E");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Soft ambient glow
+    const g1 = ctx.createRadialGradient(W * 0.82, H * 0.14, 30, W * 0.82, H * 0.14, 480);
+    g1.addColorStop(0, "rgba(94, 234, 212, 0.25)");
+    g1.addColorStop(1, "rgba(94, 234, 212, 0)");
+    ctx.fillStyle = g1;
+    ctx.fillRect(0, 0, W, H);
+
+    const g2 = ctx.createRadialGradient(W * 0.15, H * 0.85, 30, W * 0.15, H * 0.85, 420);
+    g2.addColorStop(0, "rgba(16, 185, 129, 0.20)");
+    g2.addColorStop(1, "rgba(16, 185, 129, 0)");
+    ctx.fillStyle = g2;
+    ctx.fillRect(0, 0, W, H);
+
+    const session = loadSession();
+    const stats = calcStats(session);
+    const padX = 88;
+    const topY = isTall ? 140 : 104;
+
+    // Badge
+    ctx.fillStyle = "rgba(240,253,250,0.12)";
+    roundRect(ctx, padX, topY, 270, 56, 28);
+    ctx.fill();
+    ctx.fillStyle = "#5EEAD4";
+    ctx.font = "700 26px Pretendard, sans-serif";
+    ctx.fillText("●  금연 기록", padX + 26, topY + 37);
+
+    // Main Day Hero
+    const days = stats ? Math.floor(stats.elapsedSec / 86400) : 0;
+    const hrs = stats ? Math.floor((stats.elapsedSec % 86400) / 3600) : 0;
+    const mins = stats ? Math.floor((stats.elapsedSec % 3600) / 60) : 0;
+
+    ctx.fillStyle = "#F0FDFA";
+    ctx.font = "800 176px 'Barlow Condensed', Pretendard, sans-serif";
+    ctx.fillText(`${days}일`, padX, topY + 255);
+
+    ctx.fillStyle = "rgba(204,251,241,0.82)";
+    ctx.font = "700 44px Pretendard, sans-serif";
+    ctx.fillText(stats ? `${hrs}시간 ${mins}분째 맑은 숨` : "오늘부터 금연 시작", padX, topY + 328);
+
+    // Divider
+    ctx.strokeStyle = "rgba(255,255,255,0.14)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(padX, topY + 382);
+    ctx.lineTo(W - padX, topY + 382);
+    ctx.stroke();
+
+    // 2 Glass KPI Cards
+    const cardY = topY + 432;
+    const cardW = (W - padX * 2 - 36) / 2;
+    const cardH = isTall ? 240 : 200;
+
+    drawGlassCard(ctx, padX, cardY, cardW, cardH);
+    drawGlassCard(ctx, padX + cardW + 36, cardY, cardW, cardH);
+
+    ctx.fillStyle = "rgba(204,251,241,0.7)";
+    ctx.font = "700 28px Pretendard, sans-serif";
+    ctx.fillText("피우지 않은 담배", padX + 36, cardY + 64);
+    ctx.fillText("절약한 금액", padX + cardW + 72, cardY + 64);
+
+    ctx.fillStyle = "#5EEAD4";
+    ctx.font = "800 58px Pretendard, sans-serif";
+    ctx.fillText(stats ? `${Math.floor(stats.cigs)}개비` : "0개비", padX + 36, cardY + 144);
+    ctx.fillText(stats ? `${fmtWon(stats.saved)}원` : "0원", padX + cardW + 72, cardY + 144);
+
+    // Milestone Progress
+    const msY = cardY + cardH + (isTall ? 92 : 66);
+    const msTitle = stats
+      ? (stats.allDone ? "모든 생체 회복 단계 달성" : `${stats.curMs.time} · ${stats.curMs.title}`)
+      : "20분 뒤부터 몸이 먼저 반응해요";
+    const msPct = stats ? (stats.allDone ? 100 : stats.curPct) : 0;
+
+    ctx.fillStyle = "rgba(204,251,241,0.72)";
+    ctx.font = "700 26px Pretendard, sans-serif";
+    ctx.fillText("현재 신체 회복 진행도", padX, msY);
+
+    ctx.fillStyle = "#F0FDFA";
+    ctx.font = "800 36px Pretendard, sans-serif";
+    ctx.fillText(msTitle, padX, msY + 54);
+
+    // Progress bar
+    const barY = msY + 86;
+    const barW = W - padX * 2;
+    ctx.fillStyle = "rgba(255,255,255,0.14)";
+    roundRect(ctx, padX, barY, barW, 24, 12);
+    ctx.fill();
+    if (msPct > 0) {
+      const grad = ctx.createLinearGradient(padX, 0, padX + barW, 0);
+      grad.addColorStop(0, "#5EEAD4");
+      grad.addColorStop(1, "#34D399");
+      ctx.fillStyle = grad;
+      roundRect(ctx, padX, barY, Math.max(24, barW * (msPct / 100)), 24, 12);
+      ctx.fill();
+    }
+
+    ctx.fillStyle = "#99F6E4";
+    ctx.font = "800 30px Pretendard, sans-serif";
+    ctx.fillText(`${msPct < 10 && msPct > 0 ? msPct.toFixed(1) : Math.floor(msPct)}%`, padX, barY + 66);
+
+    // Footer
+    ctx.fillStyle = "rgba(204,251,241,0.55)";
+    ctx.font = "600 24px Pretendard, sans-serif";
+    const footText = stats ? `시작 ${fmtDateTime(session.startMs)}  ·  달성 ${stats.doneCount}/${MILESTONES.length}단계` : "오늘의 맑은 선택을 응원합니다";
+    ctx.fillText(footText, padX, H - 80);
+
+    try {
+      $("saveShareImgBtn").href = canvas.toDataURL("image/png");
+      $("saveShareImgBtn").download = `금연-${days}일-${isTall ? "4x5" : "1x1"}.png`;
+    } catch (e) {}
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function drawGlassCard(ctx, x, y, w, h) {
+    ctx.fillStyle = "rgba(255,255,255,0.08)";
+    roundRect(ctx, x, y, w, h, 28);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,0.14)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+
+  function render() {
+    const session = loadSession();
+    const stats = calcStats(session);
+    const hist = loadHistory();
+
+    $("idleView").classList.toggle("hidden", !!session);
+    $("activeView").classList.toggle("hidden", !session);
+    $("editCfgCard").classList.toggle("hidden", !session);
+
+    if (!session) {
+      if (hist.length) {
+        $("idleHistPeek").classList.remove("hidden");
+        const best = hist.reduce((a, b) => (b.elapsedSec > a.elapsedSec ? b : a), hist[0]);
+        $("idleHistText").textContent = `총 ${hist.length}회 기록 · 최고 유지 ${fmtDurationShort(best.elapsedSec)}`;
+      } else {
+        $("idleHistPeek").classList.add("hidden");
+      }
+      renderHealth(null);
+      renderHistory();
+      return;
+    }
+
+    const days = Math.floor(stats.elapsedSec / 86400);
+    const hrs = Math.floor((stats.elapsedSec % 86400) / 3600);
+    const mins = Math.floor((stats.elapsedSec % 3600) / 60);
+    const secs = Math.floor(stats.elapsedSec % 60);
+
+    $("heroDays").textContent = String(days);
+    $("heroClock").textContent = `${pad2(hrs)}시간 ${pad2(mins)}분 ${pad2(secs)}초`;
+    $("heroStartedAt").textContent = `시작: ${fmtDateTime(session.startMs)}`;
+
+    // Ring follows current milestone progress
+    const circ = 2 * Math.PI * 86;
+    const offset = circ * (1 - stats.curPct / 100);
+    $("heroRingFg").style.strokeDashoffset = String(offset.toFixed(2));
+
+    $("kpiCigs").textContent = `${Math.floor(stats.cigs).toLocaleString("ko-KR")}개비`;
+    $("kpiPacks").textContent = `${stats.packs.toFixed(1)}갑`;
+    $("kpiSaved").textContent = `${fmtWon(stats.saved)}원`;
+    $("kpiDaily").textContent = `하루 ${fmtWon(stats.dailySave)}원 절약`;
+    $("kpiLife").textContent = fmtLife(stats.lifeMin);
+    $("kpiDoneSteps").textContent = `${stats.doneCount} / ${MILESTONES.length}`;
+
+    $("spotPct").textContent = stats.allDone ? "100%" : `${stats.curPct < 10 ? stats.curPct.toFixed(1) : Math.floor(stats.curPct)}%`;
+    $("spotName").textContent = stats.allDone ? "모든 생체 회복 단계 달성!" : `${stats.curMs.time} · ${stats.curMs.title}`;
+    $("spotDesc").textContent = stats.allDone ? "이제 평생 비흡연자 수준의 건강을 지켜가는 중입니다." : stats.curMs.desc;
+    $("spotBar").style.width = `${stats.curPct.toFixed(2)}%`;
+    $("spotTarget").textContent = stats.allDone ? "목표 완료" : `다음 목표: ${stats.curMs.time}`;
+    $("spotRemain").textContent = stats.allDone ? "최고 기록 갱신 중" : `${fmtDurationShort(stats.curMs.sec - stats.elapsedSec)} 남음`;
+
+    renderHealth(stats);
+    renderHistory();
+  }
+
+  function openStartModal(editMode) {
+    isEditingCfg = !!editMode;
+    const s = loadSession();
+    $("startModalTitle").textContent = isEditingCfg ? "금연 설정 수정" : "금연 시작 설정";
+    $("confirmStartBtn").textContent = isEditingCfg ? "설정 저장하기" : "금연 시작하기";
+    $("inpPrice").value = s ? s.packPrice : 4500;
+    $("inpCigs").value = s ? s.cigsPerDay : 20;
+    $("startErr").textContent = "";
+    if (isEditingCfg && s) {
+      setStartMode("custom");
+      $("inpStartAt").value = toLocalInputVal(s.startMs);
+    } else {
+      setStartMode("now");
+      $("inpStartAt").value = toLocalInputVal(Date.now());
+    }
+    $("startModal").classList.add("open");
+  }
+
+  function setStartMode(mode) {
+    startMode = mode;
+    $("modeNowBtn").classList.toggle("active", mode === "now");
+    $("modeCustomBtn").classList.toggle("active", mode === "custom");
+    $("customTimeWrap").classList.toggle("hidden", mode !== "custom");
+  }
+
+  // Events
+  document.querySelectorAll(".tab-btn").forEach((b) => {
+    b.addEventListener("click", () => switchTab(b.dataset.tab));
+  });
+  $("openStartBtn").addEventListener("click", () => openStartModal(false));
+  $("openEditCfgBtn").addEventListener("click", () => openStartModal(true));
+  $("closeStartModal").addEventListener("click", () => $("startModal").classList.remove("open"));
+  $("modeNowBtn").addEventListener("click", () => setStartMode("now"));
+  $("modeCustomBtn").addEventListener("click", () => {
+    setStartMode("custom");
+    if (!$("inpStartAt").value) $("inpStartAt").value = toLocalInputVal(Date.now());
+  });
+  document.querySelectorAll("[data-price]").forEach((b) => {
+    b.addEventListener("click", () => { $("inpPrice").value = b.dataset.price; });
+  });
+  document.querySelectorAll("[data-cigs]").forEach((b) => {
+    b.addEventListener("click", () => { $("inpCigs").value = b.dataset.cigs; });
+  });
+
+  $("confirmStartBtn").addEventListener("click", () => {
+    const packPrice = parseInt($("inpPrice").value, 10);
+    const cigsPerDay = parseFloat($("inpCigs").value);
+    if (!Number.isFinite(packPrice) || packPrice <= 0) {
+      $("startErr").textContent = "담배 가격을 올바르게 입력해 주세요."; return;
+    }
+    if (!Number.isFinite(cigsPerDay) || cigsPerDay <= 0) {
+      $("startErr").textContent = "하루 흡연량을 올바르게 입력해 주세요."; return;
+    }
+    let startMs = Date.now();
+    if (startMode === "custom") {
+      const val = $("inpStartAt").value;
+      if (!val) { $("startErr").textContent = "시작 날짜와 시간을 선택해 주세요."; return; }
+      const parsed = new Date(val).getTime();
+      if (!Number.isFinite(parsed)) { $("startErr").textContent = "날짜 형식을 확인해 주세요."; return; }
+      if (parsed > Date.now() + 60000) { $("startErr").textContent = "미래 시간은 선택할 수 없어요."; return; }
+      startMs = parsed;
+    }
+    saveSession({ packPrice, cigsPerDay, startMs });
+    $("startModal").classList.remove("open");
+    render();
+    if (activeTab === "settings") renderShareCanvas();
+    showToast(isEditingCfg ? "설정을 저장했어요!" : "금연 시작! 응원할게요");
+  });
+
+  $("openStopBtn").addEventListener("click", () => {
+    const s = loadSession();
+    const st = calcStats(s);
+    if (st) {
+      $("stopSummaryText").innerHTML = `지금까지 <b>${fmtDurationShort(st.elapsedSec)}</b> 버텨내셨어요 (${Math.floor(st.cigs)}개비 · ${fmtWon(st.saved)}원 절약). 중단하면 이 기록은 <b>중단한 금연 기록</b>에 안전하게 남아요.`;
+    }
+    $("inpStopNote").value = "";
+    $("stopModal").classList.add("open");
+  });
+  $("closeStopModal").addEventListener("click", () => $("stopModal").classList.remove("open"));
+  $("cancelStopBtn").addEventListener("click", () => $("stopModal").classList.remove("open"));
+  $("confirmStopBtn").addEventListener("click", () => {
+    const s = loadSession();
+    const st = calcStats(s);
+    if (s && st) {
+      const hist = loadHistory();
+      hist.unshift({
+        startMs: s.startMs,
+        endMs: Date.now(),
+        elapsedSec: st.elapsedSec,
+        cigs: st.cigs,
+        saved: st.saved,
+        packPrice: s.packPrice,
+        cigsPerDay: s.cigsPerDay,
+        note: ($("inpStopNote").value || "").trim()
+      });
+      saveHistory(hist);
+    }
+    saveSession(null);
+    $("stopModal").classList.remove("open");
+    render();
+    if (activeTab === "settings") renderShareCanvas();
+    showToast("기록에 남겨뒀어요. 언제든 다시 시작해요!");
+  });
+
+  $("historyList").addEventListener("click", (ev) => {
+    const btn = ev.target.closest("[data-del-idx]");
+    if (!btn) return;
+    const idx = parseInt(btn.dataset.delIdx, 10);
+    const hist = loadHistory();
+    if (idx >= 0 && idx < hist.length) {
+      hist.splice(idx, 1);
+      saveHistory(hist);
+      render();
+      showToast("기록을 삭제했어요");
+    }
+  });
+
+  $("spotCard").addEventListener("click", () => switchTab("health"));
+  $("goSettingsHistBtn").addEventListener("click", () => switchTab("settings"));
+  if ($("quoteCard")) $("quoteCard").addEventListener("click", () => renderQuote(true));
+
+  document.querySelectorAll("[data-ratio]").forEach((b) => {
+    b.classList.toggle("active", b.dataset.ratio === shareRatio);
+    b.addEventListener("click", () => {
+      shareRatio = b.dataset.ratio;
+      localStorage.setItem(K_RATIO, shareRatio);
+      document.querySelectorAll("[data-ratio]").forEach((x) => x.classList.toggle("active", x.dataset.ratio === shareRatio));
+      renderShareCanvas();
+    });
+  });
+
+  // Init
+  renderQuote(false);
+  render();
+  renderShareCanvas();
+  renderWidgetCanvas();
+  timer = setInterval(() => {
+    if (loadSession()) render();
+  }, 1000);
+
+  // PWA Install & Optional Update
+  const APP_VERSION = "1.0.0";
+  let deferredPrompt = null;
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+  });
+  if ($("installPwaBtn")) {
+    $("installPwaBtn").addEventListener("click", async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+      } else {
+        showToast("크롬 우측 상단 ⋮ → 홈 화면에 추가를 눌러주세요!");
+      }
+    });
+  }
+  async function applyPwaUpdate() {
+    try {
+      if ("caches" in window) {
+        const ks = await caches.keys();
+        await Promise.all(ks.filter((k) => k.startsWith("quit-pwa-")).map((k) => caches.delete(k)));
+      }
+      if ("serviceWorker" in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map((r) => r.unregister()));
+      }
+    } catch (e) {}
+    location.replace(location.pathname + "?v=" + Date.now());
+  }
+  async function checkForUpdate(manual) {
+    try {
+      const res = await fetch("./version.json?t=" + Date.now(), { cache: "no-store" });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data && data.version && data.version !== APP_VERSION) {
+        $("updPillTxt").textContent = "v" + data.version + " 업데이트";
+        $("updPill").style.display = "inline-flex";
+        if ($("updStatus")) $("updStatus").textContent = "새 버전 v" + data.version + " 사용 가능!";
+      } else if (manual) {
+        if ($("updStatus")) $("updStatus").textContent = "최신 버전 v" + APP_VERSION + "입니다.";
+        showToast("이미 최신 버전이에요!");
+      }
+    } catch (e) {
+      if (manual) showToast("네트워크를 확인해 주세요.");
+    }
+  }
+  if ($("updNowBtn")) $("updNowBtn").addEventListener("click", applyPwaUpdate);
+  if ($("updCloseBtn")) $("updCloseBtn").addEventListener("click", () => { $("updPill").style.display = "none"; });
+  if ($("checkUpdBtn")) $("checkUpdBtn").addEventListener("click", () => checkForUpdate(true));
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+      setTimeout(() => checkForUpdate(false), 1200);
+    });
+  }
+})();
+</script>
+</body>
+</html>
