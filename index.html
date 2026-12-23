@@ -514,7 +514,7 @@
   <header class="hero">
     <div class="hero-top">
       <img class="hero-icon" src="./icon-192.png" alt="창달판 아이콘" style="border-radius:16px;" width="62" height="62">
-      <span class="version-badge" id="versionBadge">앱 버전 v1.0.4</span>
+      <span class="version-badge" id="versionBadge">앱 버전 v1.0.5</span>
     </div>
     <h1 class="hero-title">창달판</h1>
     <p class="hero-sub">배달 라이더를 위한 나만의 성과 기록·분석·목표 앱</p>
@@ -689,7 +689,7 @@
 
   <footer class="footer">
     <a class="footer-cta" href="./app.html">창달판 시작하기 →</a>
-    <small>버전 v1.0.4 · 기록은 각자 폰에만 저장됩니다 · 창달판</small>
+    <small>버전 v1.0.5 · 기록은 각자 폰에만 저장됩니다 · 창달판</small>
   </footer>
 
 </main>
@@ -738,11 +738,11 @@
           });
         } else {
           var isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
-          if (hintEl) {
-            hintEl.textContent = isIOS
-              ? "아이폰은 Safari 하단 [공유] → [홈 화면에 추가]로 설치하세요."
-              : "크롬 오른쪽 위 [⋮] → [홈 화면에 추가] 또는 [앱 설치]를 눌러 주세요. (카톡 내부 브라우저라면 Chrome으로 열기)";
-          }
+          var msg = isIOS
+            ? "아이폰 Safari 하단 [공유] 버튼 → [홈 화면에 추가]를 눌러 설치해 주세요."
+            : "자동 설치 팝업을 띄울 수 없는 환경이에요.\n\n1) 카카오톡·피클 앱 안이라면 오른쪽 위 [⋮] → [Chrome에서 열기]\n2) 크롬 오른쪽 위 [⋮] → [홈 화면에 추가] 또는 [앱 설치] 눌러 주세요!";
+          if (hintEl) hintEl.textContent = msg.replace(/\n+/g, " ");
+          try { alert(msg); } catch (err) {}
         }
       });
     }

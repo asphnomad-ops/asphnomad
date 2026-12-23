@@ -2945,7 +2945,7 @@
   <div class="card">
     <div class="section-head" style="margin-bottom:6px;">
       <h2 class="section-title">앱 버전 · 업데이트 확인</h2>
-      <span class="section-note" id="appVersionLabel">v1.0.4</span>
+      <span class="section-note" id="appVersionLabel">v1.0.5</span>
     </div>
     <p class="settings-desc">새 버전이 나와도 저절로 바뀌지 않아요. 아래 버튼으로 확인하고, 원할 때만 업데이트할 수 있어요. 업데이트해도 이 폰에 저장된 기록은 그대로 남아요.</p>
     <div class="settings-btn-row">
@@ -7183,7 +7183,7 @@
 
   // ── 앱 버전 · 선택적 업데이트 ────────────────────────────────────────────
   // 버전을 올릴 때는 이 값과 version.json, sw.js의 버전을 함께 바꿉니다.
-  const APP_VERSION = "1.0.4";
+  const APP_VERSION = "1.0.5";
   const UPDATE_DISMISS_KEY = "dl_update_dismissed";
   const VERSION_URL = "./version.json";
   let latestRemoteVersion = "";
@@ -7253,43 +7253,29 @@
       return null;
     }
   }
-  // 사용자가 [업데이트]를 누른 뒤에만 대기 중인 새 Service Worker를 활성화합니다.
+  // 사용자가 [업데이트]를 누르면 캐시·이전 SW를 비우고 서버 최신 버전을 즉시 불러옵니다. (localStorage 기록 유지)
   async function applyUpdate() {
     updateRequested = true;
     hideUpdateBanner();
-    setUpdateStatus("업데이트 적용 중...");
-    const fallbackTimer = setTimeout(reloadForUpdate, 6000);
+    setUpdateStatus("최신 버전 적용 중...");
+    try { sessionStorage.removeItem(UPDATE_DISMISS_KEY); } catch (e) {}
     try {
-      if ("serviceWorker" in navigator && location.protocol !== "file:") {
-        const reg = await navigator.serviceWorker.getRegistration();
-        if (reg) {
-          let worker = reg.waiting || reg.installing;
-          if (!worker) {
-            try { await reg.update(); } catch (e) {}
-            worker = reg.waiting || reg.installing;
-          }
-          if (worker) {
-            try { sessionStorage.removeItem(UPDATE_DISMISS_KEY); } catch (e) {}
-            const onState = () => {
-              if (worker.state === "installed") {
-                worker.postMessage({ type: "SKIP_WAITING" });
-              } else if (worker.state === "activated") {
-                clearTimeout(fallbackTimer);
-                reloadForUpdate();
-              }
-            };
-            worker.addEventListener("statechange", onState);
-            onState();
-            return;
-          }
-        }
+      if ("caches" in window) {
+        const keys = await caches.keys();
+        await Promise.all(
+          keys
+            .filter((k) => k.startsWith("changdalpan-") || k.startsWith("delivery-log-"))
+            .map((k) => caches.delete(k))
+        );
       }
-      clearTimeout(fallbackTimer);
-      reloadForUpdate();
-    } catch (e) {
-      clearTimeout(fallbackTimer);
-      reloadForUpdate();
-    }
+      if ("serviceWorker" in navigator && location.protocol !== "file:") {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map((r) => r.unregister()));
+      }
+    } catch (e) {}
+    const u = new URL(location.href);
+    u.searchParams.set("v", String(Date.now()));
+    location.replace(u.toString());
   }
   if ($("checkUpdateBtn")) {
     $("checkUpdateBtn").addEventListener("click", () => {
