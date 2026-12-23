@@ -1,5 +1,5 @@
 /* 창달판 — Service Worker (선택적 업데이트 · 캐시 강제 갱신) */
-const VERSION = "1.2.8";
+const VERSION = "1.2.9";
 const CACHE_NAME = `changdalpan-v${VERSION}`;
 const APP_SHELL = [
   "./",
@@ -49,6 +49,7 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.includes("/quit")) return;
 
   // version.json 은 항상 서버 최신 값
   if (url.pathname.endsWith("/version.json")) {
