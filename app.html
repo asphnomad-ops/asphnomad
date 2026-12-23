@@ -3050,7 +3050,7 @@
   <div class="card">
     <div class="section-head" style="margin-bottom:6px;">
       <h2 class="section-title">앱 버전 · 업데이트 확인</h2>
-      <span class="section-note" id="appVersionLabel">v1.2.0</span>
+      <span class="section-note" id="appVersionLabel">v1.2.1</span>
     </div>
     <p class="settings-desc">새 버전이 나와도 저절로 바뀌지 않아요. 아래 버튼으로 확인하고, 원할 때만 업데이트할 수 있어요. 업데이트해도 이 폰에 저장된 기록은 그대로 남아요.</p>
     <div class="settings-btn-row">
@@ -3221,7 +3221,7 @@
     </div>
 
     <div class="field-group">
-      <label class="field-label" for="fMemo">메모</label>
+      <label class="field-label" for="fMemo">이 플랫폼 메모 (선택)</label>
       <input class="input" id="fMemo" type="text" placeholder="피크타임, 비 등">
     </div>
 
@@ -3238,6 +3238,18 @@
     <div class="sheet-actions">
       <button class="btn-danger" id="deleteEntryBtn" type="button" style="display:none;">삭제</button>
       <button class="btn-primary" id="saveEntryBtn" type="button">저장하기</button>
+    </div>
+
+    <div class="day-memo-box" style="margin-top:12px;background:var(--fill);border-radius:14px;padding:10px 12px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+        <span style="font-size:12px;font-weight:700;color:var(--text);">이날 메모 <span style="font-weight:500;color:var(--quiet);">(성과와 별도)</span></span>
+        <span id="entryDayMemoStatus" style="font-size:11px;font-weight:700;color:#10B981;"></span>
+      </div>
+      <textarea class="input" id="entryDayMemoInp" rows="2" placeholder="날씨, 특이사항, 컨디션 등 자유롭게 기록" style="min-height:52px;padding:8px 10px;font-size:13px;line-height:1.45;resize:vertical;margin-bottom:7px;"></textarea>
+      <div style="display:flex;gap:6px;justify-content:flex-end;">
+        <button class="settings-btn" id="entryDayMemoDelBtn" type="button" style="display:none;min-height:32px;padding:0 12px;font-size:12px;color:#DC2626;">삭제</button>
+        <button class="settings-btn primary" id="entryDayMemoSaveBtn" type="button" style="min-height:32px;padding:0 14px;font-size:12px;">메모 저장</button>
+      </div>
     </div>
   </div>
 </div>
@@ -5340,12 +5352,21 @@
       const color = getPlatColor(e.platform || "기타");
       const countText = e.count ? ` · ${e.count}건` : "";
       return `
-        <button class="entry-existing-pill ${isActive ? "active" : ""}" type="button" data-id="${escapeHtml(e.id)}">
-          <span class="plat-dot" style="background:${color}"></span>
-          <span>${escapeHtml(e.platform || "기타")} ${fmtWon(e.gross)}원${countText}</span>
-        </button>
+        <div style="display:inline-flex;align-items:center;gap:2px;max-width:100%;">
+          <button class="entry-existing-pill ${isActive ? "active" : ""}" type="button" data-id="${escapeHtml(e.id)}" style="border-top-right-radius:0;border-bottom-right-radius:0;padding-right:8px;">
+            <span class="plat-dot" style="background:${color}"></span>
+            <span>${escapeHtml(e.platform || "기타")} ${fmtWon(e.gross)}원${countText}</span>
+          </button>
+          <button class="entry-existing-del" type="button" data-del-id="${escapeHtml(e.id)}" aria-label="기록 삭제" title="삭제" style="height:30px;padding:0 8px;border:1px solid var(--border);border-left:none;border-radius:0 999px 999px 0;background:var(--surface);color:#DC2626;font-weight:800;font-size:13px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;">×</button>
+        </div>
       `;
     }).join("");
+    if ($("entryDayMemoInp")) {
+      const dm = getDayMemo(dateStr);
+      $("entryDayMemoInp").value = dm;
+      if ($("entryDayMemoDelBtn")) $("entryDayMemoDelBtn").style.display = dm ? "inline-flex" : "none";
+      if ($("entryDayMemoStatus")) $("entryDayMemoStatus").textContent = "";
+    }
   }
 
   function openEntryModal(entry, presetDate) {
@@ -5536,22 +5557,72 @@
     if (ev.target.value) {
       loadRideInputsForDate(ev.target.value);
       renderExistingInModal(ev.target.value);
+      if ($("entryDayMemoInp")) {
+        const dm = getDayMemo(ev.target.value);
+        $("entryDayMemoInp").value = dm;
+        if ($("entryDayMemoDelBtn")) $("entryDayMemoDelBtn").style.display = dm ? "inline-flex" : "none";
+        if ($("entryDayMemoStatus")) $("entryDayMemoStatus").textContent = "";
+      }
     }
   });
 
   $("entryExistingList").addEventListener("click", (ev) => {
+    const delBtn = ev.target.closest(".entry-existing-del");
+    if (delBtn) {
+      ev.stopPropagation();
+      const id = delBtn.dataset.delId;
+      const target = loadAllEntries().find((e) => e.id === id);
+      if (!target) return;
+      if (!confirm(`${target.date} [${target.platform || "기타"}] ${fmtWon(target.gross)}원 기록을 삭제할까요?`)) return;
+      if (id.startsWith("seed_")) {
+        if (typeof markDeletedSeed === "function") markDeletedSeed(`${target.date}|${target.platform || "기타"}`);
+      } else {
+        localStorage.removeItem(PREFIX + id);
+      }
+      if (typeof autoSyncEntryToSheet === "function") autoSyncEntryToSheet("delete_entry", target);
+      if (editingId === id) {
+        editingId = null;
+        if ($("deleteEntryBtn")) $("deleteEntryBtn").style.display = "none";
+      }
+      renderExistingInModal($("fDate").value);
+      render();
+      return;
+    }
     const pill = ev.target.closest(".entry-existing-pill");
     if (!pill) return;
     const id = pill.dataset.id;
-    try {
-      const raw = localStorage.getItem(PREFIX + id);
-      if (raw) {
-        const obj = JSON.parse(raw);
-        obj.id = id;
-        openEntryModal(obj);
-      }
-    } catch (e) {}
+    const found = loadAllEntries().find((e) => e.id === id);
+    if (found) openEntryModal(found);
   });
+
+  if ($("entryDayMemoSaveBtn")) {
+    $("entryDayMemoSaveBtn").addEventListener("click", () => {
+      const ds = $("fDate").value;
+      if (!ds) return;
+      const val = ($("entryDayMemoInp")?.value || "").trim();
+      saveDayMemo(ds, val);
+      if ($("entryDayMemoDelBtn")) $("entryDayMemoDelBtn").style.display = val ? "inline-flex" : "none";
+      if ($("entryDayMemoStatus")) {
+        $("entryDayMemoStatus").textContent = val ? "저장됨!" : "지워짐";
+        setTimeout(() => { if ($("entryDayMemoStatus")) $("entryDayMemoStatus").textContent = ""; }, 1800);
+      }
+      render();
+    });
+  }
+  if ($("entryDayMemoDelBtn")) {
+    $("entryDayMemoDelBtn").addEventListener("click", () => {
+      const ds = $("fDate").value;
+      if (!ds) return;
+      saveDayMemo(ds, "");
+      if ($("entryDayMemoInp")) $("entryDayMemoInp").value = "";
+      $("entryDayMemoDelBtn").style.display = "none";
+      if ($("entryDayMemoStatus")) {
+        $("entryDayMemoStatus").textContent = "삭제됨";
+        setTimeout(() => { if ($("entryDayMemoStatus")) $("entryDayMemoStatus").textContent = ""; }, 1800);
+      }
+      render();
+    });
+  }
 
   $("newEntryOnDateBtn").addEventListener("click", () => {
     const d = $("fDate").value;
@@ -7517,7 +7588,7 @@
 
   // ── 앱 버전 · 선택적 업데이트 ────────────────────────────────────────────
   // 버전을 올릴 때는 이 값과 version.json, sw.js의 버전을 함께 바꿉니다.
-  const APP_VERSION = "1.2.0";
+  const APP_VERSION = "1.2.1";
   const UPDATE_DISMISS_KEY = "dl_update_dismissed";
   const VERSION_URL = "./version.json";
   let latestRemoteVersion = "";
