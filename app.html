@@ -3134,7 +3134,7 @@
   <div class="card">
     <div class="section-head" style="margin-bottom:6px;">
       <h2 class="section-title">앱 버전 · 업데이트 확인</h2>
-      <span class="section-note" id="appVersionLabel">v1.4.3</span>
+      <span class="section-note" id="appVersionLabel">v1.4.4</span>
     </div>
     <p class="settings-desc">새 버전이 나와도 저절로 바뀌지 않아요. 아래 버튼으로 확인하고, 원할 때만 업데이트할 수 있어요. 업데이트해도 이 폰에 저장된 기록은 그대로 남아요.</p>
     <div class="settings-btn-row">
@@ -4714,12 +4714,20 @@
           if (wd === 6) cls.push("sat");
           if (ds === tStr) cls.push("is-today");
           if (dd) cls.push("has-data");
+          let hasNextDayCfg = false;
+          try {
+            const sc = JSON.parse(localStorage.getItem("dl_plat_settlement_cfg_v1") || "{}");
+            hasNextDayCfg = Object.values(sc).some((c) => c && c.type === "next_day");
+          } catch (e) {}
           return `
-            <button class="${cls.join(" ")}" type="button" data-date="${ds}">
-              <span class="wh-day-wd">${WD_NAMES[wd]}</span>
-              <span class="wh-day-num">${dt.getDate()}</span>
-              <span class="wh-day-val">${dd ? fmtMan(dd.gross) : "-"}</span>
-            </button>
+            <div style="display:flex;flex-direction:column;gap:3px;min-width:0;">
+              <button class="${cls.join(" ")}" type="button" data-date="${ds}">
+                <span class="wh-day-wd">${WD_NAMES[wd]}</span>
+                <span class="wh-day-num">${dt.getDate()}</span>
+                <span class="wh-day-val">${dd ? fmtMan(dd.gross) : "-"}</span>
+              </button>
+              ${hasNextDayCfg && dd ? `<button type="button" class="stl-open-btn wh-day-stl-btn" data-stl-mode="day" data-stl-ref="${ds}">정산</button>` : ""}
+            </div>
           `;
         }).join("");
 
@@ -5455,7 +5463,7 @@
     $("dayModal").classList.remove("open");
   }
 
-  // Weather feature removed per user request (v1.4.3)
+  // Weather feature removed per user request (v1.4.4)
   function renderDayWeatherChips() {}
   if ($("dayWeatherChips") && false) {
     $("dayWeatherChips").addEventListener("click", (ev) => {
@@ -7940,7 +7948,7 @@
 
   // ── 앱 버전 · 선택적 업데이트 ────────────────────────────────────────────
   // 버전을 올릴 때는 이 값과 version.json, sw.js의 버전을 함께 바꿉니다.
-  const APP_VERSION = "1.4.3";
+  const APP_VERSION = "1.4.4";
   const UPDATE_DISMISS_KEY = "dl_update_dismissed";
   const VERSION_URL = "./version.json";
   let latestRemoteVersion = "";
@@ -8078,7 +8086,7 @@
   render();
 })();
 </script>
-<!-- Settlement Detail Popup (v1.4.3) -->
+<!-- Settlement Detail Popup (v1.4.4) -->
 <div class="backdrop center-pop" id="settlementModal" role="dialog" aria-modal="true" aria-labelledby="settlementModalTitle">
   <div class="popup stl-popup">
     <div class="sheet-head" style="margin-bottom:10px;">
@@ -8107,7 +8115,10 @@
       border-color: rgba(16, 185, 129, 0.28) !important;
       white-space: nowrap;
     }
-    .stl-popup { max-width: 390px !important; width: calc(100vw - 28px) !important; max-height: 82vh; overflow-y: auto; padding: 14px 14px 16px !important; }
+    #settlementModal { align-items: center !important; justify-content: center !important; padding: 14px !important; }
+    .stl-popup { max-width: 390px !important; width: calc(100vw - 28px) !important; max-height: 82vh; overflow-y: auto; padding: 14px 14px 16px !important; border-radius: 20px !important; margin: auto !important; }
+    .wh-day-stl-btn { width: 100%; min-height: 18px; padding: 0 2px; border-radius: 6px; border: 1px solid rgba(16,185,129,0.35); background: rgba(16,185,129,0.09); color: #059669; font-size: 9.5px; font-weight: 800; line-height: 16px; cursor: pointer; }
+    .wh-day-stl-btn:active { background: rgba(16,185,129,0.18); }
     .stl-period { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; color: var(--text); padding: 2px 0 8px; border-bottom: 1.5px solid var(--border); margin-bottom: 8px; }
     .stl-period-sub { font-size: 10.5px; font-weight: 600; color: var(--quiet); margin-top: 2px; }
     .stl-total-card { background: var(--fill); border-radius: 12px; padding: 10px 12px; margin-bottom: 9px; display: grid; gap: 4px; }
@@ -8532,9 +8543,9 @@
         if (t) {
           t.color = draftSettle.color;
           C.savePlatforms(plats);
-          if (C.rerender) C.rerender();
         }
       }
+      if (C && C.rerender) C.rerender();
       openSettleIdx = -1;
       draftSettle = null;
       renderPlatCfgWithSettle();
