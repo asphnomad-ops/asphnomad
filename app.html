@@ -3136,7 +3136,7 @@
   <div class="card">
     <div class="section-head" style="margin-bottom:6px;">
       <h2 class="section-title">앱 버전 · 업데이트 확인</h2>
-      <span class="section-note" id="appVersionLabel">v1.4.0</span>
+      <span class="section-note" id="appVersionLabel">v1.4.1</span>
     </div>
     <p class="settings-desc">새 버전이 나와도 저절로 바뀌지 않아요. 아래 버튼으로 확인하고, 원할 때만 업데이트할 수 있어요. 업데이트해도 이 폰에 저장된 기록은 그대로 남아요.</p>
     <div class="settings-btn-row">
@@ -5455,7 +5455,7 @@
     $("dayModal").classList.remove("open");
   }
 
-  // Weather feature removed per user request (v1.4.0)
+  // Weather feature removed per user request (v1.4.1)
   function renderDayWeatherChips() {}
   if ($("dayWeatherChips") && false) {
     $("dayWeatherChips").addEventListener("click", (ev) => {
@@ -7940,7 +7940,7 @@
 
   // ── 앱 버전 · 선택적 업데이트 ────────────────────────────────────────────
   // 버전을 올릴 때는 이 값과 version.json, sw.js의 버전을 함께 바꿉니다.
-  const APP_VERSION = "1.4.0";
+  const APP_VERSION = "1.4.1";
   const UPDATE_DISMISS_KEY = "dl_update_dismissed";
   const VERSION_URL = "./version.json";
   let latestRemoteVersion = "";
@@ -8076,7 +8076,7 @@
   render();
 })();
 </script>
-<!-- Settlement Detail Popup (v1.4.0) -->
+<!-- Settlement Detail Popup (v1.4.1) -->
 <div class="backdrop center-pop" id="settlementModal" role="dialog" aria-modal="true" aria-labelledby="settlementModalTitle">
   <div class="popup stl-popup">
     <div class="sheet-head" style="margin-bottom:10px;">
@@ -8204,10 +8204,9 @@
     return Object.assign(defaultCfg(name), all[name] || {});
   }
   const TYPE_LABELS = {
-    baemin_daily: "배민 · 일 정산 (+3영업일)",
-    coupang_weekly: "쿠팡 · 주 정산 (수~화 +3영업일)",
-    next_day: "배플·쿠플 · 익일 정산 (2회 입금)",
-    agency_weekly: "배플·쿠플 · 주 정산 (수~화 +3영업일)"
+    baemin_daily: "일정산",
+    coupang_weekly: "주정산",
+    next_day: "익일정산"
   };
 
   function calcPlatformTax(platName, gross, promo, count) {
@@ -8417,7 +8416,7 @@
       }
     }
 
-    html += `<div class="stl-note">※ <strong>설정 → 플랫폼 관리 → 정산 설정</strong>에서 플랫폼별 정산 방식(배민·쿠팡·익일정산), 보험요율, 건당 수수료를 직접 바꿀 수 있어요.<br>※ 실제 입금액은 원단위 절사·최저임금/상한 적용 등으로 소액 차이가 날 수 있습니다.</div>`;
+    html += `<div class="stl-note">※ <strong>설정 → 플랫폼 관리 → 정산 설정</strong>에서 플랫폼별 <strong>일정산 · 주정산 · 익일정산</strong>(건당 수수료)을 바꿀 수 있어요.<br>※ 실제 입금액은 원단위 절사·보험료 상/하한 등으로 소액 차이가 날 수 있습니다.</div>`;
 
     $("settlementBody").innerHTML = html;
     $("settlementModal").classList.add("open");
@@ -8456,26 +8455,22 @@
 
       if (openSettleIdx === idx) {
         const c = getCfg(p.name);
+        const normType = c.type === "agency_weekly" ? "coupang_weekly" : c.type;
         const panel = document.createElement("div");
         panel.className = "stl-cfg-wrap";
         panel.dataset.platName = p.name;
         panel.innerHTML = `
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
+            ${Object.entries(TYPE_LABELS).map(([k, v]) => {
+              const act = normType === k;
+              return `<button type="button" data-stl-type="${k}" style="min-height:36px;border-radius:10px;border:1.5px solid ${act ? "#059669" : "var(--border)"};background:${act ? "rgba(16,185,129,0.12)" : "var(--card)"};color:${act ? "#059669" : "var(--text)"};font-size:12.5px;font-weight:800;cursor:pointer;">${v}</button>`;
+            }).join("")}
+          </div>
+          ${normType === "next_day" ? `
           <div class="stl-cfg-field">
-            <label>정산 방식</label>
-            <select data-stl-f="type">
-              ${Object.entries(TYPE_LABELS).map(([k, v]) => `<option value="${k}" ${c.type === k ? "selected" : ""}>${v}</option>`).join("")}
-            </select>
-          </div>
-          <div class="stl-cfg-grid">
-            <div class="stl-cfg-field"><label>소득세 (%)</label><input type="number" step="0.1" data-stl-f="incomeTaxRate" value="${c.incomeTaxRate}"></div>
-            <div class="stl-cfg-field"><label>주민세 (%)</label><input type="number" step="0.1" data-stl-f="localTaxRate" value="${c.localTaxRate}"></div>
-            <div class="stl-cfg-field"><label>산재보험 (%)</label><input type="number" step="0.01" data-stl-f="indInsRate" value="${c.indInsRate}"></div>
-            <div class="stl-cfg-field"><label>고용보험 (%)</label><input type="number" step="0.01" data-stl-f="empInsRate" value="${c.empInsRate}"></div>
-          </div>
-          <div class="stl-cfg-field" style="${c.type === "next_day" ? "" : "display:none;"}">
             <label>익일정산 건당 수수료 (원)</label>
             <input type="number" step="10" data-stl-f="nextDayFeePerOrder" value="${c.nextDayFeePerOrder}">
-          </div>
+          </div>` : ""}
         `;
         row.appendChild(panel);
       }
@@ -8495,6 +8490,20 @@
     }
     if (ev.target.closest("#closeSettlementModal") || ev.target === $("settlementModal")) {
       $("settlementModal").classList.remove("open");
+      return;
+    }
+    const typeBtn = ev.target.closest("[data-stl-type]");
+    if (typeBtn) {
+      ev.stopPropagation();
+      const wrap = typeBtn.closest(".stl-cfg-wrap");
+      if (!wrap) return;
+      const nm = wrap.dataset.platName;
+      const all = loadAllCfg();
+      const cur = getCfg(nm);
+      cur.type = typeBtn.dataset.stlType;
+      all[nm] = cur;
+      saveAllCfg(all);
+      renderPlatCfgWithSettle();
       return;
     }
     const stlBtn = ev.target.closest(".plat-stl-btn");
