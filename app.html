@@ -3134,7 +3134,7 @@
   <div class="card">
     <div class="section-head" style="margin-bottom:6px;">
       <h2 class="section-title">앱 버전 · 업데이트 확인</h2>
-      <span class="section-note" id="appVersionLabel">v1.4.5</span>
+      <span class="section-note" id="appVersionLabel">v1.4.6</span>
     </div>
     <p class="settings-desc">새 버전이 나와도 저절로 바뀌지 않아요. 아래 버튼으로 확인하고, 원할 때만 업데이트할 수 있어요. 업데이트해도 이 폰에 저장된 기록은 그대로 남아요.</p>
     <div class="settings-btn-row">
@@ -5463,7 +5463,7 @@
     $("dayModal").classList.remove("open");
   }
 
-  // Weather feature removed per user request (v1.4.5)
+  // Weather feature removed per user request (v1.4.6)
   function renderDayWeatherChips() {}
   if ($("dayWeatherChips") && false) {
     $("dayWeatherChips").addEventListener("click", (ev) => {
@@ -7948,7 +7948,7 @@
 
   // ── 앱 버전 · 선택적 업데이트 ────────────────────────────────────────────
   // 버전을 올릴 때는 이 값과 version.json, sw.js의 버전을 함께 바꿉니다.
-  const APP_VERSION = "1.4.5";
+  const APP_VERSION = "1.4.6";
   const UPDATE_DISMISS_KEY = "dl_update_dismissed";
   const VERSION_URL = "./version.json";
   let latestRemoteVersion = "";
@@ -8086,7 +8086,7 @@
   render();
 })();
 </script>
-<!-- Settlement Detail Popup (v1.4.5) -->
+<!-- Settlement Detail Popup (v1.4.6) -->
 <div class="backdrop center-pop" id="settlementModal" role="dialog" aria-modal="true" aria-labelledby="settlementModalTitle">
   <div class="popup stl-popup">
     <div class="sheet-head" style="margin-bottom:10px;">
@@ -8206,7 +8206,7 @@
       localTaxRate: 0.3,
       indInsRate: 0.7055,
       empInsRate: 0.6418,
-      nextDayFeePerOrder: 200
+      nextDayFeePerOrder: 77
     };
   }
   function loadAllCfg() {
@@ -8221,6 +8221,7 @@
     // Migrate legacy default rates to actual settlement sheet rates
     if (Number(merged.indInsRate) === 0.71) merged.indInsRate = 0.7055;
     if (Number(merged.empInsRate) === 0.65) merged.empInsRate = 0.6418;
+    if (Number(merged.nextDayFeePerOrder) === 70) merged.nextDayFeePerOrder = 77;
     return merged;
   }
   const TYPE_LABELS = {
@@ -8243,10 +8244,11 @@
     const empIns = trunc10(insBase * (Number(cfg.empInsRate) / 100));
     const fee = isNextDay ? (count * Number(cfg.nextDayFeePerOrder || 0)) : 0;
 
-    // For next_day split:
+    // For next_day split (verified 0~1원 error against actual deposits: 5.0% pre-deduct + per-order fee incl. VAT):
+    const ndPreDeduct = isNextDay ? Math.round(gross * 0.05) : 0;
     const ndIncTax = isNextDay ? trunc10(gross * (Number(cfg.incomeTaxRate) / 100)) : 0;
     const ndLocTax = isNextDay ? trunc10(gross * (Number(cfg.localTaxRate) / 100)) : 0;
-    const ndNet = isNextDay ? Math.max(0, gross - (ndIncTax + ndLocTax + indIns + empIns + fee)) : 0;
+    const ndNet = isNextDay ? Math.max(0, gross - (ndPreDeduct + fee)) : 0;
     const wkIncTax = isNextDay ? trunc10(promo * (Number(cfg.incomeTaxRate) / 100)) : 0;
     const wkLocTax = isNextDay ? trunc10(promo * (Number(cfg.localTaxRate) / 100)) : 0;
     const wkNet = isNextDay ? Math.max(0, promo - (wkIncTax + wkLocTax)) : 0;
@@ -8256,7 +8258,7 @@
     return {
       name: platName, cfg, gross, promo, count, total,
       incTax, locTax, indIns, empIns, fee, taxSum, net,
-      isNextDay, ndNet, wkNet, ndIncTax, ndLocTax, wkIncTax, wkLocTax
+      isNextDay, ndPreDeduct, ndNet, wkNet, ndIncTax, ndLocTax, wkIncTax, wkLocTax
     };
   }
 
@@ -8350,7 +8352,7 @@
             <div class="stl-split-row">
               <div>
                 <span class="stl-split-label">1. 익일정산 (${fmtShort(d)} 기본매출)</span>
-                <span class="stl-split-meta">${nextPayDay} 입금 예정 · 기본 ${fmtW(dg)} − (원천·보험·수수료 ${fmtW(dayCalc.ndIncTax + dayCalc.ndLocTax + dayCalc.indIns + dayCalc.empIns + dayCalc.fee)})</span>
+                <span class="stl-split-meta">${nextPayDay} 입금 예정 · 기본 ${fmtW(dg)} − (선공제 5%·수수료 ${fmtW(dayCalc.ndPreDeduct + dayCalc.fee)})</span>
               </div>
               <div class="stl-split-amt">${fmtW(dayCalc.ndNet)}</div>
             </div>
@@ -8371,11 +8373,13 @@
     if (totalIncome <= 0 && !isDayNextCycle) {
       html += `<div style="text-align:center;color:var(--quiet);padding:20px 8px;font-size:12.5px;">이 기간에 입력된 매출 기록이 없어요.</div>`;
     } else if (rows.length > 0) {
+      const dispTax = isDayNextCycle ? rows.reduce((s, r) => s + (r.isNextDay ? (r.ndPreDeduct + r.fee) : r.taxSum), 0) : totalTax;
+      const dispNet = isDayNextCycle ? rows.reduce((s, r) => s + (r.isNextDay ? r.ndNet : r.net), 0) : totalNet;
       html += `
         <div class="stl-total-card">
           <div class="stl-total-row"><span>총 수입</span><strong>${fmtW(totalIncome)}</strong></div>
-          <div class="stl-total-row"><span>총 공제 (세금·보험·수수료)</span><strong>-${fmtW(totalTax)} <span class="stl-pct">(${fmtP(totalTax, totalIncome)})</span></strong></div>
-          <div class="stl-total-net"><span>최종 정산 예정액</span><span class="stl-val">${fmtW(totalNet)} <span class="stl-pct">(${fmtP(totalNet, totalIncome)})</span></span></div>
+          <div class="stl-total-row"><span>총 공제 (세금·보험·수수료)</span><strong>-${fmtW(dispTax)} <span class="stl-pct">(${fmtP(dispTax, totalIncome)})</span></strong></div>
+          <div class="stl-total-net"><span>최종 정산 예정액</span><span class="stl-val">${fmtW(dispNet)} <span class="stl-pct">(${fmtP(dispNet, totalIncome)})</span></span></div>
         </div>
         ${rows.map((r) => `
           <div class="stl-plat-card">
@@ -8383,12 +8387,18 @@
               <span>${r.name}</span>
               <span class="stl-val">${fmtW(r.total)} <span class="stl-pct">${fmtP(r.total, totalIncome)}</span></span>
             </div>
-            <div class="stl-plat-kv"><span>소득세 (${r.cfg.incomeTaxRate}%)</span><span>-${fmtW(r.incTax)}</span></div>
-            <div class="stl-plat-kv"><span>주민세 (${r.cfg.localTaxRate}%)</span><span>-${fmtW(r.locTax)}</span></div>
-            <div class="stl-plat-kv"><span>산재보험 (${r.cfg.indInsRate}%)</span><span>-${fmtW(r.indIns)}</span></div>
-            <div class="stl-plat-kv"><span>고용보험 (${r.cfg.empInsRate}%)</span><span>-${fmtW(r.empIns)}</span></div>
-            ${r.isNextDay && r.fee > 0 ? `<div class="stl-plat-kv"><span>익일 수수료 (${r.count}×${r.cfg.nextDayFeePerOrder})</span><span>-${fmtW(r.fee)}</span></div>` : ""}
-            <div class="stl-plat-kv net"><span>정산 예정 (공제 -${fmtW(r.taxSum)})</span><span>${fmtW(r.net)}</span></div>
+            ${isDayNextCycle && r.isNextDay ? `
+              <div class="stl-plat-kv"><span>익일 선공제 (5.0%)</span><span>-${fmtW(r.ndPreDeduct)}</span></div>
+              ${r.fee > 0 ? `<div class="stl-plat-kv"><span>익일 수수료 (${r.count}×${r.cfg.nextDayFeePerOrder})</span><span>-${fmtW(r.fee)}</span></div>` : ""}
+              <div class="stl-plat-kv net"><span>익일 입금 예정 (공제 -${fmtW(r.ndPreDeduct + r.fee)})</span><span>${fmtW(r.ndNet)}</span></div>
+            ` : `
+              <div class="stl-plat-kv"><span>소득세 (${r.cfg.incomeTaxRate}%)</span><span>-${fmtW(r.incTax)}</span></div>
+              <div class="stl-plat-kv"><span>주민세 (${r.cfg.localTaxRate}%)</span><span>-${fmtW(r.locTax)}</span></div>
+              <div class="stl-plat-kv"><span>산재보험 (${r.cfg.indInsRate}%)</span><span>-${fmtW(r.indIns)}</span></div>
+              <div class="stl-plat-kv"><span>고용보험 (${r.cfg.empInsRate}%)</span><span>-${fmtW(r.empIns)}</span></div>
+              ${r.isNextDay && r.fee > 0 ? `<div class="stl-plat-kv"><span>익일 수수료 (${r.count}×${r.cfg.nextDayFeePerOrder})</span><span>-${fmtW(r.fee)}</span></div>` : ""}
+              <div class="stl-plat-kv net"><span>정산 예정 (공제 -${fmtW(r.taxSum)})</span><span>${fmtW(r.net)}</span></div>
+            `}
             ${!isDayNextCycle && r.isNextDay ? `
               <div class="stl-split-box">
                 <div class="stl-split-row"><div><span class="stl-split-label">익일정산</span><span class="stl-split-meta">기본매출 − 공제 · 다음날</span></div><span class="stl-split-amt">${fmtW(r.ndNet)}</span></div>
