@@ -3128,7 +3128,7 @@
   <div class="card">
     <div class="section-head" style="margin-bottom:6px;">
       <h2 class="section-title">앱 버전 · 업데이트 확인</h2>
-      <span class="section-note" id="appVersionLabel">v1.2.9</span>
+      <span class="section-note" id="appVersionLabel">v1.3.0</span>
     </div>
     <p class="settings-desc">새 버전이 나와도 저절로 바뀌지 않아요. 아래 버튼으로 확인하고, 원할 때만 업데이트할 수 있어요. 업데이트해도 이 폰에 저장된 기록은 그대로 남아요.</p>
     <div class="settings-btn-row">
@@ -3441,6 +3441,10 @@
         </button>
         <input id="newGoalStart" type="hidden">
         <input id="newGoalEnd" type="hidden">
+      </div>
+      <div class="field-group" id="newGoalPlatField">
+        <span class="field-label">플랫폼</span>
+        <div id="newGoalPlats" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
       </div>
       <div class="field-group">
         <label class="field-label" id="newGoalTargetLabel" for="newGoalTarget">목표금액 (원)</label>
@@ -4076,9 +4080,13 @@
 
         let cur = 0;
         let unit = "";
+        const goalPlats = (eg.type === "amount" || eg.type === "count") && Array.isArray(eg.platforms) && eg.platforms.length > 0
+          ? eg.platforms
+          : null;
         if (eg.type === "amount" || eg.type === "count") {
           for (const e of all) {
             if (e.date >= sDate && e.date <= eDate) {
+              if (goalPlats && !goalPlats.includes(e.platform)) continue;
               cur += eg.type === "amount" ? (Number(e.gross || 0) + Number(e.promo || 0)) : Number(e.count || 0);
             }
           }
@@ -4130,11 +4138,12 @@
           egRemText = `${fmtWon(remVal)}${unit} (0일)`;
         }
 
+        const platTag = goalPlats ? `${goalPlats.join("·")} · ` : "";
         const rgb = eg.color || "59,130,246";
         return `
           <div class="goal-item clickable extra-goal-bar" data-idx="${idx}">
             <div class="goal-item-head">
-              <div class="goal-top-caption"><span class="extra-goal-name">${escapeHtml(eg.label)}</span><span class="extra-goal-meta">${fmtWon(target)}${unit}${dateTag ? ` · ${dateTag.replace(/[() ]/g, "")}` : ""}</span></div>
+              <div class="goal-top-caption"><span class="extra-goal-name">${escapeHtml(eg.label)}</span><span class="extra-goal-meta">${platTag}${fmtWon(target)}${unit}${dateTag ? ` · ${dateTag.replace(/[() ]/g, "")}` : ""}</span></div>
               <div class="extra-goal-vals">
                 ${fmtWon(cur)}${unit}
                 <span class="extra-goal-target">/ ${fmtWon(target)}${unit}</span>
@@ -6270,6 +6279,27 @@
     $("newGoalTargetLabel").textContent = meta.label;
     $("newGoalTarget").placeholder = meta.placeholder;
     $("newGoalTarget").setAttribute("inputmode", meta.inputmode);
+    if ($("newGoalPlatField")) {
+      $("newGoalPlatField").style.display = (type === "amount" || type === "count") ? "" : "none";
+    }
+  }
+
+  function renderExtraGoalPlatChips(selected) {
+    const wrap = $("newGoalPlats");
+    if (!wrap) return;
+    const plats = getPlatforms().map((p) => (typeof p === "string" ? p : p.name)).filter(Boolean);
+    const sel = Array.isArray(selected) ? selected.filter((p) => plats.includes(p)) : [];
+    const isAll = sel.length === 0;
+    const chipStyle = (active) => active
+      ? "padding:6px 12px;border-radius:999px;border:1.5px solid var(--text,#111827);background:var(--text,#111827);color:#fff;font-size:12.5px;font-weight:700;cursor:pointer;"
+      : "padding:6px 12px;border-radius:999px;border:1px solid var(--line,#E5E7EB);background:var(--card-sub,#F3F4F6);color:var(--muted,#4B5563);font-size:12.5px;font-weight:600;cursor:pointer;";
+    wrap.innerHTML = [
+      `<button type="button" data-plat="" class="eg-plat-chip${isAll ? " active" : ""}" style="${chipStyle(isAll)}">전체</button>`,
+      ...plats.map((name) => {
+        const act = sel.includes(name);
+        return `<button type="button" data-plat="${escapeHtml(name)}" class="eg-plat-chip${act ? " active" : ""}" style="${chipStyle(act)}">${escapeHtml(name)}</button>`;
+      })
+    ].join("");
   }
 
   function openGoalModal() {
@@ -6303,6 +6333,7 @@
       $("newGoalColors").querySelectorAll(".color-dot-btn").forEach((b) => {
         b.classList.toggle("active", b.dataset.color === targetColor);
       });
+      renderExtraGoalPlatChips(Array.isArray(eg.platforms) ? eg.platforms : []);
       $("addExtraGoalBtn").textContent = "수정 저장";
       $("deleteExtraGoalBtn").style.display = "inline-flex";
     } else {
@@ -6317,6 +6348,7 @@
       $("newGoalColors").querySelectorAll(".color-dot-btn").forEach((b, i) => {
         b.classList.toggle("active", i === 0);
       });
+      renderExtraGoalPlatChips([]);
       $("addExtraGoalBtn").textContent = "목표 추가하기";
       $("deleteExtraGoalBtn").style.display = "none";
     }
@@ -6382,6 +6414,24 @@
     $("newGoalColors").querySelectorAll(".color-dot-btn").forEach((b) => b.classList.toggle("active", b === btn));
   });
 
+  if ($("newGoalPlats")) {
+    $("newGoalPlats").addEventListener("click", (ev) => {
+      const btn = ev.target.closest(".eg-plat-chip");
+      if (!btn) return;
+      const plat = btn.dataset.plat || "";
+      if (!plat) {
+        renderExtraGoalPlatChips([]);
+        return;
+      }
+      const cur = Array.from($("newGoalPlats").querySelectorAll(".eg-plat-chip.active"))
+        .map((b) => b.dataset.plat || "")
+        .filter(Boolean);
+      const next = cur.includes(plat) ? cur.filter((p) => p !== plat) : [...cur, plat];
+      const allPlats = getPlatforms().map((p) => (typeof p === "string" ? p : p.name)).filter(Boolean);
+      renderExtraGoalPlatChips(next.length >= allPlats.length ? [] : next);
+    });
+  }
+
   $("newGoalTarget").addEventListener("input", (ev) => {
     if ($("newGoalType").value === "amount" || $("newGoalType").value === "count") {
       const v = parseNum(ev.target.value);
@@ -6400,6 +6450,11 @@
       : parseNum($("newGoalTarget").value);
     const activeColor = $("newGoalColors").querySelector(".color-dot-btn.active");
     const color = activeColor ? activeColor.dataset.color : "59,130,246";
+    const platforms = (type === "amount" || type === "count") && $("newGoalPlats")
+      ? Array.from($("newGoalPlats").querySelectorAll(".eg-plat-chip.active"))
+          .map((b) => b.dataset.plat || "")
+          .filter(Boolean)
+      : [];
 
     if (!label) {
       $("extraGoalErr").textContent = "목표 이름을 입력해 주세요.";
@@ -6417,10 +6472,10 @@
     if (editingExtraGoalIdx !== null && list[editingExtraGoalIdx]) {
       list[editingExtraGoalIdx] = {
         ...list[editingExtraGoalIdx],
-        label, type, startDate, endDate, target, color
+        label, type, startDate, endDate, target, color, platforms
       };
     } else {
-      list.push({ id: String(Date.now()), label, type, startDate, endDate, target, color });
+      list.push({ id: String(Date.now()), label, type, startDate, endDate, target, color, platforms });
     }
     saveExtraGoals(list);
     $("extraGoalModal").classList.remove("open");
@@ -7813,7 +7868,7 @@
 
   // ── 앱 버전 · 선택적 업데이트 ────────────────────────────────────────────
   // 버전을 올릴 때는 이 값과 version.json, sw.js의 버전을 함께 바꿉니다.
-  const APP_VERSION = "1.2.9";
+  const APP_VERSION = "1.3.0";
   const UPDATE_DISMISS_KEY = "dl_update_dismissed";
   const VERSION_URL = "./version.json";
   let latestRemoteVersion = "";
