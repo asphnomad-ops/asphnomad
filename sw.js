@@ -1,5 +1,5 @@
 /* 창달판 — Service Worker (선택적 업데이트 · 캐시 강제 갱신) */
-const VERSION = "1.4.4";
+const VERSION = "1.4.5";
 const CACHE_NAME = `changdalpan-v${VERSION}`;
 const APP_SHELL = [
   "./",

@@ -3134,7 +3134,7 @@
   <div class="card">
     <div class="section-head" style="margin-bottom:6px;">
       <h2 class="section-title">앱 버전 · 업데이트 확인</h2>
-      <span class="section-note" id="appVersionLabel">v1.4.4</span>
+      <span class="section-note" id="appVersionLabel">v1.4.5</span>
     </div>
     <p class="settings-desc">새 버전이 나와도 저절로 바뀌지 않아요. 아래 버튼으로 확인하고, 원할 때만 업데이트할 수 있어요. 업데이트해도 이 폰에 저장된 기록은 그대로 남아요.</p>
     <div class="settings-btn-row">
@@ -5463,7 +5463,7 @@
     $("dayModal").classList.remove("open");
   }
 
-  // Weather feature removed per user request (v1.4.4)
+  // Weather feature removed per user request (v1.4.5)
   function renderDayWeatherChips() {}
   if ($("dayWeatherChips") && false) {
     $("dayWeatherChips").addEventListener("click", (ev) => {
@@ -7948,7 +7948,7 @@
 
   // ── 앱 버전 · 선택적 업데이트 ────────────────────────────────────────────
   // 버전을 올릴 때는 이 값과 version.json, sw.js의 버전을 함께 바꿉니다.
-  const APP_VERSION = "1.4.4";
+  const APP_VERSION = "1.4.5";
   const UPDATE_DISMISS_KEY = "dl_update_dismissed";
   const VERSION_URL = "./version.json";
   let latestRemoteVersion = "";
@@ -8086,7 +8086,7 @@
   render();
 })();
 </script>
-<!-- Settlement Detail Popup (v1.4.4) -->
+<!-- Settlement Detail Popup (v1.4.5) -->
 <div class="backdrop center-pop" id="settlementModal" role="dialog" aria-modal="true" aria-labelledby="settlementModalTitle">
   <div class="popup stl-popup">
     <div class="sheet-head" style="margin-bottom:10px;">
@@ -8204,8 +8204,8 @@
       type,
       incomeTaxRate: 3.0,
       localTaxRate: 0.3,
-      indInsRate: 0.71,
-      empInsRate: 0.65,
+      indInsRate: 0.7055,
+      empInsRate: 0.6418,
       nextDayFeePerOrder: 200
     };
   }
@@ -8217,7 +8217,11 @@
   }
   function getCfg(name) {
     const all = loadAllCfg();
-    return Object.assign(defaultCfg(name), all[name] || {});
+    const merged = Object.assign(defaultCfg(name), all[name] || {});
+    // Migrate legacy default rates to actual settlement sheet rates
+    if (Number(merged.indInsRate) === 0.71) merged.indInsRate = 0.7055;
+    if (Number(merged.empInsRate) === 0.65) merged.empInsRate = 0.6418;
+    return merged;
   }
   const TYPE_LABELS = {
     baemin_daily: "일정산",
@@ -8229,13 +8233,14 @@
     const cfg = getCfg(platName);
     const total = gross + promo;
     const isNextDay = cfg.type === "next_day";
-    const nextDayBase = isNextDay ? gross : total;
+    // Actual settlement sheet: insurance is charged on base delivery fee (gross), withholding tax on total
+    const insBase = gross;
     const weeklyBase = isNextDay ? promo : 0;
 
     const incTax = trunc10(total * (Number(cfg.incomeTaxRate) / 100));
     const locTax = trunc10(total * (Number(cfg.localTaxRate) / 100));
-    const indIns = trunc10(nextDayBase * (Number(cfg.indInsRate) / 100));
-    const empIns = trunc10(nextDayBase * (Number(cfg.empInsRate) / 100));
+    const indIns = trunc10(insBase * (Number(cfg.indInsRate) / 100));
+    const empIns = trunc10(insBase * (Number(cfg.empInsRate) / 100));
     const fee = isNextDay ? (count * Number(cfg.nextDayFeePerOrder || 0)) : 0;
 
     // For next_day split:
