@@ -2851,7 +2851,6 @@
     <section class="card" id="weeklyHistoryCard" aria-label="주간 내역">
       <div class="section-head" style="margin-bottom:10px;">
         <h2 class="section-title">주간 내역</h2>
-        <button class="cal-summary-toggle-btn stl-open-btn" type="button" data-stl-mode="week">정산 예정액</button>
       </div>
       <div class="mh-list" id="weeklyHistoryList"></div>
     </section>
@@ -2883,7 +2882,6 @@
     <section class="card" id="monthlyHistoryCard" aria-label="월별 내역">
       <div class="section-head" style="margin-bottom:10px;">
         <h2 class="section-title" id="historyCardTitle">월별 내역</h2>
-        <button class="cal-summary-toggle-btn stl-open-btn" type="button" data-stl-mode="month">정산 예정액</button>
       </div>
       <div class="mh-list" id="monthlyHistoryList"></div>
     </section>
@@ -3136,7 +3134,7 @@
   <div class="card">
     <div class="section-head" style="margin-bottom:6px;">
       <h2 class="section-title">앱 버전 · 업데이트 확인</h2>
-      <span class="section-note" id="appVersionLabel">v1.4.1</span>
+      <span class="section-note" id="appVersionLabel">v1.4.2</span>
     </div>
     <p class="settings-desc">새 버전이 나와도 저절로 바뀌지 않아요. 아래 버튼으로 확인하고, 원할 때만 업데이트할 수 있어요. 업데이트해도 이 폰에 저장된 기록은 그대로 남아요.</p>
     <div class="settings-btn-row">
@@ -4743,6 +4741,7 @@
               ${platHtml}
             </div>
             <div class="wh-days-grid">${dayCells}</div>
+            <button class="cal-summary-toggle-btn stl-open-btn" type="button" data-stl-mode="week" data-stl-ref="${w.sStr}" style="width:100%;margin-top:8px;min-height:36px;font-size:12px !important;">이 주 정산 예정액 보기</button>
           </div>
         `;
       }
@@ -4972,6 +4971,7 @@
             </div>
             <div class="cal-weekdays" aria-hidden="true">${wdHeaders}</div>
             <div class="cal-grid">${cells}</div>
+            <button class="cal-summary-toggle-btn stl-open-btn" type="button" data-stl-mode="month" data-stl-ref="${ym}" style="width:100%;margin-top:8px;min-height:36px;font-size:12px !important;">이 달 정산 예정액 보기</button>
           </div>
         `;
       }
@@ -5455,7 +5455,7 @@
     $("dayModal").classList.remove("open");
   }
 
-  // Weather feature removed per user request (v1.4.1)
+  // Weather feature removed per user request (v1.4.2)
   function renderDayWeatherChips() {}
   if ($("dayWeatherChips") && false) {
     $("dayWeatherChips").addEventListener("click", (ev) => {
@@ -7940,7 +7940,7 @@
 
   // ── 앱 버전 · 선택적 업데이트 ────────────────────────────────────────────
   // 버전을 올릴 때는 이 값과 version.json, sw.js의 버전을 함께 바꿉니다.
-  const APP_VERSION = "1.4.1";
+  const APP_VERSION = "1.4.2";
   const UPDATE_DISMISS_KEY = "dl_update_dismissed";
   const VERSION_URL = "./version.json";
   let latestRemoteVersion = "";
@@ -8076,7 +8076,7 @@
   render();
 })();
 </script>
-<!-- Settlement Detail Popup (v1.4.1) -->
+<!-- Settlement Detail Popup (v1.4.2) -->
 <div class="backdrop center-pop" id="settlementModal" role="dialog" aria-modal="true" aria-labelledby="settlementModalTitle">
   <div class="popup stl-popup">
     <div class="sheet-head" style="margin-bottom:10px;">
@@ -8252,8 +8252,14 @@
     let isDayNextCycle = false;
 
     if (mode === "month") {
-      const ym = `${viewYear}-${String(viewMonth).padStart(2, "0")}`;
-      title = `${viewYear}년 ${viewMonth}월`;
+      let ym = `${viewYear}-${String(viewMonth).padStart(2, "0")}`;
+      let yy = viewYear, mm = viewMonth;
+      if (refDateStr && /^\d{4}-\d{2}$/.test(refDateStr)) {
+        ym = refDateStr;
+        const pts = refDateStr.split("-").map(Number);
+        yy = pts[0]; mm = pts[1];
+      }
+      title = `${yy}년 ${mm}월`;
       filtered = entries.filter((e) => e.date && e.date.startsWith(ym));
       sub = "월간 누적 정산 예정액";
     } else if (mode === "year") {
@@ -8435,6 +8441,14 @@
 
   // Enhance platform settings modal with per-platform settlement settings
   let openSettleIdx = -1;
+  let draftSettle = null; // { name, type, feeStr }
+  function isDraftValid(d) {
+    if (!d || !d.type) return false;
+    if (d.type === "next_day") {
+      return d.feeStr !== "" && d.feeStr !== null && Number.isFinite(Number(d.feeStr)) && Number(d.feeStr) >= 0;
+    }
+    return true;
+  }
   function renderPlatCfgWithSettle() {
     if (C && C.renderPlatCfgModal) C.renderPlatCfgModal();
     const list = $("platCfgList");
@@ -8454,33 +8468,54 @@
       row.insertBefore(cfgBtn, delBtn);
 
       if (openSettleIdx === idx) {
-        const c = getCfg(p.name);
-        const normType = c.type === "agency_weekly" ? "coupang_weekly" : c.type;
+        if (!draftSettle || draftSettle.name !== p.name) {
+          const c = getCfg(p.name);
+          const normType = c.type === "agency_weekly" ? "coupang_weekly" : c.type;
+          draftSettle = { name: p.name, type: normType, feeStr: String(c.nextDayFeePerOrder ?? 200) };
+        }
+        const ok = isDraftValid(draftSettle);
         const panel = document.createElement("div");
         panel.className = "stl-cfg-wrap";
         panel.dataset.platName = p.name;
         panel.innerHTML = `
           <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
             ${Object.entries(TYPE_LABELS).map(([k, v]) => {
-              const act = normType === k;
+              const act = draftSettle.type === k;
               return `<button type="button" data-stl-type="${k}" style="min-height:36px;border-radius:10px;border:1.5px solid ${act ? "#059669" : "var(--border)"};background:${act ? "rgba(16,185,129,0.12)" : "var(--card)"};color:${act ? "#059669" : "var(--text)"};font-size:12.5px;font-weight:800;cursor:pointer;">${v}</button>`;
             }).join("")}
           </div>
-          ${normType === "next_day" ? `
+          ${draftSettle.type === "next_day" ? `
           <div class="stl-cfg-field">
             <label>익일정산 건당 수수료 (원)</label>
-            <input type="number" step="10" data-stl-f="nextDayFeePerOrder" value="${c.nextDayFeePerOrder}">
+            <input type="number" step="10" min="0" data-stl-fee="1" placeholder="예: 200" value="${draftSettle.feeStr}">
           </div>` : ""}
+          <button type="button" data-stl-save="1" ${ok ? "" : "disabled"} style="width:100%;min-height:36px;margin-top:2px;border-radius:10px;border:none;background:${ok ? "#059669" : "var(--border)"};color:${ok ? "#fff" : "var(--quiet)"};font-size:13px;font-weight:800;cursor:${ok ? "pointer" : "not-allowed"};">저장</button>
         `;
         row.appendChild(panel);
       }
     });
   }
 
+  document.addEventListener("input", (ev) => {
+    const feeInp = ev.target.closest("[data-stl-fee]");
+    if (!feeInp || !draftSettle) return;
+    draftSettle.feeStr = feeInp.value.trim();
+    const wrap = feeInp.closest(".stl-cfg-wrap");
+    const saveBtn = wrap ? wrap.querySelector("[data-stl-save]") : null;
+    if (saveBtn) {
+      const ok = isDraftValid(draftSettle);
+      saveBtn.disabled = !ok;
+      saveBtn.style.background = ok ? "#059669" : "var(--border)";
+      saveBtn.style.color = ok ? "#fff" : "var(--quiet)";
+      saveBtn.style.cursor = ok ? "pointer" : "not-allowed";
+    }
+  });
+
   document.addEventListener("click", (ev) => {
     const openBtn = ev.target.closest(".stl-open-btn");
     if (openBtn) {
-      openSettlementModal(openBtn.dataset.stlMode);
+      ev.stopPropagation();
+      openSettlementModal(openBtn.dataset.stlMode, openBtn.dataset.stlRef || null);
       return;
     }
     if (ev.target.closest("#daySettleBtn")) {
@@ -8497,12 +8532,23 @@
       ev.stopPropagation();
       const wrap = typeBtn.closest(".stl-cfg-wrap");
       if (!wrap) return;
-      const nm = wrap.dataset.platName;
+      if (!draftSettle) draftSettle = { name: wrap.dataset.platName, type: typeBtn.dataset.stlType, feeStr: "200" };
+      draftSettle.type = typeBtn.dataset.stlType;
+      renderPlatCfgWithSettle();
+      return;
+    }
+    const saveBtn = ev.target.closest("[data-stl-save]");
+    if (saveBtn) {
+      ev.stopPropagation();
+      if (!draftSettle || !isDraftValid(draftSettle)) return;
       const all = loadAllCfg();
-      const cur = getCfg(nm);
-      cur.type = typeBtn.dataset.stlType;
-      all[nm] = cur;
+      const cur = getCfg(draftSettle.name);
+      cur.type = draftSettle.type;
+      if (draftSettle.type === "next_day") cur.nextDayFeePerOrder = Number(draftSettle.feeStr);
+      all[draftSettle.name] = cur;
       saveAllCfg(all);
+      openSettleIdx = -1;
+      draftSettle = null;
       renderPlatCfgWithSettle();
       return;
     }
@@ -8511,10 +8557,13 @@
       ev.stopPropagation();
       const idx = Number(stlBtn.dataset.stlIdx);
       openSettleIdx = openSettleIdx === idx ? -1 : idx;
+      draftSettle = null;
       renderPlatCfgWithSettle();
       return;
     }
     if (ev.target.closest("#openPlatCfgSettings")) {
+      openSettleIdx = -1;
+      draftSettle = null;
       setTimeout(renderPlatCfgWithSettle, 0);
     }
   });
