@@ -2686,6 +2686,48 @@
   }
   .update-banner-btn:active { transform: scale(.96); }
   body.has-update-banner { padding-top: 0; }
+  details.acc-card { padding: 0 !important; overflow: hidden; }
+  details.acc-card > summary.acc-head {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    cursor: pointer;
+    user-select: none;
+  }
+  details.acc-card > summary.acc-head::-webkit-details-marker { display: none; }
+  details.acc-card > summary.acc-head .section-title { margin: 0; font-size: 14.5px; }
+  details.acc-card > summary.acc-head::after {
+    content: "▾";
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--quiet);
+    transition: transform 0.18s ease;
+    margin-left: 8px;
+  }
+  details.acc-card[open] > summary.acc-head::after { transform: rotate(180deg); color: var(--brand); }
+  details.acc-card[open] > summary.acc-head { border-bottom: 1px solid var(--hair); }
+  details.acc-card > .acc-body { padding: 12px 16px 14px; }
+  .stl-vis-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 2px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    border-bottom: 1px dashed var(--hair);
+    cursor: pointer;
+  }
+  .stl-vis-row:last-child { border-bottom: 0; }
+  .stl-vis-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--brand); cursor: pointer; }
+  /* Hide settlement buttons per card visibility setting */
+  body.hide-stl-cal [data-stl-slot="cal"] { display: none !important; }
+  body.hide-stl-week [data-stl-slot="week"] { display: none !important; }
+  body.hide-stl-weekday [data-stl-slot="weekDay"] { display: none !important; }
+  body.hide-stl-month [data-stl-slot="month"] { display: none !important; }
+  body.hide-stl-year [data-stl-slot="year"] { display: none !important; }
 </style>
 <link rel="apple-touch-icon" href="./icon-192.png">
 </head>
@@ -2791,7 +2833,7 @@
       </div>
       <div class="cal-summary-toggle-row" style="display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;">
         <button class="cal-summary-toggle-btn" id="toggleCalSummaryBtn" type="button" aria-expanded="false">상세보기 ▾</button>
-        <button class="cal-summary-toggle-btn stl-open-btn" type="button" data-stl-mode="month">정산 예정액</button>
+        <button class="cal-summary-toggle-btn stl-open-btn" type="button" data-stl-mode="month" data-stl-slot="cal">정산 예정액</button>
       </div>
       <div class="cal-top-summary" id="calTopSummary" style="display:none;">
         <div class="data-grid">
@@ -2858,7 +2900,7 @@
     <section class="card" id="annualCompareCard" aria-label="연간 실적">
       <div class="section-head" style="margin-bottom:8px;">
         <h2 class="section-title">연간 실적</h2>
-        <button class="cal-summary-toggle-btn stl-open-btn" type="button" data-stl-mode="year">정산 예정액</button>
+        <button class="cal-summary-toggle-btn stl-open-btn" type="button" data-stl-mode="year" data-stl-slot="year">정산 예정액</button>
       </div>
       <div class="annual-seg-bar" id="annualMetricBar" role="tablist" aria-label="연간 실적 지표">
         <button class="annual-seg-btn active" type="button" data-ametric="amount">금액</button>
@@ -3013,135 +3055,146 @@
 <section class="settings-wrap" id="tabSettings" style="display:none;" aria-label="설정">
   <div class="settings-status" id="settingsStatus" style="display:none;"></div>
 
-  <div class="card">
-    <div class="section-head" style="margin-bottom:6px;">
-      <h2 class="section-title">주 시작요일 설정 (전체 적용)</h2>
+  <details class="card acc-card">
+    <summary class="acc-head"><h2 class="section-title">주 시작요일 설정 (전체 적용)</h2></summary>
+    <div class="acc-body">
+      <p class="settings-desc">여기서 한 번 설정하면 달력 배열과 분석 탭의 주간 집계 기준이 앱 전체에 똑같이 적용돼요.</p>
+      <select class="select-box" id="globalWeekStartSel" style="width:100%;min-height:44px;font-size:14px;font-weight:700;">
+        <option value="1">월요일 시작</option>
+        <option value="2">화요일 시작</option>
+        <option value="3">수요일 시작</option>
+        <option value="4">목요일 시작</option>
+        <option value="5">금요일 시작</option>
+        <option value="6">토요일 시작</option>
+        <option value="0">일요일 시작</option>
+      </select>
     </div>
-    <p class="settings-desc">여기서 한 번 설정하면 달력 배열과 분석 탭의 주간 집계 기준이 앱 전체에 똑같이 적용돼요.</p>
-    <select class="select-box" id="globalWeekStartSel" style="width:100%;min-height:44px;font-size:14px;font-weight:700;">
-      <option value="1">월요일 시작</option>
-      <option value="2">화요일 시작</option>
-      <option value="3">수요일 시작</option>
-      <option value="4">목요일 시작</option>
-      <option value="5">금요일 시작</option>
-      <option value="6">토요일 시작</option>
-      <option value="0">일요일 시작</option>
-    </select>
-  </div>
+  </details>
 
-  <div class="card">
-    <div class="section-head" style="margin-bottom:6px;">
-      <h2 class="section-title">상단 탭 이름 설정</h2>
-    </div>
-    <p class="settings-desc">앱 맨 위 3개 탭 이름을 원하는 말로 바꿀 수 있어요.</p>
-    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:8px;">
-      <input class="input" id="tabNameHomeInp" type="text" placeholder="기록장" maxlength="8" style="min-height:38px;font-size:13px;text-align:center;">
-      <input class="input" id="tabNameStatsInp" type="text" placeholder="분석" maxlength="8" style="min-height:38px;font-size:13px;text-align:center;">
-      <input class="input" id="tabNameSettingsInp" type="text" placeholder="설정" maxlength="8" style="min-height:38px;font-size:13px;text-align:center;">
-    </div>
-    <div class="settings-btn-row">
-      <button class="settings-btn primary" id="saveTabNamesBtn" type="button">이름 저장</button>
-      <button class="settings-btn" id="resetTabNamesBtn" type="button">기본값 복원</button>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="section-head" style="margin-bottom:6px;">
-      <h2 class="section-title">플랫폼 관리</h2>
-    </div>
-    <p class="settings-desc">배민·쿠팡 같은 플랫폼 목록을 추가·삭제할 수 있어요.</p>
-    <button class="settings-btn" id="openPlatCfgSettings" type="button" style="width:100%;">플랫폼 목록 설정</button>
-  </div>
-
-  <div class="card">
-    <div class="section-head" style="margin-bottom:6px;">
-      <h2 class="section-title">구글 스프레드시트 자동 저장 (선택)</h2>
-    </div>
-    <p class="settings-desc">안 해도 이 폰에 잘 저장돼요! 본인 구글 시트에도 자동으로 쌓고 싶을 때만 아래 3단계만 따라 해 주세요.</p>
-    <div style="background:var(--fill);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:12px;line-height:1.55;color:var(--text);">
-      <div style="color:#DC2626;font-weight:700;margin-bottom:4px;">※ PC 크롬 또는 폰 크롬(메뉴 ⋮ → 데스크톱 사이트 체크)에서 열어야 확장 프로그램 메뉴가 보여요! (모바일 시트 앱에는 없음)</div>
-      <div><b>1.</b> 구글 시트 새로 만들기 → 위 메뉴 <b>확장 프로그램 → Apps Script</b></div>
-      <div><b>2.</b> 아래 <b>[스크립트 복사]</b> 눌러 붙여넣기 → <b>저장 → 배포 → 새 배포 → 웹 앱</b></div>
-      <div><b>3.</b> 나온 주소(끝이 <code>/exec</code>)를 아래 칸에 넣고 <b>[연결 저장]</b>!</div>
-      <div style="margin-top:8px;">
-        <button class="settings-btn" id="copyGasBtn" type="button" style="width:100%;min-height:36px;font-size:12.5px;">스크립트 코드 복사</button>
+  <details class="card acc-card">
+    <summary class="acc-head"><h2 class="section-title">상단 탭 이름 설정</h2></summary>
+    <div class="acc-body">
+      <p class="settings-desc">앱 맨 위 3개 탭 이름을 원하는 말로 바꿀 수 있어요.</p>
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:8px;">
+        <input class="input" id="tabNameHomeInp" type="text" placeholder="기록장" maxlength="8" style="min-height:38px;font-size:13px;text-align:center;">
+        <input class="input" id="tabNameStatsInp" type="text" placeholder="분석" maxlength="8" style="min-height:38px;font-size:13px;text-align:center;">
+        <input class="input" id="tabNameSettingsInp" type="text" placeholder="설정" maxlength="8" style="min-height:38px;font-size:13px;text-align:center;">
+      </div>
+      <div class="settings-btn-row">
+        <button class="settings-btn primary" id="saveTabNamesBtn" type="button">이름 저장</button>
+        <button class="settings-btn" id="resetTabNamesBtn" type="button">기본값 복원</button>
       </div>
     </div>
-    <div style="display:grid;gap:7px;margin-bottom:8px;">
-      <input class="input" id="sheetUrlInp" type="url" placeholder="여기에 웹 앱 주소 붙여넣기 (https://script.google.com/.../exec)" style="min-height:40px;font-size:12.5px;">
-      <details style="font-size:12px;color:var(--quiet);">
-        <summary style="cursor:pointer;font-weight:700;padding:2px 0;">추가 설정 (비밀번호 · 자동전송)</summary>
-        <div style="display:grid;gap:7px;margin-top:7px;">
-          <input class="input" id="sheetTokenInp" type="text" placeholder="비밀번호/토큰 (선택, 안 써도 됨)" style="min-height:36px;font-size:12.5px;">
-          <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--text);cursor:pointer;">
-            <input id="sheetAutoChk" type="checkbox" checked style="width:16px;height:16px;">
-            입력·수정·삭제할 때마다 시트에 바로 저장
-          </label>
+  </details>
+
+  <details class="card acc-card">
+    <summary class="acc-head"><h2 class="section-title">플랫폼 관리</h2></summary>
+    <div class="acc-body">
+      <p class="settings-desc">배민·쿠팡 같은 플랫폼 목록, 정산 방식, 색상을 설정할 수 있어요.</p>
+      <button class="settings-btn" id="openPlatCfgSettings" type="button" style="width:100%;">플랫폼 목록 설정</button>
+    </div>
+  </details>
+
+  <details class="card acc-card">
+    <summary class="acc-head"><h2 class="section-title">정산 예정액 표시 설정</h2></summary>
+    <div class="acc-body">
+      <p class="settings-desc" style="margin-bottom:6px;">각 카드에서 정산 예정액 버튼을 보이거나 숨길 수 있어요.</p>
+      <label class="stl-vis-row"><span>달력 카드</span><input type="checkbox" data-stl-vis-key="cal" checked></label>
+      <label class="stl-vis-row"><span>주간 내역 카드</span><input type="checkbox" data-stl-vis-key="week" checked></label>
+      <label class="stl-vis-row"><span>이번 주 일자별 정산</span><input type="checkbox" data-stl-vis-key="weekDay" checked></label>
+      <label class="stl-vis-row"><span>월별 내역 카드</span><input type="checkbox" data-stl-vis-key="month" checked></label>
+      <label class="stl-vis-row"><span>연간 실적 카드</span><input type="checkbox" data-stl-vis-key="year" checked></label>
+    </div>
+  </details>
+
+  <details class="card acc-card">
+    <summary class="acc-head"><h2 class="section-title">구글 스프레드시트 자동 저장 (선택)</h2></summary>
+    <div class="acc-body">
+      <p class="settings-desc">안 해도 이 폰에 잘 저장돼요! 본인 구글 시트에도 자동으로 쌓고 싶을 때만 아래 3단계만 따라 해 주세요.</p>
+      <div style="background:var(--fill);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:12px;line-height:1.55;color:var(--text);">
+        <div style="color:#DC2626;font-weight:700;margin-bottom:4px;">※ PC 크롬 또는 폰 크롬(메뉴 ⋮ → 데스크톱 사이트 체크)에서 열어야 확장 프로그램 메뉴가 보여요! (모바일 시트 앱에는 없음)</div>
+        <div><b>1.</b> 구글 시트 새로 만들기 → 위 메뉴 <b>확장 프로그램 → Apps Script</b></div>
+        <div><b>2.</b> 아래 <b>[스크립트 복사]</b> 눌러 붙여넣기 → <b>저장 → 배포 → 새 배포 → 웹 앱</b></div>
+        <div><b>3.</b> 나온 주소(끝이 <code>/exec</code>)를 아래 칸에 넣고 <b>[연결 저장]</b>!</div>
+        <div style="margin-top:8px;">
+          <button class="settings-btn" id="copyGasBtn" type="button" style="width:100%;min-height:36px;font-size:12.5px;">스크립트 코드 복사</button>
         </div>
-      </details>
+      </div>
+      <div style="display:grid;gap:7px;margin-bottom:8px;">
+        <input class="input" id="sheetUrlInp" type="url" placeholder="여기에 웹 앱 주소 붙여넣기 (https://script.google.com/.../exec)" style="min-height:40px;font-size:12.5px;">
+        <details style="font-size:12px;color:var(--quiet);">
+          <summary style="cursor:pointer;font-weight:700;padding:2px 0;">추가 설정 (비밀번호 · 자동전송)</summary>
+          <div style="display:grid;gap:7px;margin-top:7px;">
+            <input class="input" id="sheetTokenInp" type="text" placeholder="비밀번호/토큰 (선택, 안 써도 됨)" style="min-height:36px;font-size:12.5px;">
+            <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--text);cursor:pointer;">
+              <input id="sheetAutoChk" type="checkbox" checked style="width:16px;height:16px;">
+              입력·수정·삭제할 때마다 시트에 바로 저장
+            </label>
+          </div>
+        </details>
+      </div>
+      <div id="sheetSyncStatus" style="font-size:11.5px;font-weight:700;color:var(--quiet);margin-bottom:8px;min-height:16px;"></div>
+      <div class="settings-btn-row" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+        <button class="settings-btn primary" id="saveSheetCfgBtn" type="button">연결 저장</button>
+        <button class="settings-btn" id="pullSheetBtn" type="button">시트 가져오기</button>
+        <button class="settings-btn" id="pushSheetBtn" type="button">시트로 보내기</button>
+      </div>
     </div>
-    <div id="sheetSyncStatus" style="font-size:11.5px;font-weight:700;color:var(--quiet);margin-bottom:8px;min-height:16px;"></div>
-    <div class="settings-btn-row" style="grid-template-columns:repeat(3,minmax(0,1fr));">
-      <button class="settings-btn primary" id="saveSheetCfgBtn" type="button">연결 저장</button>
-      <button class="settings-btn" id="pullSheetBtn" type="button">시트 가져오기</button>
-      <button class="settings-btn" id="pushSheetBtn" type="button">시트로 보내기</button>
-    </div>
-  </div>
+  </details>
 
-  <div class="card">
-    <div class="section-head" style="margin-bottom:6px;">
-      <h2 class="section-title">상세데이터 CSV 저장</h2>
+  <details class="card acc-card">
+    <summary class="acc-head"><h2 class="section-title">상세데이터 CSV 저장</h2></summary>
+    <div class="acc-body">
+      <p class="settings-desc">날짜·요일·플랫폼·매출·건수·프로모션 내역·운행시간·시작/종료 km·운행거리·시급·건단가·km당 단가·메모와 월간 요약까지 모두 담긴 엑셀용 CSV 파일을 저장해요.</p>
+      <div style="margin-bottom:8px;">
+        <button class="range-picker-btn" id="csvRangeBtn" type="button">
+          <span id="csvRangeText">기간 선택</span>
+          <span class="rp-hint">달력 열기</span>
+        </button>
+      </div>
+      <div class="settings-btn-row" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+        <a class="settings-btn primary" id="exportCsvRange" download="delivery-range.csv" href="#">선택 기간</a>
+        <a class="settings-btn" id="exportCsvMonth" download="delivery-detail.csv" href="#">이번 달</a>
+        <a class="settings-btn" id="exportCsvAll" download="delivery-all.csv" href="#">전체 기간</a>
+      </div>
     </div>
-    <p class="settings-desc">날짜·요일·플랫폼·매출·건수·프로모션 내역·운행시간·시작/종료 km·운행거리·시급·건단가·km당 단가·메모와 월간 요약까지 모두 담긴 엑셀용 CSV 파일을 저장해요.</p>
-    <div style="margin-bottom:8px;">
-      <button class="range-picker-btn" id="csvRangeBtn" type="button">
-        <span id="csvRangeText">기간 선택</span>
-        <span class="rp-hint">달력 열기</span>
-      </button>
-    </div>
-    <div class="settings-btn-row" style="grid-template-columns:repeat(3,minmax(0,1fr));">
-      <a class="settings-btn primary" id="exportCsvRange" download="delivery-range.csv" href="#">선택 기간</a>
-      <a class="settings-btn" id="exportCsvMonth" download="delivery-detail.csv" href="#">이번 달</a>
-      <a class="settings-btn" id="exportCsvAll" download="delivery-all.csv" href="#">전체 기간</a>
-    </div>
-  </div>
+  </details>
 
-  <div class="card">
-    <div class="section-head" style="margin-bottom:6px;">
-      <h2 class="section-title">기존 CSV / 엑셀 기록 가져오기</h2>
+  <details class="card acc-card">
+    <summary class="acc-head"><h2 class="section-title">기존 CSV / 엑셀 기록 가져오기</h2></summary>
+    <div class="acc-body">
+      <p class="settings-desc">엑셀·구글 스프레드시트 파일을 <b>CSV(쉼표로 분리)</b>로 저장한 뒤 불러오면 기존 기록이 앱으로 바로 들어와요. 같은 날짜·플랫폼 기록은 중복 없이 덮어씌워집니다.</p>
+      <div class="settings-btn-row" style="grid-template-columns:1fr 1fr;">
+        <button class="settings-btn primary" id="csvImportBtn" type="button">CSV 파일 가져오기</button>
+        <a class="settings-btn" id="csvTemplateBtn" download="창달판_가져오기_양식.csv" href="#">양식 내려받기</a>
+      </div>
+      <input type="file" id="csvImportInput" accept=".csv,.txt,text/csv" style="display:none;">
+      <p class="settings-desc" id="csvImportStatus" style="margin-top:8px;margin-bottom:0;font-weight:700;"></p>
     </div>
-    <p class="settings-desc">엑셀·구글 스프레드시트 파일을 <b>CSV(쉼표로 분리)</b>로 저장한 뒤 불러오면 기존 기록이 앱으로 바로 들어와요. 같은 날짜·플랫폼 기록은 중복 없이 덮어씌워집니다.</p>
-    <div class="settings-btn-row" style="grid-template-columns:1fr 1fr;">
-      <button class="settings-btn primary" id="csvImportBtn" type="button">CSV 파일 가져오기</button>
-      <a class="settings-btn" id="csvTemplateBtn" download="창달판_가져오기_양식.csv" href="#">양식 내려받기</a>
-    </div>
-    <input type="file" id="csvImportInput" accept=".csv,.txt,text/csv" style="display:none;">
-    <p class="settings-desc" id="csvImportStatus" style="margin-top:8px;margin-bottom:0;font-weight:700;"></p>
-  </div>
+  </details>
 
-  <div class="card">
-    <div class="section-head" style="margin-bottom:6px;">
-      <h2 class="section-title">전체 기록 백업 · 불러오기</h2>
+  <details class="card acc-card">
+    <summary class="acc-head"><h2 class="section-title">전체 기록 백업 · 불러오기</h2></summary>
+    <div class="acc-body">
+      <p class="settings-desc">폰을 바꾸거나 실수로 지웠을 때를 대비해, 앱 안의 <b>모든 기록과 설정(플랫폼·목표·탭 이름)을 파일 하나</b>로 저장하고 그대로 되살려요. <span style="color:var(--quiet);">(파일 형식: .json)</span></p>
+      <div class="settings-btn-row">
+        <a class="settings-btn primary" id="exportJsonBtn" download="delivery-backup.json" href="#">전체 백업 저장</a>
+        <button class="settings-btn" id="importJsonBtn" type="button">백업 불러오기</button>
+      </div>
+      <input id="importJsonInput" type="file" accept=".json,application/json" style="display:none;">
     </div>
-    <p class="settings-desc">폰을 바꾸거나 실수로 지웠을 때를 대비해, 앱 안의 <b>모든 기록과 설정(플랫폼·목표·탭 이름)을 파일 하나</b>로 저장하고 그대로 되살려요. <span style="color:var(--quiet);">(파일 형식: .json)</span></p>
-    <div class="settings-btn-row">
-      <a class="settings-btn primary" id="exportJsonBtn" download="delivery-backup.json" href="#">전체 백업 저장</a>
-      <button class="settings-btn" id="importJsonBtn" type="button">백업 불러오기</button>
-    </div>
-    <input id="importJsonInput" type="file" accept=".json,application/json" style="display:none;">
-  </div>
+  </details>
 
-  <div class="card">
-    <div class="section-head" style="margin-bottom:6px;">
-      <h2 class="section-title">앱 버전 · 업데이트 확인</h2>
-      <span class="section-note" id="appVersionLabel">v1.4.7</span>
+  <details class="card acc-card">
+    <summary class="acc-head"><h2 class="section-title">앱 버전 · 업데이트 확인 <span class="section-note" id="appVersionLabel" style="margin-left:6px;">v1.4.8</span></h2></summary>
+    <div class="acc-body">
+      <p class="settings-desc">새 버전이 나와도 저절로 바뀌지 않아요. 아래 버튼으로 확인하고, 원할 때만 업데이트할 수 있어요. 업데이트해도 이 폰에 저장된 기록은 그대로 남아요.</p>
+      <div class="settings-btn-row">
+        <button class="settings-btn primary" id="checkUpdateBtn" type="button">업데이트 확인</button>
+      </div>
+      <div id="updateStatus" style="font-size:11.5px;font-weight:700;color:var(--quiet);margin-top:8px;min-height:16px;"></div>
     </div>
-    <p class="settings-desc">새 버전이 나와도 저절로 바뀌지 않아요. 아래 버튼으로 확인하고, 원할 때만 업데이트할 수 있어요. 업데이트해도 이 폰에 저장된 기록은 그대로 남아요.</p>
-    <div class="settings-btn-row">
-      <button class="settings-btn primary" id="checkUpdateBtn" type="button">업데이트 확인</button>
-    </div>
-    <div id="updateStatus" style="font-size:11.5px;font-weight:700;color:var(--quiet);margin-top:8px;min-height:16px;"></div>
-  </div>
+  </details>
 </section>
 
 <div class="fab-wrap">
@@ -4726,14 +4779,14 @@
                 <span class="wh-day-num">${dt.getDate()}</span>
                 <span class="wh-day-val">${dd ? fmtMan(dd.gross) : "-"}</span>
               </button>
-              ${hasNextDayCfg && dd ? `<button type="button" class="stl-open-btn wh-day-stl-btn" data-stl-mode="day" data-stl-ref="${ds}">정산</button>` : ""}
+              ${hasNextDayCfg && dd ? `<button type="button" class="stl-open-btn wh-day-stl-btn" data-stl-mode="day" data-stl-ref="${ds}" data-stl-slot="weekDay">정산</button>` : ""}
             </div>
           `;
         }).join("");
 
         bodyHtml = `
           <div class="mh-body">
-            <div style="display:flex;justify-content:flex-end;margin-bottom:4px;">
+            <div style="display:flex;justify-content:flex-end;margin-bottom:4px;" data-stl-slot="week">
               <button class="cal-summary-toggle-btn stl-open-btn" type="button" data-stl-mode="week" data-stl-ref="${w.sStr}" style="min-height:24px;padding:0 9px;font-size:10.5px !important;">정산 예정액</button>
             </div>
             <div class="cal-top-summary" style="margin-bottom:4px;">
@@ -4954,7 +5007,7 @@
 
         bodyHtml = `
           <div class="mh-body">
-            <div style="display:flex;justify-content:flex-end;margin-bottom:4px;">
+            <div style="display:flex;justify-content:flex-end;margin-bottom:4px;" data-stl-slot="month">
               <button class="cal-summary-toggle-btn stl-open-btn" type="button" data-stl-mode="month" data-stl-ref="${ym}" style="min-height:24px;padding:0 9px;font-size:10.5px !important;">정산 예정액</button>
             </div>
             <div class="cal-top-summary" style="margin-bottom:2px;">
@@ -5463,7 +5516,7 @@
     $("dayModal").classList.remove("open");
   }
 
-  // Weather feature removed per user request (v1.4.7)
+  // Weather feature removed per user request (v1.4.8)
   function renderDayWeatherChips() {}
   if ($("dayWeatherChips") && false) {
     $("dayWeatherChips").addEventListener("click", (ev) => {
@@ -7948,7 +8001,7 @@
 
   // ── 앱 버전 · 선택적 업데이트 ────────────────────────────────────────────
   // 버전을 올릴 때는 이 값과 version.json, sw.js의 버전을 함께 바꿉니다.
-  const APP_VERSION = "1.4.7";
+  const APP_VERSION = "1.4.8";
   const UPDATE_DISMISS_KEY = "dl_update_dismissed";
   const VERSION_URL = "./version.json";
   let latestRemoteVersion = "";
@@ -8086,7 +8139,7 @@
   render();
 })();
 </script>
-<!-- Settlement Detail Popup (v1.4.7) -->
+<!-- Settlement Detail Popup (v1.4.8) -->
 <div class="backdrop center-pop" id="settlementModal" role="dialog" aria-modal="true" aria-labelledby="settlementModalTitle">
   <div class="popup stl-popup">
     <div class="sheet-head" style="margin-bottom:10px;">
@@ -8604,6 +8657,42 @@
   if (_origAddPlatBtn) {
     _origAddPlatBtn.addEventListener("click", () => setTimeout(renderPlatCfgWithSettle, 0));
   }
+
+  // Per-card settlement button visibility toggles
+  const STL_VIS_KEY = "dl_stl_vis_v1";
+  const STL_VIS_MAP = {
+    cal: "hide-stl-cal",
+    week: "hide-stl-week",
+    weekDay: "hide-stl-weekday",
+    month: "hide-stl-month",
+    year: "hide-stl-year"
+  };
+  function loadStlVis() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STL_VIS_KEY) || "{}");
+      return Object.assign({ cal: true, week: true, weekDay: true, month: true, year: true }, saved);
+    } catch (e) {
+      return { cal: true, week: true, weekDay: true, month: true, year: true };
+    }
+  }
+  function applyStlVis() {
+    const v = loadStlVis();
+    Object.keys(STL_VIS_MAP).forEach((k) => {
+      document.body.classList.toggle(STL_VIS_MAP[k], v[k] === false);
+    });
+    document.querySelectorAll("[data-stl-vis-key]").forEach((cb) => {
+      cb.checked = v[cb.dataset.stlVisKey] !== false;
+    });
+  }
+  document.addEventListener("change", (ev) => {
+    const cb = ev.target.closest("[data-stl-vis-key]");
+    if (!cb) return;
+    const v = loadStlVis();
+    v[cb.dataset.stlVisKey] = cb.checked;
+    localStorage.setItem(STL_VIS_KEY, JSON.stringify(v));
+    applyStlVis();
+  });
+  applyStlVis();
 })();
 </script>
 </body>
