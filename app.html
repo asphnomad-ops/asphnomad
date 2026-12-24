@@ -2789,8 +2789,9 @@
           <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg>
         </button>
       </div>
-      <div class="cal-summary-toggle-row">
+      <div class="cal-summary-toggle-row" style="display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;">
         <button class="cal-summary-toggle-btn" id="toggleCalSummaryBtn" type="button" aria-expanded="false">상세보기 ▾</button>
+        <button class="cal-summary-toggle-btn stl-open-btn" type="button" data-stl-mode="month">정산 예정액</button>
       </div>
       <div class="cal-top-summary" id="calTopSummary" style="display:none;">
         <div class="data-grid">
@@ -2850,6 +2851,7 @@
     <section class="card" id="weeklyHistoryCard" aria-label="주간 내역">
       <div class="section-head" style="margin-bottom:10px;">
         <h2 class="section-title">주간 내역</h2>
+        <button class="cal-summary-toggle-btn stl-open-btn" type="button" data-stl-mode="week">정산 예정액</button>
       </div>
       <div class="mh-list" id="weeklyHistoryList"></div>
     </section>
@@ -2857,6 +2859,7 @@
     <section class="card" id="annualCompareCard" aria-label="연간 실적">
       <div class="section-head" style="margin-bottom:8px;">
         <h2 class="section-title">연간 실적</h2>
+        <button class="cal-summary-toggle-btn stl-open-btn" type="button" data-stl-mode="year">정산 예정액</button>
       </div>
       <div class="annual-seg-bar" id="annualMetricBar" role="tablist" aria-label="연간 실적 지표">
         <button class="annual-seg-btn active" type="button" data-ametric="amount">금액</button>
@@ -2880,6 +2883,7 @@
     <section class="card" id="monthlyHistoryCard" aria-label="월별 내역">
       <div class="section-head" style="margin-bottom:10px;">
         <h2 class="section-title" id="historyCardTitle">월별 내역</h2>
+        <button class="cal-summary-toggle-btn stl-open-btn" type="button" data-stl-mode="month">정산 예정액</button>
       </div>
       <div class="mh-list" id="monthlyHistoryList"></div>
     </section>
@@ -3132,7 +3136,7 @@
   <div class="card">
     <div class="section-head" style="margin-bottom:6px;">
       <h2 class="section-title">앱 버전 · 업데이트 확인</h2>
-      <span class="section-note" id="appVersionLabel">v1.3.2</span>
+      <span class="section-note" id="appVersionLabel">v1.4.0</span>
     </div>
     <p class="settings-desc">새 버전이 나와도 저절로 바뀌지 않아요. 아래 버튼으로 확인하고, 원할 때만 업데이트할 수 있어요. 업데이트해도 이 폰에 저장된 기록은 그대로 남아요.</p>
     <div class="settings-btn-row">
@@ -3223,12 +3227,8 @@
 
     <div class="day-entries" id="dayEntries"></div>
 
-    <div class="day-weather-box" id="dayWeatherBox" style="margin-top:10px;background:var(--fill);border-radius:14px;padding:9px 11px;">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-        <span style="font-size:12px;font-weight:700;color:var(--text);">날씨 <span style="font-weight:500;color:var(--quiet);">(최대 2개)</span></span>
-        <span id="dayWeatherStatus" style="font-size:11px;font-weight:700;color:var(--quiet);"></span>
-      </div>
-      <div class="wx-chips" id="dayWeatherChips"></div>
+    <div id="daySettleBtnWrap" style="margin-top:10px;display:none;">
+      <button class="settings-btn" id="daySettleBtn" type="button" style="width:100%;min-height:38px;font-size:13px;font-weight:700;border-color:rgba(16,185,129,0.35);color:#059669;">익일 · 주정산 예정액 보기</button>
     </div>
 
     <div class="day-memo-box" id="dayMemoBox" style="margin-top:10px;background:var(--fill);border-radius:14px;padding:10px 12px;">
@@ -4321,7 +4321,7 @@
         <button class="${classes.join(" ")}" type="button" data-date="${dateStr}" aria-label="${viewMonth}월 ${day}일${holidayName ? ` ${holidayName}` : ""}${dayData ? ` 매출 ${fmtWon(dayData.gross)}원${ariaGoalNote}` : ""}${hasMemoDot ? " 메모 있음" : ""}">
           ${fillHtml}
           ${memoDotHtml}
-          <div class="cal-top-row"><span class="cal-day-num">${day}</span>${renderWeatherRowHtml(dateStr)}</div>
+          <div class="cal-top-row"><span class="cal-day-num">${day}</span></div>
           ${valHtml}
           ${dotsHtml}
         </button>
@@ -4935,7 +4935,7 @@
             <button class="${cls.join(" ")}" type="button" data-date="${ds}" aria-label="${mNum}월 ${d}일${hasMemoDot ? " 메모 있음" : ""}">
               ${fillHtml}
               ${memoDotHtml}
-              <div class="cal-top-row"><span class="cal-day-num">${d}</span>${renderWeatherRowHtml(ds)}</div>
+              <div class="cal-top-row"><span class="cal-day-num">${d}</span></div>
               ${valHtml}
               ${dotsHtml}
             </button>
@@ -5442,7 +5442,7 @@
 
   function openDayModal(dateStr) {
     renderDayModal(dateStr);
-    renderDayWeatherChips(dateStr);
+    if (typeof updateDaySettleBtn === "function") updateDaySettleBtn(dateStr);
     const dm = getDayMemo(dateStr);
     if ($("dayMemoInp")) $("dayMemoInp").value = dm;
     if ($("dayMemoStatus")) $("dayMemoStatus").textContent = "";
@@ -5455,7 +5455,9 @@
     $("dayModal").classList.remove("open");
   }
 
-  if ($("dayWeatherChips")) {
+  // Weather feature removed per user request (v1.4.0)
+  function renderDayWeatherChips() {}
+  if ($("dayWeatherChips") && false) {
     $("dayWeatherChips").addEventListener("click", (ev) => {
       const btn = ev.target.closest(".wx-chip");
       if (!btn || !selectedDayStr) return;
@@ -7938,7 +7940,7 @@
 
   // ── 앱 버전 · 선택적 업데이트 ────────────────────────────────────────────
   // 버전을 올릴 때는 이 값과 version.json, sw.js의 버전을 함께 바꿉니다.
-  const APP_VERSION = "1.3.2";
+  const APP_VERSION = "1.4.0";
   const UPDATE_DISMISS_KEY = "dl_update_dismissed";
   const VERSION_URL = "./version.json";
   let latestRemoteVersion = "";
@@ -8060,7 +8062,473 @@
   }
   checkForUpdate();
 
+  window.__cdl = {
+    $: $,
+    getViewYear: () => viewYear,
+    getViewMonth: () => viewMonth,
+    getSelectedDayStr: () => selectedDayStr,
+    getHolidays: () => (typeof KR_HOLIDAYS !== "undefined" ? KR_HOLIDAYS : {}),
+    loadAllEntries: () => loadAllEntries(),
+    getPlatforms: () => getPlatforms(),
+    renderPlatCfgModal: () => renderPlatCfgModal()
+  };
+
   render();
+})();
+</script>
+<!-- Settlement Detail Popup (v1.4.0) -->
+<div class="backdrop center-pop" id="settlementModal" role="dialog" aria-modal="true" aria-labelledby="settlementModalTitle">
+  <div class="popup stl-popup">
+    <div class="sheet-head" style="margin-bottom:10px;">
+      <h2 class="sheet-title" id="settlementModalTitle">정산 예정액 상세내역</h2>
+      <button class="icon-btn" id="closeSettlementModal" type="button" aria-label="닫기">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
+      </button>
+    </div>
+    <div id="settlementBody" class="stl-body"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const C = window.__cdl;
+  const $ = (id) => document.getElementById(id);
+  const STL_CFG_KEY = "dl_plat_settlement_cfg_v1";
+
+  const stlStyle = document.createElement("style");
+  stlStyle.textContent = `
+    .stl-open-btn {
+      font-size: 11px !important;
+      font-weight: 700 !important;
+      color: #059669 !important;
+      background: rgba(16, 185, 129, 0.08) !important;
+      border-color: rgba(16, 185, 129, 0.28) !important;
+      white-space: nowrap;
+    }
+    .stl-popup { max-width: 430px !important; max-height: 86vh; overflow-y: auto; padding: 20px 18px 22px !important; }
+    .stl-period { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; color: var(--text); padding: 4px 0 12px; border-bottom: 1.5px solid var(--border); margin-bottom: 12px; }
+    .stl-period-sub { font-size: 12px; font-weight: 600; color: var(--quiet); margin-top: 3px; }
+    .stl-sec { padding: 10px 0; border-bottom: 1px dashed var(--border); }
+    .stl-sec:last-child { border-bottom: none; padding-bottom: 2px; }
+    .stl-head-row { display: flex; justify-content: space-between; align-items: baseline; font-size: 15px; font-weight: 800; color: var(--text); margin-bottom: 8px; }
+    .stl-head-row .stl-val { font-variant-numeric: tabular-nums; }
+    .stl-head-row .stl-pct { font-size: 12px; font-weight: 600; color: var(--quiet); margin-left: 4px; }
+    .stl-sub-plat { display: flex; justify-content: space-between; align-items: baseline; padding: 3px 0 3px 12px; font-size: 13.5px; color: var(--text); }
+    .stl-sub-plat.bold { font-weight: 700; margin-top: 6px; }
+    .stl-sub-item { display: flex; justify-content: space-between; align-items: baseline; padding: 2px 0 2px 22px; font-size: 12.5px; color: var(--quiet); }
+    .stl-val { font-variant-numeric: tabular-nums; }
+    .stl-pct { font-size: 11.5px; color: var(--quiet); font-weight: 500; margin-left: 4px; }
+    .stl-final { display: flex; justify-content: space-between; align-items: baseline; padding: 14px 0 4px; font-size: 16px; font-weight: 900; color: var(--text); }
+    .stl-final .stl-val { font-size: 19px; color: #059669; }
+    .stl-split-box { margin-top: 10px; background: var(--fill); border-radius: 14px; padding: 11px 12px; display: grid; gap: 8px; }
+    .stl-split-title { font-size: 12px; font-weight: 800; color: var(--text); }
+    .stl-split-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; font-size: 12.5px; }
+    .stl-split-label { color: var(--text); font-weight: 700; }
+    .stl-split-meta { display: block; font-size: 11px; color: var(--quiet); font-weight: 500; margin-top: 2px; }
+    .stl-split-amt { font-weight: 800; color: #059669; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .stl-note { margin-top: 10px; font-size: 11px; color: var(--quiet); line-height: 1.5; }
+    .stl-cfg-wrap { margin-top: 6px; background: var(--fill); border-radius: 12px; padding: 10px; display: grid; gap: 7px; grid-column: 1 / -1; }
+    .stl-cfg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .stl-cfg-field { display: grid; gap: 2px; }
+    .stl-cfg-field label { font-size: 10.5px; font-weight: 700; color: var(--quiet); }
+    .stl-cfg-field input, .stl-cfg-field select { width: 100%; min-height: 32px; font-size: 12px; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); }
+    .plat-stl-btn { min-height: 28px; padding: 0 9px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 11px; font-weight: 700; cursor: pointer; }
+  `;
+  document.head.appendChild(stlStyle);
+
+  function fmtW(n) { return Math.round(Number(n || 0)).toLocaleString("ko-KR") + "원"; }
+  function fmtP(part, total) {
+    if (!total || total <= 0) return "0%";
+    return ((part / total) * 100).toFixed(1) + "%";
+  }
+  function trunc10(n) { return Math.floor(Number(n || 0) / 10) * 10; }
+  function parseYMD(s) {
+    const p = String(s).split("-").map(Number);
+    return new Date(p[0], p[1] - 1, p[2]);
+  }
+  function fmtYMD(d) {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }
+  function fmtShort(s) {
+    const d = parseYMD(s);
+    const wd = ["일","월","화","수","목","금","토"][d.getDay()];
+    return `${d.getMonth() + 1}/${d.getDate()}(${wd})`;
+  }
+  function addDays(s, n) {
+    const d = parseYMD(s);
+    d.setDate(d.getDate() + n);
+    return fmtYMD(d);
+  }
+  function addBusinessDays(s, n) {
+    const hols = C && C.getHolidays ? C.getHolidays() : {};
+    let d = parseYMD(s);
+    let added = 0;
+    while (added < n) {
+      d.setDate(d.getDate() + 1);
+      const wd = d.getDay();
+      const key = fmtYMD(d);
+      if (wd !== 0 && wd !== 6 && !hols[key]) added++;
+    }
+    return fmtYMD(d);
+  }
+  function getWedTueRange(dateStr) {
+    const d = parseYMD(dateStr);
+    const diff = (d.getDay() - 3 + 7) % 7; // Wed = 3
+    const start = new Date(d); start.setDate(d.getDate() - diff);
+    const end = new Date(start); end.setDate(start.getDate() + 6);
+    return { startStr: fmtYMD(start), endStr: fmtYMD(end) };
+  }
+
+  function defaultCfg(name) {
+    const nm = String(name || "");
+    let type = "baemin_daily";
+    if (nm.includes("배플") || nm.includes("쿠플")) type = "next_day";
+    else if (nm.includes("쿠팡")) type = "coupang_weekly";
+    return {
+      type,
+      incomeTaxRate: 3.0,
+      localTaxRate: 0.3,
+      indInsRate: 0.71,
+      empInsRate: 0.65,
+      nextDayFeePerOrder: 200
+    };
+  }
+  function loadAllCfg() {
+    try { return JSON.parse(localStorage.getItem(STL_CFG_KEY) || "{}"); } catch (e) { return {}; }
+  }
+  function saveAllCfg(map) {
+    localStorage.setItem(STL_CFG_KEY, JSON.stringify(map || {}));
+  }
+  function getCfg(name) {
+    const all = loadAllCfg();
+    return Object.assign(defaultCfg(name), all[name] || {});
+  }
+  const TYPE_LABELS = {
+    baemin_daily: "배민 · 일 정산 (+3영업일)",
+    coupang_weekly: "쿠팡 · 주 정산 (수~화 +3영업일)",
+    next_day: "배플·쿠플 · 익일 정산 (2회 입금)",
+    agency_weekly: "배플·쿠플 · 주 정산 (수~화 +3영업일)"
+  };
+
+  function calcPlatformTax(platName, gross, promo, count) {
+    const cfg = getCfg(platName);
+    const total = gross + promo;
+    const isNextDay = cfg.type === "next_day";
+    const nextDayBase = isNextDay ? gross : total;
+    const weeklyBase = isNextDay ? promo : 0;
+
+    const incTax = trunc10(total * (Number(cfg.incomeTaxRate) / 100));
+    const locTax = trunc10(total * (Number(cfg.localTaxRate) / 100));
+    const indIns = trunc10(nextDayBase * (Number(cfg.indInsRate) / 100));
+    const empIns = trunc10(nextDayBase * (Number(cfg.empInsRate) / 100));
+    const fee = isNextDay ? (count * Number(cfg.nextDayFeePerOrder || 0)) : 0;
+
+    // For next_day split:
+    const ndIncTax = isNextDay ? trunc10(gross * (Number(cfg.incomeTaxRate) / 100)) : 0;
+    const ndLocTax = isNextDay ? trunc10(gross * (Number(cfg.localTaxRate) / 100)) : 0;
+    const ndNet = isNextDay ? Math.max(0, gross - (ndIncTax + ndLocTax + indIns + empIns + fee)) : 0;
+    const wkIncTax = isNextDay ? trunc10(promo * (Number(cfg.incomeTaxRate) / 100)) : 0;
+    const wkLocTax = isNextDay ? trunc10(promo * (Number(cfg.localTaxRate) / 100)) : 0;
+    const wkNet = isNextDay ? Math.max(0, promo - (wkIncTax + wkLocTax)) : 0;
+
+    const taxSum = incTax + locTax + indIns + empIns + fee;
+    const net = Math.max(0, total - taxSum);
+    return {
+      name: platName, cfg, gross, promo, count, total,
+      incTax, locTax, indIns, empIns, fee, taxSum, net,
+      isNextDay, ndNet, wkNet, ndIncTax, ndLocTax, wkIncTax, wkLocTax
+    };
+  }
+
+  function openSettlementModal(mode, refDateStr) {
+    const entries = C ? C.loadAllEntries() : [];
+    const viewYear = C ? C.getViewYear() : new Date().getFullYear();
+    const viewMonth = C ? C.getViewMonth() : (new Date().getMonth() + 1);
+    const getPlatforms = () => (C ? C.getPlatforms() : []);
+    const now = new Date();
+    const today = fmtYMD(now);
+    let title = "";
+    let sub = "";
+    let filtered = [];
+    let isDayNextCycle = false;
+
+    if (mode === "month") {
+      const ym = `${viewYear}-${String(viewMonth).padStart(2, "0")}`;
+      title = `${viewYear}년 ${viewMonth}월`;
+      filtered = entries.filter((e) => e.date && e.date.startsWith(ym));
+      sub = "월간 누적 정산 예정액";
+    } else if (mode === "year") {
+      const yp = `${viewYear}-`;
+      title = `${viewYear}년 연간`;
+      filtered = entries.filter((e) => e.date && e.date.startsWith(yp));
+      sub = "연간 누적 정산 예정액";
+    } else if (mode === "week") {
+      const d = refDateStr || today;
+      const rng = getWedTueRange(d);
+      title = `${fmtShort(rng.startStr)} ~ ${fmtShort(rng.endStr)}`;
+      sub = `수~화 정산 주기 기준 · 주정산 입금예정 ${fmtShort(addBusinessDays(rng.endStr, 3))}`;
+      filtered = entries.filter((e) => e.date >= rng.startStr && e.date <= rng.endStr);
+    } else if (mode === "day") {
+      isDayNextCycle = true;
+      const d = refDateStr || today;
+      const rng = getWedTueRange(d);
+      title = `${fmtShort(d)}`;
+      sub = `익일정산 입금예정 ${fmtShort(addDays(d, 1))} · 주정산 누적 ${fmtShort(rng.startStr)}~${fmtShort(d)}`;
+      filtered = entries.filter((e) => e.date === d);
+    }
+
+    const byPlat = {};
+    for (const e of filtered) {
+      const nm = e.platform || "기타";
+      if (!byPlat[nm]) byPlat[nm] = { gross: 0, promo: 0, count: 0 };
+      byPlat[nm].gross += Number(e.gross || 0);
+      byPlat[nm].promo += Number(e.promo || 0);
+      byPlat[nm].count += Number(e.count || 0);
+    }
+
+    const rows = Object.keys(byPlat)
+      .map((nm) => calcPlatformTax(nm, byPlat[nm].gross, byPlat[nm].promo, byPlat[nm].count))
+      .sort((a, b) => b.total - a.total);
+
+    const totalIncome = rows.reduce((s, r) => s + r.total, 0);
+    const totalTax = rows.reduce((s, r) => s + r.taxSum, 0);
+    const totalNet = rows.reduce((s, r) => s + r.net, 0);
+
+    let html = `<div class="stl-period">${title}${sub ? `<div class="stl-period-sub">${sub}</div>` : ""}</div>`;
+
+    if (isDayNextCycle) {
+      const d = refDateStr || today;
+      const rng = getWedTueRange(d);
+      const nextPayDay = fmtShort(addDays(d, 1));
+      const wkPayDay = fmtShort(addBusinessDays(rng.endStr, 3));
+      const nextDayPlats = getPlatforms().map((p) => p.name).filter((nm) => getCfg(nm).type === "next_day");
+      const splitItems = [];
+
+      nextDayPlats.forEach((nm) => {
+        const dayEntries = entries.filter((e) => e.platform === nm && e.date === d);
+        const dg = dayEntries.reduce((s, e) => s + Number(e.gross || 0), 0);
+        const dp = dayEntries.reduce((s, e) => s + Number(e.promo || 0), 0);
+        const dc = dayEntries.reduce((s, e) => s + Number(e.count || 0), 0);
+        const dayCalc = calcPlatformTax(nm, dg, dp, dc);
+
+        const wkEntries = entries.filter((e) => e.platform === nm && e.date >= rng.startStr && e.date <= d);
+        const wp = wkEntries.reduce((s, e) => s + Number(e.promo || 0), 0);
+        const cfg = getCfg(nm);
+        const wInc = trunc10(wp * (Number(cfg.incomeTaxRate) / 100));
+        const wLoc = trunc10(wp * (Number(cfg.localTaxRate) / 100));
+        const wNet = Math.max(0, wp - wInc - wLoc);
+
+        splitItems.push(`
+          <div class="stl-split-box">
+            <div class="stl-split-title">${nm} · 익일/주정산 예상</div>
+            <div class="stl-split-row">
+              <div>
+                <span class="stl-split-label">1. 익일정산 (${fmtShort(d)} 기본매출)</span>
+                <span class="stl-split-meta">${nextPayDay} 입금 예정 · 기본 ${fmtW(dg)} − (원천·보험·수수료 ${fmtW(dayCalc.ndIncTax + dayCalc.ndLocTax + dayCalc.indIns + dayCalc.empIns + dayCalc.fee)})</span>
+              </div>
+              <div class="stl-split-amt">${fmtW(dayCalc.ndNet)}</div>
+            </div>
+            <div class="stl-split-row">
+              <div>
+                <span class="stl-split-label">2. 주정산 (${fmtShort(rng.startStr)}~${fmtShort(d)} 프로모션·미션)</span>
+                <span class="stl-split-meta">${wkPayDay} 입금 예정 · 누적 ${fmtW(wp)} − 원천징수 ${fmtW(wInc + wLoc)}</span>
+              </div>
+              <div class="stl-split-amt">${fmtW(wNet)}</div>
+            </div>
+          </div>
+        `);
+      });
+
+      html += splitItems.join("");
+    }
+
+    if (totalIncome <= 0 && !isDayNextCycle) {
+      html += `<div style="text-align:center;color:var(--quiet);padding:26px 8px;font-size:13.5px;">이 기간에 입력된 매출 기록이 없어요.</div>`;
+    } else if (rows.length > 0) {
+      html += `
+        <div class="stl-sec">
+          <div class="stl-head-row">
+            <span>· 수입</span>
+            <span class="stl-val">${fmtW(totalIncome)}</span>
+          </div>
+          ${rows.map((r) => `
+            <div class="stl-sub-plat">
+              <span>${r.name}</span>
+              <span class="stl-val">${fmtW(r.total)} <span class="stl-pct">(${fmtP(r.total, totalIncome)})</span></span>
+            </div>
+          `).join("")}
+        </div>
+        <div class="stl-sec">
+          <div class="stl-head-row">
+            <span>· 세금 · 공제</span>
+            <span class="stl-val">-${fmtW(totalTax)} <span class="stl-pct">(${fmtP(totalTax, totalIncome)})</span></span>
+          </div>
+          ${rows.map((r) => `
+            <div class="stl-sub-plat bold">
+              <span>${r.name}</span>
+              <span class="stl-val">-${fmtW(r.taxSum)} <span class="stl-pct">(${fmtP(r.taxSum, r.total)})</span></span>
+            </div>
+            <div class="stl-sub-item">
+              <span>- 소득세</span>
+              <span class="stl-val">-${fmtW(r.incTax)} <span class="stl-pct">(${r.cfg.incomeTaxRate}%)</span></span>
+            </div>
+            <div class="stl-sub-item">
+              <span>- 주민세</span>
+              <span class="stl-val">-${fmtW(r.locTax)} <span class="stl-pct">(${r.cfg.localTaxRate}%)</span></span>
+            </div>
+            <div class="stl-sub-item">
+              <span>- 산재보험</span>
+              <span class="stl-val">-${fmtW(r.indIns)} <span class="stl-pct">(${r.cfg.indInsRate}%)</span></span>
+            </div>
+            <div class="stl-sub-item">
+              <span>- 고용보험</span>
+              <span class="stl-val">-${fmtW(r.empIns)} <span class="stl-pct">(${r.cfg.empInsRate}%)</span></span>
+            </div>
+            ${r.isNextDay && r.fee > 0 ? `
+            <div class="stl-sub-item">
+              <span>- 익일정산 수수료 (${r.count}건 × ${r.cfg.nextDayFeePerOrder}원)</span>
+              <span class="stl-val">-${fmtW(r.fee)}</span>
+            </div>` : ""}
+          `).join("")}
+        </div>
+        <div class="stl-final">
+          <span>· 최종 정산 예정액</span>
+          <span class="stl-val">${fmtW(totalNet)} <span class="stl-pct">(${fmtP(totalNet, totalIncome)})</span></span>
+        </div>
+      `;
+
+      const ndRows = rows.filter((r) => r.isNextDay);
+      if (!isDayNextCycle && ndRows.length > 0) {
+        const ndSum = ndRows.reduce((s, r) => s + r.ndNet, 0);
+        const wkSum = ndRows.reduce((s, r) => s + r.wkNet, 0);
+        html += `
+          <div class="stl-split-box">
+            <div class="stl-split-title">익일정산 플랫폼 입금 구분 (${ndRows.map((r) => r.name).join(", ")})</div>
+            <div class="stl-split-row">
+              <div><span class="stl-split-label">익일정산 합계</span><span class="stl-split-meta">기본매출 − (원천·보험·수수료) · 다음날 입금</span></div>
+              <div class="stl-split-amt">${fmtW(ndSum)}</div>
+            </div>
+            <div class="stl-split-row">
+              <div><span class="stl-split-label">주정산 합계</span><span class="stl-split-meta">프로모션·미션 − 원천징수 · 수~화 +3영업일</span></div>
+              <div class="stl-split-amt">${fmtW(wkSum)}</div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    html += `<div class="stl-note">※ <strong>설정 → 플랫폼 관리 → 정산 설정</strong>에서 플랫폼별 정산 방식(배민·쿠팡·익일정산), 보험요율, 건당 수수료를 직접 바꿀 수 있어요.<br>※ 실제 입금액은 원단위 절사·최저임금/상한 적용 등으로 소액 차이가 날 수 있습니다.</div>`;
+
+    $("settlementBody").innerHTML = html;
+    $("settlementModal").classList.add("open");
+  }
+
+  window.updateDaySettleBtn = function(dateStr) {
+    const wrap = $("daySettleBtnWrap");
+    if (!wrap) return;
+    const plats = C ? C.getPlatforms() : [];
+    const hasNextDay = plats.some((p) => getCfg(p.name).type === "next_day");
+    wrap.style.display = hasNextDay ? "block" : "none";
+    if ($("daySettleBtn")) {
+      $("daySettleBtn").dataset.date = dateStr || "";
+    }
+  };
+
+  // Enhance platform settings modal with per-platform settlement settings
+  let openSettleIdx = -1;
+  function renderPlatCfgWithSettle() {
+    if (C && C.renderPlatCfgModal) C.renderPlatCfgModal();
+    const list = $("platCfgList");
+    if (!list) return;
+    const plats = C ? C.getPlatforms() : [];
+    Array.from(list.querySelectorAll(".plat-cfg-row")).forEach((row) => {
+      const idx = Number(row.dataset.idx);
+      const p = plats[idx];
+      if (!p) return;
+      row.style.gridTemplateColumns = "1fr auto auto";
+      const delBtn = row.querySelector(".plat-cfg-del");
+      const cfgBtn = document.createElement("button");
+      cfgBtn.type = "button";
+      cfgBtn.className = "plat-stl-btn";
+      cfgBtn.textContent = "정산 설정";
+      cfgBtn.dataset.stlIdx = String(idx);
+      row.insertBefore(cfgBtn, delBtn);
+
+      if (openSettleIdx === idx) {
+        const c = getCfg(p.name);
+        const panel = document.createElement("div");
+        panel.className = "stl-cfg-wrap";
+        panel.dataset.platName = p.name;
+        panel.innerHTML = `
+          <div class="stl-cfg-field">
+            <label>정산 방식</label>
+            <select data-stl-f="type">
+              ${Object.entries(TYPE_LABELS).map(([k, v]) => `<option value="${k}" ${c.type === k ? "selected" : ""}>${v}</option>`).join("")}
+            </select>
+          </div>
+          <div class="stl-cfg-grid">
+            <div class="stl-cfg-field"><label>소득세 (%)</label><input type="number" step="0.1" data-stl-f="incomeTaxRate" value="${c.incomeTaxRate}"></div>
+            <div class="stl-cfg-field"><label>주민세 (%)</label><input type="number" step="0.1" data-stl-f="localTaxRate" value="${c.localTaxRate}"></div>
+            <div class="stl-cfg-field"><label>산재보험 (%)</label><input type="number" step="0.01" data-stl-f="indInsRate" value="${c.indInsRate}"></div>
+            <div class="stl-cfg-field"><label>고용보험 (%)</label><input type="number" step="0.01" data-stl-f="empInsRate" value="${c.empInsRate}"></div>
+          </div>
+          <div class="stl-cfg-field" style="${c.type === "next_day" ? "" : "display:none;"}">
+            <label>익일정산 건당 수수료 (원)</label>
+            <input type="number" step="10" data-stl-f="nextDayFeePerOrder" value="${c.nextDayFeePerOrder}">
+          </div>
+        `;
+        row.appendChild(panel);
+      }
+    });
+  }
+
+  document.addEventListener("click", (ev) => {
+    const openBtn = ev.target.closest(".stl-open-btn");
+    if (openBtn) {
+      openSettlementModal(openBtn.dataset.stlMode);
+      return;
+    }
+    if (ev.target.closest("#daySettleBtn")) {
+      const ds = $("daySettleBtn").dataset.date || (C ? C.getSelectedDayStr() : null);
+      if (ds) openSettlementModal("day", ds);
+      return;
+    }
+    if (ev.target.closest("#closeSettlementModal") || ev.target === $("settlementModal")) {
+      $("settlementModal").classList.remove("open");
+      return;
+    }
+    const stlBtn = ev.target.closest(".plat-stl-btn");
+    if (stlBtn) {
+      ev.stopPropagation();
+      const idx = Number(stlBtn.dataset.stlIdx);
+      openSettleIdx = openSettleIdx === idx ? -1 : idx;
+      renderPlatCfgWithSettle();
+      return;
+    }
+    if (ev.target.closest("#openPlatCfgSettings")) {
+      setTimeout(renderPlatCfgWithSettle, 0);
+    }
+  });
+
+  document.addEventListener("change", (ev) => {
+    const inp = ev.target.closest("[data-stl-f]");
+    if (!inp) return;
+    const wrap = inp.closest(".stl-cfg-wrap");
+    if (!wrap) return;
+    const nm = wrap.dataset.platName;
+    const all = loadAllCfg();
+    const cur = getCfg(nm);
+    const key = inp.dataset.stlF;
+    cur[key] = key === "type" ? inp.value : Number(inp.value || 0);
+    all[nm] = cur;
+    saveAllCfg(all);
+    if (key === "type") renderPlatCfgWithSettle();
+  });
+
+  const _origAddPlatBtn = $("addPlatBtn");
+  if (_origAddPlatBtn) {
+    _origAddPlatBtn.addEventListener("click", () => setTimeout(renderPlatCfgWithSettle, 0));
+  }
 })();
 </script>
 </body>
