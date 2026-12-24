@@ -3134,7 +3134,7 @@
   <div class="card">
     <div class="section-head" style="margin-bottom:6px;">
       <h2 class="section-title">앱 버전 · 업데이트 확인</h2>
-      <span class="section-note" id="appVersionLabel">v1.4.6</span>
+      <span class="section-note" id="appVersionLabel">v1.4.7</span>
     </div>
     <p class="settings-desc">새 버전이 나와도 저절로 바뀌지 않아요. 아래 버튼으로 확인하고, 원할 때만 업데이트할 수 있어요. 업데이트해도 이 폰에 저장된 기록은 그대로 남아요.</p>
     <div class="settings-btn-row">
@@ -5463,7 +5463,7 @@
     $("dayModal").classList.remove("open");
   }
 
-  // Weather feature removed per user request (v1.4.6)
+  // Weather feature removed per user request (v1.4.7)
   function renderDayWeatherChips() {}
   if ($("dayWeatherChips") && false) {
     $("dayWeatherChips").addEventListener("click", (ev) => {
@@ -7948,7 +7948,7 @@
 
   // ── 앱 버전 · 선택적 업데이트 ────────────────────────────────────────────
   // 버전을 올릴 때는 이 값과 version.json, sw.js의 버전을 함께 바꿉니다.
-  const APP_VERSION = "1.4.6";
+  const APP_VERSION = "1.4.7";
   const UPDATE_DISMISS_KEY = "dl_update_dismissed";
   const VERSION_URL = "./version.json";
   let latestRemoteVersion = "";
@@ -8086,7 +8086,7 @@
   render();
 })();
 </script>
-<!-- Settlement Detail Popup (v1.4.6) -->
+<!-- Settlement Detail Popup (v1.4.7) -->
 <div class="backdrop center-pop" id="settlementModal" role="dialog" aria-modal="true" aria-labelledby="settlementModalTitle">
   <div class="popup stl-popup">
     <div class="sheet-head" style="margin-bottom:10px;">
@@ -8255,10 +8255,14 @@
 
     const taxSum = incTax + locTax + indIns + empIns + fee;
     const net = Math.max(0, total - taxSum);
+    // Final weekly re-settlement deposit = total final payout - already received next-day payout
+    const wkReconcileNet = isNextDay ? Math.max(0, net - ndNet) : 0;
+    const preDeductDiff = isNextDay ? (ndPreDeduct - (ndIncTax + ndLocTax + indIns + empIns)) : 0;
     return {
       name: platName, cfg, gross, promo, count, total,
       incTax, locTax, indIns, empIns, fee, taxSum, net,
-      isNextDay, ndPreDeduct, ndNet, wkNet, ndIncTax, ndLocTax, wkIncTax, wkLocTax
+      isNextDay, ndPreDeduct, ndNet, wkNet: wkReconcileNet, preDeductDiff,
+      ndIncTax, ndLocTax, wkIncTax, wkLocTax
     };
   }
 
@@ -8340,11 +8344,10 @@
         const dayCalc = calcPlatformTax(nm, dg, dp, dc);
 
         const wkEntries = entries.filter((e) => e.platform === nm && e.date >= rng.startStr && e.date <= d);
+        const wg = wkEntries.reduce((s, e) => s + Number(e.gross || 0), 0);
         const wp = wkEntries.reduce((s, e) => s + Number(e.promo || 0), 0);
-        const cfg = getCfg(nm);
-        const wInc = trunc10(wp * (Number(cfg.incomeTaxRate) / 100));
-        const wLoc = trunc10(wp * (Number(cfg.localTaxRate) / 100));
-        const wNet = Math.max(0, wp - wInc - wLoc);
+        const wc = wkEntries.reduce((s, e) => s + Number(e.count || 0), 0);
+        const wkCalc = calcPlatformTax(nm, wg, wp, wc);
 
         splitItems.push(`
           <div class="stl-split-box">
@@ -8358,10 +8361,10 @@
             </div>
             <div class="stl-split-row">
               <div>
-                <span class="stl-split-label">2. 주정산 (${fmtShort(rng.startStr)}~${fmtShort(d)} 프로모션·미션)</span>
-                <span class="stl-split-meta">${wkPayDay} 입금 예정 · 누적 ${fmtW(wp)} − 원천징수 ${fmtW(wInc + wLoc)}</span>
+                <span class="stl-split-label">2. 주정산 (${fmtShort(rng.startStr)}~${fmtShort(d)} 최종 재정산)</span>
+                <span class="stl-split-meta">${wkPayDay} 입금 예정 · 프로모션 ${fmtW(wp)}−원천${wkCalc.preDeductDiff > 0 ? ` + 선공제차액 ${fmtW(wkCalc.preDeductDiff)}` : ""}</span>
               </div>
-              <div class="stl-split-amt">${fmtW(wNet)}</div>
+              <div class="stl-split-amt">${fmtW(wkCalc.wkNet)}</div>
             </div>
           </div>
         `);
@@ -8402,7 +8405,7 @@
             ${!isDayNextCycle && r.isNextDay ? `
               <div class="stl-split-box">
                 <div class="stl-split-row"><div><span class="stl-split-label">익일정산</span><span class="stl-split-meta">기본매출 − 공제 · 다음날</span></div><span class="stl-split-amt">${fmtW(r.ndNet)}</span></div>
-                <div class="stl-split-row"><div><span class="stl-split-label">주정산</span><span class="stl-split-meta">프로모션 − 원천 · +3영업일</span></div><span class="stl-split-amt">${fmtW(r.wkNet)}</span></div>
+                <div class="stl-split-row"><div><span class="stl-split-label">주정산 (최종 재정산)</span><span class="stl-split-meta">프로모션−원천${r.preDeductDiff > 0 ? ` + 선공제차액 ${fmtW(r.preDeductDiff)}` : ""} · +3영업일</span></div><span class="stl-split-amt">${fmtW(r.wkNet)}</span></div>
               </div>` : ""}
           </div>
         `).join("")}
