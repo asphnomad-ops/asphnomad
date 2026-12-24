@@ -3132,7 +3132,7 @@
   <div class="card">
     <div class="section-head" style="margin-bottom:6px;">
       <h2 class="section-title">앱 버전 · 업데이트 확인</h2>
-      <span class="section-note" id="appVersionLabel">v1.3.1</span>
+      <span class="section-note" id="appVersionLabel">v1.3.2</span>
     </div>
     <p class="settings-desc">새 버전이 나와도 저절로 바뀌지 않아요. 아래 버튼으로 확인하고, 원할 때만 업데이트할 수 있어요. 업데이트해도 이 폰에 저장된 기록은 그대로 남아요.</p>
     <div class="settings-btn-row">
@@ -4405,7 +4405,7 @@
   let selectedAnnualMonth = null;
   let annualMetric = "amount"; // amount | count | unit | promo | dist | hours | hourly
   let expandedHistoryYm = null;
-  let expandedHistoryWeek = null;
+  let expandedHistoryWeek = "__auto__";
   let historyTab = "month"; // month | week
   let historyCalModes = {};
   let historyVisibleCount = 10;
@@ -4676,6 +4676,9 @@
       }
 
       const wUnit = wCount > 0 ? Math.round(wTotal / wCount) : 0;
+      if (expandedHistoryWeek === "__auto__" && weeks.length > 0) {
+        expandedHistoryWeek = weeks[0].key;
+      }
       const isOpen = expandedHistoryWeek === w.key;
       let bodyHtml = "";
       if (isOpen) {
@@ -7935,7 +7938,7 @@
 
   // ── 앱 버전 · 선택적 업데이트 ────────────────────────────────────────────
   // 버전을 올릴 때는 이 값과 version.json, sw.js의 버전을 함께 바꿉니다.
-  const APP_VERSION = "1.3.1";
+  const APP_VERSION = "1.3.2";
   const UPDATE_DISMISS_KEY = "dl_update_dismissed";
   const VERSION_URL = "./version.json";
   let latestRemoteVersion = "";
