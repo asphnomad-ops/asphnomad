@@ -1720,6 +1720,7 @@
     padding: 20px;
   }
   .backdrop.center-pop .popup {
+    position: relative;
     width: 100%;
     max-width: 400px;
     background: var(--card);
@@ -2846,6 +2847,13 @@
       <div class="cal-grid" id="calGrid"></div>
     </section>
 
+    <section class="card" id="weeklyHistoryCard" aria-label="주간 내역">
+      <div class="section-head" style="margin-bottom:10px;">
+        <h2 class="section-title">주간 내역</h2>
+      </div>
+      <div class="mh-list" id="weeklyHistoryList"></div>
+    </section>
+
     <section class="card" id="annualCompareCard" aria-label="연간 실적">
       <div class="section-head" style="margin-bottom:8px;">
         <h2 class="section-title">연간 실적</h2>
@@ -2869,13 +2877,9 @@
       <div class="annual-tooltip" id="annualTooltip"></div>
     </section>
 
-    <section class="card" id="monthlyHistoryCard" aria-label="월별·주간 내역">
+    <section class="card" id="monthlyHistoryCard" aria-label="월별 내역">
       <div class="section-head" style="margin-bottom:10px;">
         <h2 class="section-title" id="historyCardTitle">월별 내역</h2>
-        <div class="seg-group htab-seg" role="tablist" aria-label="내역 기간 전환">
-          <button class="seg-btn active" type="button" data-htab="month">월별</button>
-          <button class="seg-btn" type="button" data-htab="week">주간</button>
-        </div>
       </div>
       <div class="mh-list" id="monthlyHistoryList"></div>
     </section>
@@ -3128,7 +3132,7 @@
   <div class="card">
     <div class="section-head" style="margin-bottom:6px;">
       <h2 class="section-title">앱 버전 · 업데이트 확인</h2>
-      <span class="section-note" id="appVersionLabel">v1.3.0</span>
+      <span class="section-note" id="appVersionLabel">v1.3.1</span>
     </div>
     <p class="settings-desc">새 버전이 나와도 저절로 바뀌지 않아요. 아래 버튼으로 확인하고, 원할 때만 업데이트할 수 있어요. 업데이트해도 이 폰에 저장된 기록은 그대로 남아요.</p>
     <div class="settings-btn-row">
@@ -4405,7 +4409,7 @@
   let historyTab = "month"; // month | week
   let historyCalModes = {};
   let historyVisibleCount = 10;
-  let historyWeekVisibleCount = 10;
+  let historyWeekVisibleCount = 1;
 
   function calcAnnualMonthlyStats(allEntries, dayRideMap, targetYear) {
     const months = Array.from({ length: 12 }, () => ({
@@ -4612,7 +4616,8 @@
   });
 
   function renderWeeklyHistory(allEntries, dayRideMap) {
-    const listEl = $("monthlyHistoryList");
+    const listEl = $("weeklyHistoryList");
+    if (!listEl) return;
     const rmMap = dayRideMap || buildDayRideMap(allEntries);
     const tStr = todayStr();
     const wsDay = getWeekStart();
@@ -4754,16 +4759,13 @@
       `;
     }).join("");
 
-    listEl.innerHTML = itemsHtml + `<div style="display:flex;gap:6px;margin-top:2px;"><button class="mh-more-btn" type="button" data-wh-more="1" style="flex:1;margin-top:0;">더보기 (+5주)</button>${historyWeekVisibleCount > 10 ? `<button class="mh-more-btn" type="button" data-wh-less="1" style="flex:0 0 auto;margin-top:0;padding:10px 14px;">접기</button>` : ""}</div>`;
+    listEl.innerHTML = itemsHtml + `<div style="display:flex;gap:6px;margin-top:2px;"><button class="mh-more-btn" type="button" data-wh-more="1" style="flex:1;margin-top:0;">더보기 (+5주)</button>${historyWeekVisibleCount > 1 ? `<button class="mh-more-btn" type="button" data-wh-less="1" style="flex:0 0 auto;margin-top:0;padding:10px 14px;">접기</button>` : ""}</div>`;
   }
 
   function renderMonthlyHistory(allEntries, dayRideMap) {
+    renderWeeklyHistory(allEntries, dayRideMap);
     if ($("historyCardTitle")) {
-      $("historyCardTitle").textContent = historyTab === "week" ? "주간 내역" : "월별 내역";
-    }
-    if (historyTab === "week") {
-      renderWeeklyHistory(allEntries, dayRideMap);
-      return;
+      $("historyCardTitle").textContent = "월별 내역";
     }
     const listEl = $("monthlyHistoryList");
     const rmMap = dayRideMap || buildDayRideMap(allEntries);
@@ -4999,11 +5001,76 @@
     });
   });
 
+  if ($("weeklyHistoryList")) {
+    $("weeklyHistoryList").addEventListener("click", (ev) => {
+      const lessWeekBtn = ev.target.closest("[data-wh-less]");
+      if (lessWeekBtn) {
+        historyWeekVisibleCount = 1;
+        renderWeeklyHistory(loadAllEntries());
+        return;
+      }
+      const moreWeekBtn = ev.target.closest("[data-wh-more]");
+      if (moreWeekBtn) {
+        historyWeekVisibleCount += 5;
+        renderWeeklyHistory(loadAllEntries());
+        return;
+      }
+      const cell = ev.target.closest(".cal-cell, .wh-day-cell");
+      if (cell && cell.dataset.date) {
+        openDayModal(cell.dataset.date);
+        return;
+      }
+      const weekRow = ev.target.closest("[data-toggle-week]");
+      if (weekRow) {
+        const wk = weekRow.dataset.toggleWeek;
+        expandedHistoryWeek = expandedHistoryWeek === wk ? null : wk;
+        renderWeeklyHistory(loadAllEntries());
+      }
+    });
+  }
+
+  // Popup top-center tap-to-close (subtle handle indicator + generous hit zone)
+  (() => {
+    const st = document.createElement("style");
+    st.textContent = `
+      .backdrop .popup, .backdrop .sheet { position: relative; }
+      .backdrop .popup::before, .backdrop .sheet::before {
+        content: "";
+        position: absolute;
+        top: 8px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 38px;
+        height: 4px;
+        border-radius: 999px;
+        background: rgba(148, 163, 184, 0.42);
+        pointer-events: none;
+      }
+    `;
+    document.head.appendChild(st);
+
+    document.addEventListener("click", (ev) => {
+      const target = ev.target;
+      if (target && target.closest && target.closest("button, input, select, textarea, a, label")) return;
+      const box = target && target.closest ? target.closest(".backdrop.open .popup, .backdrop.open .sheet") : null;
+      if (!box) return;
+      const rect = box.getBoundingClientRect();
+      const x = ev.clientX;
+      const y = ev.clientY;
+      const inTop = y >= rect.top && y <= rect.top + 48;
+      const inCenter = x >= rect.left + rect.width * 0.25 && x <= rect.left + rect.width * 0.75;
+      if (inTop && inCenter) {
+        const modal = box.closest(".backdrop");
+        if (modal) modal.classList.remove("open");
+      }
+    });
+  })();
+
   $("monthlyHistoryList").addEventListener("click", (ev) => {
     const lessWeekBtn = ev.target.closest("[data-wh-less]");
     if (lessWeekBtn) {
-      historyWeekVisibleCount = 10;
-      renderMonthlyHistory(loadAllEntries());
+      historyWeekVisibleCount = 1;
+      renderWeeklyHistory(loadAllEntries());
       return;
     }
     const moreWeekBtn = ev.target.closest("[data-wh-more]");
@@ -7868,7 +7935,7 @@
 
   // ── 앱 버전 · 선택적 업데이트 ────────────────────────────────────────────
   // 버전을 올릴 때는 이 값과 version.json, sw.js의 버전을 함께 바꿉니다.
-  const APP_VERSION = "1.3.0";
+  const APP_VERSION = "1.3.1";
   const UPDATE_DISMISS_KEY = "dl_update_dismissed";
   const VERSION_URL = "./version.json";
   let latestRemoteVersion = "";
