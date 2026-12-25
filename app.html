@@ -3334,7 +3334,7 @@
   </details>
 
   <details class="card acc-card">
-    <summary class="acc-head"><h2 class="section-title">앱 버전 · 업데이트 확인 <span class="section-note" id="appVersionLabel" style="margin-left:6px;">v1.4.17</span></h2></summary>
+    <summary class="acc-head"><h2 class="section-title">앱 버전 · 업데이트 확인 <span class="section-note" id="appVersionLabel" style="margin-left:6px;">v1.4.18</span></h2></summary>
     <div class="acc-body">
       <p class="settings-desc">새 버전이 나와도 저절로 바뀌지 않아요. 아래 버튼으로 확인하고, 원할 때만 업데이트할 수 있어요. 업데이트해도 이 폰에 저장된 기록은 그대로 남아요.</p>
       <div class="settings-btn-row">
@@ -8309,7 +8309,7 @@
 
   // ── 앱 버전 · 선택적 업데이트 ────────────────────────────────────────────
   // 버전을 올릴 때는 이 값과 version.json, sw.js의 버전을 함께 바꿉니다.
-  const APP_VERSION = "1.4.17";
+  const APP_VERSION = "1.4.18";
   const UPDATE_DISMISS_KEY = "dl_update_dismissed";
   const VERSION_URL = "./version.json";
   let latestRemoteVersion = "";
@@ -9153,7 +9153,7 @@
     ctx.drawImage(off, 0, 0);
   }
 
-  // Crisp SOLID WHITE debossed (음각) text with ZERO outer drop shadow!
+  // Crisp, bright, GLOSSY porcelain-chrome engraved text (ZERO outer drop shadow!)
   function drawDebossedSolidText(text, x, y, font, depth) {
     const tmp = document.createElement("canvas");
     tmp.width = 1080;
@@ -9164,11 +9164,17 @@
     tc.textBaseline = "middle";
     const cy = 120;
 
-    // 1. Bottom-right luminous catchlight edge (subtle carved lip)
-    tc.fillStyle = "rgba(255, 255, 255, 0.58)";
-    tc.fillText(text, x + depth * 0.45, cy + depth * 0.7);
+    const m = tc.measureText(text);
+    const ascent = m.actualBoundingBoxAscent || 40;
+    const descent = m.actualBoundingBoxDescent || 10;
+    const yTop = cy - ascent;
+    const yBot = cy + descent;
 
-    // 2. Solid crisp white glyph mask + recessed top-left inner shadow
+    // 1. Crisp bottom-right specular white lip highlight
+    tc.fillStyle = "rgba(255, 255, 255, 0.72)";
+    tc.fillText(text, x + 1.2, cy + 2.0);
+
+    // 2. Gleaming glossy porcelain-chrome gradient inside the glyph
     const gCan = document.createElement("canvas");
     gCan.width = 1080;
     gCan.height = 240;
@@ -9176,10 +9182,16 @@
     gc.font = font;
     gc.textAlign = "center";
     gc.textBaseline = "middle";
-    gc.fillStyle = "rgba(248, 250, 253, 0.98)";
+    const grad = gc.createLinearGradient(0, yTop, 0, yBot);
+    grad.addColorStop(0.0, "#FFFFFF");
+    grad.addColorStop(0.42, "#FFFFFF");
+    grad.addColorStop(0.49, "#CFD5DF");
+    grad.addColorStop(0.78, "#F2F5F9");
+    grad.addColorStop(1.0, "#FFFFFF");
+    gc.fillStyle = grad;
     gc.fillText(text, x, cy);
 
-    // Subtract shifted mask to isolate top-left inner edge shadow strictly inside the letters!
+    // 3. Delicate lighter inner top-left bevel (keeps text gleaming & bright!)
     const shCan = document.createElement("canvas");
     shCan.width = 1080;
     shCan.height = 240;
@@ -9187,23 +9199,37 @@
     sc.font = font;
     sc.textAlign = "center";
     sc.textBaseline = "middle";
-    sc.fillStyle = "rgba(0, 0, 0, 0.72)";
+    sc.fillStyle = "rgba(18, 24, 34, 0.34)";
     sc.fillText(text, x, cy);
     sc.globalCompositeOperation = "destination-out";
-    sc.fillText(text, x + depth * 0.85, cy + depth * 1.1);
+    sc.fillText(text, x + depth * 0.75, cy + depth * 0.9);
     sc.globalCompositeOperation = "source-over";
 
-    // Softly blur inner shadow & clip to glyph interior
     const shBlur = document.createElement("canvas");
     shBlur.width = 1080;
     shBlur.height = 240;
     const sb = shBlur.getContext("2d");
-    sb.filter = `blur(${Math.max(1.2, depth * 0.75)}px)`;
+    sb.filter = "blur(1.2px)";
     sb.drawImage(shCan, 0, 0);
     sb.filter = "none";
 
+    // 4. Razor-thin glossy top rim catchlight inside the top edge
+    const glintCan = document.createElement("canvas");
+    glintCan.width = 1080;
+    glintCan.height = 240;
+    const glc = glintCan.getContext("2d");
+    glc.font = font;
+    glc.textAlign = "center";
+    glc.textBaseline = "middle";
+    glc.fillStyle = "rgba(255, 255, 255, 0.92)";
+    glc.fillText(text, x, cy);
+    glc.globalCompositeOperation = "destination-out";
+    glc.fillText(text, x, cy + 2.5);
+    glc.globalCompositeOperation = "source-over";
+
     gc.globalCompositeOperation = "source-atop";
     gc.drawImage(shBlur, 0, 0);
+    gc.drawImage(glintCan, 0, 0);
     gc.globalCompositeOperation = "source-over";
 
     ctx.drawImage(tmp, 0, y - cy);
