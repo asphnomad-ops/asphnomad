@@ -1882,16 +1882,52 @@
 
   .day-ride-bar {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
+    flex-direction: column;
     gap: 8px;
     background: var(--fill);
     border-radius: 12px;
-    padding: 9px 12px;
-    font-size: 12.5px;
+    padding: 10px 12px;
+    font-size: 12px;
     color: var(--quiet);
   }
   .day-ride-bar strong { color: var(--text); }
+  .day-ride-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--quiet);
+  }
+  .day-ride-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 12px;
+  }
+  .day-ride-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+  .day-ride-lbl {
+    font-size: 10.5px;
+    color: var(--quiet);
+  }
+  .day-ride-val {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .day-ride-sub {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--quiet);
+    margin-left: 3px;
+  }
 
   .day-entries {
     display: grid;
@@ -3293,7 +3329,7 @@
   </details>
 
   <details class="card acc-card">
-    <summary class="acc-head"><h2 class="section-title">앱 버전 · 업데이트 확인 <span class="section-note" id="appVersionLabel" style="margin-left:6px;">v1.4.21</span></h2></summary>
+    <summary class="acc-head"><h2 class="section-title">앱 버전 · 업데이트 확인 <span class="section-note" id="appVersionLabel" style="margin-left:6px;">v1.4.22</span></h2></summary>
     <div class="acc-body">
       <p class="settings-desc">새 버전이 나와도 저절로 바뀌지 않아요. 아래 버튼으로 확인하고, 원할 때만 업데이트할 수 있어요. 업데이트해도 이 폰에 저장된 기록은 그대로 남아요.</p>
       <div class="settings-btn-row">
@@ -3733,8 +3769,13 @@
   }
 
   function fmtHoursDec(h) {
-    const val = Math.round(Number(h || 0) * 10) / 10;
-    return `${val.toFixed(1)}시간`;
+    const totalMin = Math.round(Number(h || 0) * 60);
+    if (totalMin <= 0) return "0시간";
+    const hh = Math.floor(totalMin / 60);
+    const mm = totalMin % 60;
+    if (hh > 0 && mm > 0) return `${hh}시간 ${mm}분`;
+    if (hh > 0) return `${hh}시간`;
+    return `${mm}분`;
   }
 
   function fmtHoursHHMM(h) {
@@ -4601,8 +4642,8 @@
     if (metric === "amount" || metric === "promo") return `${fmtWon(Math.round(v))}원`;
     if (metric === "count") return `${fmtWon(Math.round(v))}건`;
     if (metric === "unit" || metric === "hourly") return `${fmtWon(Math.round(v))}원`;
-    if (metric === "dist") return `${(Math.round(v * 10) / 10).toFixed(1)}km`;
-    if (metric === "hours") return `${(Math.round(v * 10) / 10).toFixed(1)}시간`;
+    if (metric === "dist") return `${fmtWon(Math.round(v))}km`;
+    if (metric === "hours") return fmtHoursDec(v);
     return String(v);
   }
 
@@ -5496,13 +5537,43 @@
         distLabel = `종료 ${rm.endKm}km (시작 미입력)`;
       }
       const missTag = hasMissingRideFields(rm) ? `<span class="ride-missing-tag">미입력</span>` : "";
-      const rateParts = [];
-      if (gross > 0 && rm.hours > 0) rateParts.push(`시급 ${fmtWon(Math.round(gross / rm.hours))}원`);
-      if (gross > 0 && rm.distance > 0) rateParts.push(`/km ${fmtWon(Math.round(gross / rm.distance))}원`);
+      const hourlyTxt = gross > 0 && rm.hours > 0 ? `${fmtWon(Math.round(gross / rm.hours))}원` : "-";
+      const perKmTxt = gross > 0 && rm.distance > 0 ? `${fmtWon(Math.round(gross / rm.distance))}원` : "-";
+      const hoursTxt = rm.hours > 0 ? fmtHoursDec(rm.hours) : "-";
+      let distMain = "-";
+      let distSub = "";
+      if (rm.distance > 0) {
+        distMain = `${fmtWon(Math.round(rm.distance))}km`;
+        if (rm.startKm > 0 || rm.endKm > 0) {
+          distSub = `(${fmtWon(Math.round(rm.startKm))}→${fmtWon(Math.round(rm.endKm))})`;
+        }
+      } else if (rm.endKm !== 0) {
+        distMain = `종료 ${fmtWon(Math.round(rm.endKm))}km`;
+      }
       $("dayRideBar").style.display = "flex";
       $("dayRideBar").innerHTML = `
-        <span>오늘 운행 기록${missTag}${rateParts.length > 0 ? ` · <strong>${rateParts.join(" · ")}</strong>` : ""}</span>
-        <span><strong>${rm.hours > 0 ? `${rm.hours}시간` : "-"}</strong> · <strong>${distLabel}</strong></span>
+        <div class="day-ride-head">
+          <span>오늘 운행 기록</span>
+          ${missTag}
+        </div>
+        <div class="day-ride-grid">
+          <div class="day-ride-cell">
+            <span class="day-ride-lbl">시급</span>
+            <span class="day-ride-val">${hourlyTxt}</span>
+          </div>
+          <div class="day-ride-cell">
+            <span class="day-ride-lbl">km당 단가</span>
+            <span class="day-ride-val">${perKmTxt}</span>
+          </div>
+          <div class="day-ride-cell">
+            <span class="day-ride-lbl">운행시간</span>
+            <span class="day-ride-val">${hoursTxt}</span>
+          </div>
+          <div class="day-ride-cell">
+            <span class="day-ride-lbl">운행거리</span>
+            <span class="day-ride-val">${distMain}${distSub ? `<span class="day-ride-sub">${distSub}</span>` : ""}</span>
+          </div>
+        </div>
       `;
     } else {
       $("dayRideBar").style.display = "none";
@@ -7098,8 +7169,8 @@
       count: (v) => `${fmtWon(Math.round(v))}건`,
       hourly: (v) => `시급 ${fmtWon(Math.round(v))}원`,
       unit: (v) => `건단가 ${fmtWon(Math.round(v))}원`,
-      dist: (v) => `${Math.round(v)}km`,
-      hours: (v) => `${(Math.round(v * 10) / 10).toFixed(1)}시간`
+      dist: (v) => `${fmtWon(Math.round(v))}km`,
+      hours: (v) => fmtHoursDec(v)
     };
     const barGroups = Array.from(svgEl.querySelectorAll(".sc-bar-group"));
     let dragging = false;
@@ -8268,7 +8339,7 @@
 
   // ── 앱 버전 · 선택적 업데이트 ────────────────────────────────────────────
   // 버전을 올릴 때는 이 값과 version.json, sw.js의 버전을 함께 바꿉니다.
-  const APP_VERSION = "1.4.21";
+  const APP_VERSION = "1.4.22";
   const UPDATE_DISMISS_KEY = "dl_update_dismissed";
   const VERSION_URL = "./version.json";
   let latestRemoteVersion = "";
@@ -9099,7 +9170,7 @@
     const lm = new Image();
     lm.onload = () => { logoImg = lm; logoReady = true; if (userImg) renderSnsCanvas(); cb && cb(); };
     lm.onerror = () => { logoReady = true; cb && cb(); };
-    lm.src = "./icon-192.png?v=1.4.21";
+    lm.src = "./icon-192.png?v=1.4.22";
   }
 
   function initInputs() {
@@ -9277,39 +9348,62 @@
     ctx.fillRect(0, 0, W, H);
 
     const cx = W / 2;
-    drawGlossyText(s.dayLabel, cx, 178, `700 28px ${FONT_STACK}`, 2);
+    drawGlossyText(s.dayLabel, cx, 200, `700 30px ${FONT_STACK}`, 2);
 
-    drawGlossyWithUnit(fmtInt(s.totalGross), 138, "원", 46, cx, 314, 4);
-    drawGlossyText(`총 ${fmtInt(s.totalCount)}건`, cx, 418, `800 42px ${FONT_STACK}`, 2);
+    drawGlossyWithUnit(fmtInt(s.totalGross), 128, "원", 44, cx, 336, 4);
+    drawGlossyText(`총 ${fmtInt(s.totalCount)}건`, cx, 442, `800 42px ${FONT_STACK}`, 2);
 
-    let nextY = 480;
+    let nextY = 504;
     s.plats.slice(0, 4).forEach((p) => {
-      drawGlossyText(`${p.name}  ${fmtInt(p.amount)}원 (${fmtInt(p.count)}건)`, cx, nextY, `700 34px ${FONT_STACK}`, 2);
-      nextY += 50;
+      drawGlossyText(`${p.name}  ${fmtInt(p.amount)}원 (${fmtInt(p.count)}건)`, cx, nextY, `700 32px ${FONT_STACK}`, 2);
+      nextY += 48;
     });
 
-    const hVal = s.totalHours > 0 ? s.totalHours.toFixed(1) : "0.0";
-    const timeY = Math.max(728, nextY + 148);
-    drawGlossyWithUnit(hVal, 138, "h", 54, cx, timeY, 4);
+    // Divider 1
+    const div1Y = Math.max(582, nextY + 28);
+    ctx.save();
+    ctx.strokeStyle = pal.line || "rgba(255,255,255,0.4)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(cx - 180, div1Y);
+    ctx.lineTo(cx + 180, div1Y);
+    ctx.stroke();
+    ctx.restore();
 
-    const dVal = s.totalDist > 0 ? s.totalDist.toFixed(1) : "0.0";
-    const distY = timeY + 226;
-    drawGlossyWithUnit(dVal, 138, "km", 46, cx, distY, 4);
+    const hLabel = s.totalHours > 0 ? fmtHoursDec(s.totalHours) : "0시간";
+    const timeY = div1Y + 114;
+    drawGlossyText(hLabel, cx, timeY, `900 84px ${FONT_STACK}`, 4);
+
+    // Divider 2
+    const div2Y = timeY + 90;
+    ctx.save();
+    ctx.strokeStyle = pal.line || "rgba(255,255,255,0.28)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(cx - 90, div2Y);
+    ctx.lineTo(cx + 90, div2Y);
+    ctx.stroke();
+    ctx.restore();
+
+    const dRounded = s.totalDist > 0 ? Math.round(s.totalDist) : 0;
+    const dVal = fmtInt(dRounded);
+    const distY = div2Y + 104;
+    drawGlossyWithUnit(dVal, 98, "km", 44, cx, distY, 4);
 
     if (logoImg) {
-      const sz = 92;
+      const sz = 86;
       const gx = (W - sz) / 2;
-      const gy = H - 156;
+      const gy = H - 152;
       ctx.save();
       ctx.beginPath();
-      ctx.roundRect(gx, gy, sz, sz, 22);
+      ctx.roundRect(gx, gy, sz, sz, 20);
       ctx.clip();
       ctx.drawImage(logoImg, gx, gy, sz, sz);
       ctx.restore();
     }
 
     if ($("snsPreviewHint")) {
-      $("snsPreviewHint").textContent = `${s.dayLabel} · ${fmtInt(s.totalGross)}원 · 총 ${fmtInt(s.totalCount)}건 · ${hVal}h · ${dVal}km`;
+      $("snsPreviewHint").textContent = `${s.dayLabel} · ${fmtInt(s.totalGross)}원 · 총 ${fmtInt(s.totalCount)}건 · ${hLabel} · ${dVal}km`;
     }
   }
 
