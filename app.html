@@ -3244,9 +3244,9 @@
   </details>
 
   <details class="card acc-card" id="snsShareCard">
-    <summary class="acc-head"><h2 class="section-title">자랑하기</h2></summary>
+    <summary class="acc-head"><h2 class="section-title">수익인증</h2></summary>
     <div class="acc-body">
-      <p class="settings-desc">하루치 성과를 고른 뒤 <b>셀카 찍기</b>(또는 사진첨부)를 하면 사진이 살짝 블러되면서 <b>선명한 음각 워터마크</b>가 얹혀요. <b>공유하기</b>에서 카카오톡 → 원하는 방으로 바로 보낼 수 있어요!</p>
+      <p class="settings-desc">하루치 성과를 고른 뒤 <b>셀카 찍기</b>(또는 사진첩 선택)를 하면 사진이 살짝 블러되면서 <b>선명한 음각 워터마크</b>가 얹혀요. <b>공유하기</b>에서 카카오톡 → 원하는 방으로 바로 보낼 수 있어요!</p>
       <div class="field-group" style="margin-bottom:8px;">
         <label class="field-label" for="snsDateInput">날짜 선택</label>
         <input class="input" id="snsDateInput" type="date" style="min-height:42px;font-size:14px;">
@@ -3256,22 +3256,24 @@
         <button class="settings-btn" id="snsPickPhotoBtn" type="button" style="min-height:42px;font-size:13px;">사진첩 선택</button>
         <input id="snsPhotoInput" type="file" accept="image/*" style="display:none;">
       </div>
-      <button class="settings-btn" id="snsClearPhotoBtn" type="button" style="display:none;width:100%;min-height:34px;font-size:12px;margin-bottom:8px;">기본 배경으로 되돌리기</button>
-      <div id="snsPreviewHint" style="font-size:11.5px;font-weight:700;color:var(--quiet);margin-bottom:8px;"></div>
-      <div id="snsCanvasWrap" style="border-radius:14px;overflow:hidden;border:1px solid rgba(15,23,42,0.12);background:#111318;margin-bottom:10px;box-shadow:0 4px 14px rgba(15,23,42,0.12);">
-        <canvas id="snsShareCanvas" width="1080" height="1350" style="display:block;width:100%;height:auto;"></canvas>
-      </div>
-      <div class="settings-btn-row" style="grid-template-columns:1fr 1fr;">
-        <button class="settings-btn primary" id="snsDownloadBtn" type="button">이미지 저장</button>
-        <button class="settings-btn" id="snsNativeShareBtn" type="button">공유하기 (카톡)</button>
+      <div id="snsResultArea" style="display:none;">
+        <button class="settings-btn" id="snsClearPhotoBtn" type="button" style="width:100%;min-height:34px;font-size:12px;margin-bottom:8px;">사진 지우기</button>
+        <div id="snsPreviewHint" style="font-size:11.5px;font-weight:700;color:var(--quiet);margin-bottom:8px;"></div>
+        <div id="snsCanvasWrap" style="border-radius:14px;overflow:hidden;border:1px solid rgba(15,23,42,0.12);background:#111318;margin-bottom:10px;box-shadow:0 4px 14px rgba(15,23,42,0.12);">
+          <canvas id="snsShareCanvas" width="1080" height="1350" style="display:block;width:100%;height:auto;"></canvas>
+        </div>
+        <div class="settings-btn-row" style="grid-template-columns:1fr 1fr;">
+          <button class="settings-btn primary" id="snsDownloadBtn" type="button">이미지 저장</button>
+          <button class="settings-btn" id="snsNativeShareBtn" type="button">공유하기 (카톡)</button>
+        </div>
       </div>
     </div>
   </details>
-  <!-- Selfie Camera Modal for 자랑하기 -->
+  <!-- Selfie Camera Modal for 수익인증 -->
   <div class="backdrop center-pop" id="snsCamModal" role="dialog" aria-modal="true" aria-label="셀카 촬영">
     <div class="popup" style="max-width:390px;padding:12px;background:#0B0E13;color:#fff;border-radius:20px;">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-        <span style="font-size:14px;font-weight:800;">자랑하기 셀카 촬영</span>
+        <span style="font-size:14px;font-weight:800;">수익인증 셀카 촬영</span>
         <button class="icon-btn" id="snsCamCloseBtn" type="button" aria-label="닫기" style="color:#fff;background:rgba(255,255,255,0.12);">
           <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
         </button>
@@ -3332,7 +3334,7 @@
   </details>
 
   <details class="card acc-card">
-    <summary class="acc-head"><h2 class="section-title">앱 버전 · 업데이트 확인 <span class="section-note" id="appVersionLabel" style="margin-left:6px;">v1.4.16</span></h2></summary>
+    <summary class="acc-head"><h2 class="section-title">앱 버전 · 업데이트 확인 <span class="section-note" id="appVersionLabel" style="margin-left:6px;">v1.4.17</span></h2></summary>
     <div class="acc-body">
       <p class="settings-desc">새 버전이 나와도 저절로 바뀌지 않아요. 아래 버튼으로 확인하고, 원할 때만 업데이트할 수 있어요. 업데이트해도 이 폰에 저장된 기록은 그대로 남아요.</p>
       <div class="settings-btn-row">
@@ -3373,7 +3375,7 @@
     </div>
     <div class="field-group">
       <label class="field-label" for="rHours">운행시간 <span class="ride-missing-tag" id="rHoursMiss" style="display:none;">미입력</span></label>
-      <input class="input" id="rHours" type="text" inputmode="decimal" placeholder="예: 946 (9시간 46분), 1002 (10시간 2분), 8.5">
+      <input class="input" id="rHours" type="text" inputmode="decimal" placeholder="예: 1002 (10시간 2분), 8.5">
       <div id="rHoursParsedHint" style="font-size:11.5px;font-weight:700;color:#059669;margin-top:4px;display:none;"></div>
     </div>
     <div class="row-2">
@@ -8307,7 +8309,7 @@
 
   // ── 앱 버전 · 선택적 업데이트 ────────────────────────────────────────────
   // 버전을 올릴 때는 이 값과 version.json, sw.js의 버전을 함께 바꿉니다.
-  const APP_VERSION = "1.4.16";
+  const APP_VERSION = "1.4.17";
   const UPDATE_DISMISS_KEY = "dl_update_dismissed";
   const VERSION_URL = "./version.json";
   let latestRemoteVersion = "";
@@ -9089,7 +9091,7 @@
       const preset = dates.length ? dates[dates.length - 1] : toDS(new Date());
       $("snsDateInput").value = preset;
     }
-    if ($("snsClearPhotoBtn")) $("snsClearPhotoBtn").style.display = userImg ? "" : "none";
+    if ($("snsResultArea")) $("snsResultArea").style.display = userImg ? "block" : "none";
   }
 
   function calcDayStats() {
@@ -9225,23 +9227,14 @@
 
   function renderSnsCanvas() {
     initInputs();
+    if (!userImg) return;
     const s = calcDayStats();
     const W = 1080, H = 1350;
     ctx.clearRect(0, 0, W, H);
 
-    const src = userImg || bgImg;
-    if (src) {
-      drawCoverBlurred(src, W, H, 10);
-      ctx.fillStyle = "rgba(14, 17, 22, 0.24)";
-      ctx.fillRect(0, 0, W, H);
-    } else {
-      const g = ctx.createLinearGradient(0, 0, W, H);
-      g.addColorStop(0, "#1E293B");
-      g.addColorStop(1, "#0F172A");
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, W, H);
-      ensureAssets();
-    }
+    drawCoverBlurred(userImg, W, H, 10);
+    ctx.fillStyle = "rgba(14, 17, 22, 0.24)";
+    ctx.fillRect(0, 0, W, H);
 
     const cx = W / 2;
     // Date
@@ -9394,7 +9387,7 @@
           if (!blob) return;
           const file = new File([blob], `${s.fname}.png`, { type: "image/png" });
           if (navigator.canShare && navigator.canShare({ files: [file] })) {
-            try { await navigator.share({ files: [file], title: `${s.dayLabel} 자랑하기` }); return; } catch (e) { if (e && e.name === "AbortError") return; }
+            try { await navigator.share({ files: [file], title: `${s.dayLabel} 수익인증` }); return; } catch (e) { if (e && e.name === "AbortError") return; }
           }
           const url = URL.createObjectURL(blob);
           const a = document.createElement("a");
