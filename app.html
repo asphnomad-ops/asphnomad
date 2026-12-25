@@ -247,6 +247,10 @@
     color: var(--quiet);
     font-weight: 600;
   }
+  @keyframes mercuryFlow {
+    0% { transform: translateX(-110%) skewX(-22deg); }
+    60%, 100% { transform: translateX(260%) skewX(-22deg); }
+  }
   .analysis-stacked-bar {
     height: 12px;
     border-radius: 999px;
@@ -255,10 +259,29 @@
     background: var(--fill);
     margin-bottom: 10px;
     gap: 1px;
+    box-shadow:
+      inset 0 2px 4px rgba(15, 23, 42, 0.22),
+      inset 0 -1px 1px rgba(255, 255, 255, 0.5),
+      0 1px 0 rgba(255, 255, 255, 0.45);
   }
   .analysis-stacked-seg {
+    position: relative;
     height: 100%;
-    transition: width 220ms ease-out;
+    overflow: hidden;
+    transition: width 550ms cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow:
+      inset 0 2px 2px rgba(255, 255, 255, 0.45),
+      inset 0 -2px 3px rgba(0, 0, 0, 0.22);
+  }
+  .analysis-stacked-seg::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 1px;
+    height: 40%;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.48), rgba(255, 255, 255, 0.08));
+    pointer-events: none;
   }
   .range-picker-btn {
     appearance: none;
@@ -509,18 +532,48 @@
     overflow: hidden;
     display: flex;
     box-shadow:
-      inset 0 2px 4px rgba(0, 0, 0, 0.28),
-      0 1px 0 rgba(255, 255, 255, 0.12);
+      inset 0 2px 5px rgba(0, 0, 0, 0.36),
+      inset 0 -1px 2px rgba(255, 255, 255, 0.12),
+      0 1px 0 rgba(255, 255, 255, 0.16);
     align-items: center;
   }
   .hero-progress-fill {
     position: absolute;
     inset: 0 auto 0 0;
     width: 0%;
+    border-radius: 999px;
+    overflow: hidden;
     background: linear-gradient(90deg, #0284C7, #38BDF8);
-    transition: width 240ms ease-out, background 240ms ease-out;
+    box-shadow:
+      inset 0 2px 3px rgba(255, 255, 255, 0.56),
+      inset 0 -2px 3px rgba(0, 0, 0, 0.34),
+      inset -2px 0 3px rgba(255, 255, 255, 0.62),
+      0 0 8px rgba(255, 255, 255, 0.24);
+    transition: width 600ms cubic-bezier(0.22, 1, 0.36, 1), background 260ms ease-out;
     pointer-events: none;
     z-index: 1;
+  }
+  .hero-progress-fill::before {
+    content: "";
+    position: absolute;
+    left: 2px;
+    right: 2px;
+    top: 1px;
+    height: 38%;
+    border-radius: 999px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0.12) 72%, transparent 100%);
+    pointer-events: none;
+  }
+  .hero-progress-fill::after {
+    content: "";
+    position: absolute;
+    top: -10%;
+    bottom: -10%;
+    left: 0;
+    width: 34%;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0));
+    animation: mercuryFlow 3.2s ease-in-out infinite;
+    pointer-events: none;
   }
   .pacer-bg-bar {
     position: absolute;
@@ -2584,14 +2637,35 @@
     font-size: 13.5px;
   }
   .stats-plat-bar-bg {
-    height: 7px;
+    height: 9px;
     border-radius: 999px;
     background: var(--fill);
     overflow: hidden;
+    box-shadow:
+      inset 0 2px 3px rgba(15, 23, 42, 0.20),
+      0 1px 0 rgba(255, 255, 255, 0.45);
   }
   .stats-plat-bar-fill {
+    position: relative;
     height: 100%;
     border-radius: 999px;
+    overflow: hidden;
+    transition: width 580ms cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow:
+      inset 0 2px 2px rgba(255, 255, 255, 0.52),
+      inset 0 -2px 2px rgba(0, 0, 0, 0.22),
+      inset -2px 0 2px rgba(255, 255, 255, 0.5);
+  }
+  .stats-plat-bar-fill::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 36%;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.40), rgba(255, 255, 255, 0));
+    animation: mercuryFlow 3.6s ease-in-out infinite;
+    pointer-events: none;
   }
   .stats-plat-sub {
     font-size: 11.5px;
@@ -3205,7 +3279,7 @@
   </details>
 
   <details class="card acc-card">
-    <summary class="acc-head"><h2 class="section-title">앱 버전 · 업데이트 확인 <span class="section-note" id="appVersionLabel" style="margin-left:6px;">v1.4.11</span></h2></summary>
+    <summary class="acc-head"><h2 class="section-title">앱 버전 · 업데이트 확인 <span class="section-note" id="appVersionLabel" style="margin-left:6px;">v1.4.12</span></h2></summary>
     <div class="acc-body">
       <p class="settings-desc">새 버전이 나와도 저절로 바뀌지 않아요. 아래 버튼으로 확인하고, 원할 때만 업데이트할 수 있어요. 업데이트해도 이 폰에 저장된 기록은 그대로 남아요.</p>
       <div class="settings-btn-row">
@@ -8134,7 +8208,7 @@
 
   // ── 앱 버전 · 선택적 업데이트 ────────────────────────────────────────────
   // 버전을 올릴 때는 이 값과 version.json, sw.js의 버전을 함께 바꿉니다.
-  const APP_VERSION = "1.4.11";
+  const APP_VERSION = "1.4.12";
   const UPDATE_DISMISS_KEY = "dl_update_dismissed";
   const VERSION_URL = "./version.json";
   let latestRemoteVersion = "";
