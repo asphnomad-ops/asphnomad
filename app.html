@@ -117,30 +117,34 @@
   }
   /* Hero backdrop card - sleek deep marine slate with vivid progress gradients */
   .hero {
-    background: linear-gradient(135deg, #132A3E 0%, #1B3B54 100%);
+    background: linear-gradient(135deg, rgba(19, 42, 62, 0.88) 0%, rgba(27, 59, 84, 0.86) 100%);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     color: #FFFFFF;
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 18px 18px 10px 10px;
     padding: 12px 14px;
     overflow: hidden;
     display: grid;
     gap: 8px;
-    box-shadow: 0 8px 20px rgba(19, 42, 62, 0.20);
+    box-shadow: 0 8px 20px rgba(19, 42, 62, 0.16);
   }
   .goal-core-group {
     display: grid;
     gap: 8px;
   }
   .hero-extra-card {
-    background: linear-gradient(135deg, #274863 0%, #325C7D 100%);
+    background: linear-gradient(135deg, rgba(39, 72, 99, 0.82) 0%, rgba(50, 92, 125, 0.80) 100%);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     color: #FFFFFF;
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.18);
     border-radius: 10px 10px 18px 18px;
     padding: 9px 12px;
     overflow: hidden;
     display: grid;
     gap: 6px;
-    box-shadow: 0 6px 16px rgba(19, 42, 62, 0.14);
+    box-shadow: 0 6px 16px rgba(19, 42, 62, 0.12);
   }
   .extra-goals-section {
     display: grid;
@@ -3186,7 +3190,7 @@
   </details>
 
   <details class="card acc-card">
-    <summary class="acc-head"><h2 class="section-title">앱 버전 · 업데이트 확인 <span class="section-note" id="appVersionLabel" style="margin-left:6px;">v1.4.9</span></h2></summary>
+    <summary class="acc-head"><h2 class="section-title">앱 버전 · 업데이트 확인 <span class="section-note" id="appVersionLabel" style="margin-left:6px;">v1.4.10</span></h2></summary>
     <div class="acc-body">
       <p class="settings-desc">새 버전이 나와도 저절로 바뀌지 않아요. 아래 버튼으로 확인하고, 원할 때만 업데이트할 수 있어요. 업데이트해도 이 폰에 저장된 기록은 그대로 남아요.</p>
       <div class="settings-btn-row">
@@ -8115,7 +8119,7 @@
 
   // ── 앱 버전 · 선택적 업데이트 ────────────────────────────────────────────
   // 버전을 올릴 때는 이 값과 version.json, sw.js의 버전을 함께 바꿉니다.
-  const APP_VERSION = "1.4.9";
+  const APP_VERSION = "1.4.10";
   const UPDATE_DISMISS_KEY = "dl_update_dismissed";
   const VERSION_URL = "./version.json";
   let latestRemoteVersion = "";
