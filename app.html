@@ -2450,6 +2450,10 @@
     max-width: 1060px;
     margin: 0 auto;
     padding: 12px 16px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
   }
   .app-tabs {
     display: inline-grid;
@@ -2458,8 +2462,9 @@
     background: var(--fill);
     padding: 4px;
     border-radius: 14px;
-    width: 100%;
-    max-width: 300px;
+    flex: 1 1 auto;
+    max-width: 260px;
+    min-width: 0;
   }
   .app-tab-btn {
     appearance: none;
@@ -2854,13 +2859,11 @@
     <button class="app-tab-btn" id="tabBtnStats" type="button" role="tab" aria-selected="false">분석</button>
     <button class="app-tab-btn" id="tabBtnSettings" type="button" role="tab" aria-selected="false">설정</button>
   </nav>
+  <button type="button" id="openSnsAuthBtn" class="sns-mini-trigger">수익인증</button>
 </div>
 
 <main class="page" id="tabHome">
   <div class="col-left">
-    <div style="display:flex;justify-content:flex-end;margin:-2px 0 6px;">
-      <button type="button" id="openSnsAuthBtn" class="sns-mini-trigger">수익인증</button>
-    </div>
     <div class="goals-stack">
       <section class="hero" aria-label="월간·주간 목표">
         <div class="goal-core-group">
@@ -3290,7 +3293,7 @@
   </details>
 
   <details class="card acc-card">
-    <summary class="acc-head"><h2 class="section-title">앱 버전 · 업데이트 확인 <span class="section-note" id="appVersionLabel" style="margin-left:6px;">v1.4.19</span></h2></summary>
+    <summary class="acc-head"><h2 class="section-title">앱 버전 · 업데이트 확인 <span class="section-note" id="appVersionLabel" style="margin-left:6px;">v1.4.20</span></h2></summary>
     <div class="acc-body">
       <p class="settings-desc">새 버전이 나와도 저절로 바뀌지 않아요. 아래 버튼으로 확인하고, 원할 때만 업데이트할 수 있어요. 업데이트해도 이 폰에 저장된 기록은 그대로 남아요.</p>
       <div class="settings-btn-row">
@@ -8265,7 +8268,7 @@
 
   // ── 앱 버전 · 선택적 업데이트 ────────────────────────────────────────────
   // 버전을 올릴 때는 이 값과 version.json, sw.js의 버전을 함께 바꿉니다.
-  const APP_VERSION = "1.4.19";
+  const APP_VERSION = "1.4.20";
   const UPDATE_DISMISS_KEY = "dl_update_dismissed";
   const VERSION_URL = "./version.json";
   let latestRemoteVersion = "";
@@ -9025,10 +9028,13 @@
     background: var(--card);
     color: var(--ink);
     border-radius: 999px;
-    padding: 5px 12px;
-    font-size: 11.5px;
+    padding: 6px 11px;
+    font-size: 11px;
     font-weight: 800;
     cursor: pointer;
+    flex-shrink: 0;
+    margin-left: auto;
+    white-space: nowrap;
     box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
     transition: transform 120ms ease, background 120ms ease;
   }
@@ -9093,7 +9099,7 @@
     const lm = new Image();
     lm.onload = () => { logoImg = lm; logoReady = true; if (userImg) renderSnsCanvas(); cb && cb(); };
     lm.onerror = () => { logoReady = true; cb && cb(); };
-    lm.src = "./icon-192.png?v=1.4.19";
+    lm.src = "./icon-192.png?v=1.4.20";
   }
 
   function initInputs() {
