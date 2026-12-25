@@ -2858,6 +2858,9 @@
 
 <main class="page" id="tabHome">
   <div class="col-left">
+    <div style="display:flex;justify-content:flex-end;margin:-2px 0 6px;">
+      <button type="button" id="openSnsAuthBtn" class="sns-mini-trigger">수익인증</button>
+    </div>
     <div class="goals-stack">
       <section class="hero" aria-label="월간·주간 목표">
         <div class="goal-core-group">
@@ -3243,53 +3246,6 @@
     </div>
   </details>
 
-  <details class="card acc-card" id="snsShareCard">
-    <summary class="acc-head"><h2 class="section-title">수익인증</h2></summary>
-    <div class="acc-body">
-      <p class="settings-desc">하루치 성과를 고른 뒤 <b>셀카 찍기</b>(또는 사진첩 선택)를 하면 사진이 살짝 블러되면서 <b>선명한 음각 워터마크</b>가 얹혀요. <b>공유하기</b>에서 카카오톡 → 원하는 방으로 바로 보낼 수 있어요!</p>
-      <div class="field-group" style="margin-bottom:8px;">
-        <label class="field-label" for="snsDateInput">날짜 선택</label>
-        <input class="input" id="snsDateInput" type="date" style="min-height:42px;font-size:14px;">
-      </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0;">
-        <button class="settings-btn primary" id="snsOpenCamBtn" type="button" style="min-height:42px;font-size:13px;">셀카 찍기</button>
-        <button class="settings-btn" id="snsPickPhotoBtn" type="button" style="min-height:42px;font-size:13px;">사진첩 선택</button>
-        <input id="snsPhotoInput" type="file" accept="image/*" style="display:none;">
-      </div>
-      <div id="snsResultArea" style="display:none;">
-        <button class="settings-btn" id="snsClearPhotoBtn" type="button" style="width:100%;min-height:34px;font-size:12px;margin-bottom:8px;">사진 지우기</button>
-        <div id="snsPreviewHint" style="font-size:11.5px;font-weight:700;color:var(--quiet);margin-bottom:8px;"></div>
-        <div id="snsCanvasWrap" style="border-radius:14px;overflow:hidden;border:1px solid rgba(15,23,42,0.12);background:#111318;margin-bottom:10px;box-shadow:0 4px 14px rgba(15,23,42,0.12);">
-          <canvas id="snsShareCanvas" width="1080" height="1350" style="display:block;width:100%;height:auto;"></canvas>
-        </div>
-        <div class="settings-btn-row" style="grid-template-columns:1fr 1fr;">
-          <button class="settings-btn primary" id="snsDownloadBtn" type="button">이미지 저장</button>
-          <button class="settings-btn" id="snsNativeShareBtn" type="button">공유하기 (카톡)</button>
-        </div>
-      </div>
-    </div>
-  </details>
-  <!-- Selfie Camera Modal for 수익인증 -->
-  <div class="backdrop center-pop" id="snsCamModal" role="dialog" aria-modal="true" aria-label="셀카 촬영">
-    <div class="popup" style="max-width:390px;padding:12px;background:#0B0E13;color:#fff;border-radius:20px;">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-        <span style="font-size:14px;font-weight:800;">수익인증 셀카 촬영</span>
-        <button class="icon-btn" id="snsCamCloseBtn" type="button" aria-label="닫기" style="color:#fff;background:rgba(255,255,255,0.12);">
-          <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
-        </button>
-      </div>
-      <div style="position:relative;width:100%;aspect-ratio:4/5;border-radius:14px;overflow:hidden;background:#000;">
-        <video id="snsCamVideo" autoplay playsinline muted style="width:100%;height:100%;object-fit:cover;display:block;"></video>
-        <div id="snsCamOverlay" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;text-align:center;color:rgba(255,255,255,0.92);font-weight:900;padding:18px;background:rgba(0,0,0,0.18);"></div>
-      </div>
-      <div id="snsCamErr" style="font-size:12px;color:#FCA5A5;margin:8px 0 0;display:none;"></div>
-      <div style="display:grid;grid-template-columns:1fr 1.6fr;gap:8px;margin-top:10px;">
-        <button type="button" id="snsCamFlipBtn" style="min-height:46px;border-radius:12px;border:1px solid rgba(255,255,255,0.22);background:rgba(255,255,255,0.1);color:#fff;font-size:13px;font-weight:800;">카메라 전환</button>
-        <button type="button" id="snsCamSnapBtn" style="min-height:46px;border-radius:12px;border:none;background:#FFFFFF;color:#0B0E13;font-size:15px;font-weight:900;">찰칵! 촬영</button>
-      </div>
-    </div>
-  </div>
-
   <details class="card acc-card">
     <summary class="acc-head"><h2 class="section-title">상세데이터 CSV 저장</h2></summary>
     <div class="acc-body">
@@ -3334,7 +3290,7 @@
   </details>
 
   <details class="card acc-card">
-    <summary class="acc-head"><h2 class="section-title">앱 버전 · 업데이트 확인 <span class="section-note" id="appVersionLabel" style="margin-left:6px;">v1.4.18</span></h2></summary>
+    <summary class="acc-head"><h2 class="section-title">앱 버전 · 업데이트 확인 <span class="section-note" id="appVersionLabel" style="margin-left:6px;">v1.4.19</span></h2></summary>
     <div class="acc-body">
       <p class="settings-desc">새 버전이 나와도 저절로 바뀌지 않아요. 아래 버튼으로 확인하고, 원할 때만 업데이트할 수 있어요. 업데이트해도 이 폰에 저장된 기록은 그대로 남아요.</p>
       <div class="settings-btn-row">
@@ -8309,7 +8265,7 @@
 
   // ── 앱 버전 · 선택적 업데이트 ────────────────────────────────────────────
   // 버전을 올릴 때는 이 값과 version.json, sw.js의 버전을 함께 바꿉니다.
-  const APP_VERSION = "1.4.18";
+  const APP_VERSION = "1.4.19";
   const UPDATE_DISMISS_KEY = "dl_update_dismissed";
   const VERSION_URL = "./version.json";
   let latestRemoteVersion = "";
@@ -9005,7 +8961,79 @@
   applyStlVis();
 })();
 </script>
+<!-- 수익인증 Modal (v1.4.19) -->
+<div class="backdrop center-pop" id="snsShareModal" role="dialog" aria-modal="true" aria-label="수익인증">
+  <div class="popup" style="max-width:400px;max-height:92vh;overflow-y:auto;padding:16px 14px 18px;border-radius:20px;">
+    <div class="sheet-head" style="margin-bottom:8px;">
+      <h2 class="sheet-title">수익인증</h2>
+      <button class="icon-btn" id="closeSnsShareModal" type="button" aria-label="닫기">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
+      </button>
+    </div>
+    <p class="settings-desc" style="margin:0 0 10px;">날짜 선택 후 <b>셀카 찍기</b>(또는 사진첩 선택)를 하면 사진이 살짝 블러되면서 <b>선명한 광택 음각 워터마크</b>가 얹혀요.</p>
+    <div class="field-group" style="margin-bottom:8px;">
+      <label class="field-label" for="snsDateInput">날짜 선택</label>
+      <input class="input" id="snsDateInput" type="date" style="min-height:42px;font-size:14px;">
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0;">
+      <button class="settings-btn primary" id="snsOpenCamBtn" type="button" style="min-height:42px;font-size:13px;">셀카 찍기</button>
+      <button class="settings-btn" id="snsPickPhotoBtn" type="button" style="min-height:42px;font-size:13px;">사진첩 선택</button>
+      <input id="snsPhotoInput" type="file" accept="image/*" style="display:none;">
+    </div>
+    <div id="snsResultArea" style="display:none;">
+      <div class="sns-color-row" id="snsColorBtns" style="margin:8px 0;">
+        <button type="button" class="sns-seg-btn active" data-sns-color="white">화이트</button>
+        <button type="button" class="sns-seg-btn" data-sns-color="mint">민트</button>
+        <button type="button" class="sns-seg-btn" data-sns-color="orange">오렌지</button>
+      </div>
+      <div id="snsPreviewHint" style="font-size:11.5px;font-weight:700;color:var(--quiet);margin-bottom:8px;"></div>
+      <div id="snsCanvasWrap" style="border-radius:14px;overflow:hidden;border:1px solid rgba(15,23,42,0.12);background:#111318;margin-bottom:10px;box-shadow:0 4px 14px rgba(15,23,42,0.12);">
+        <canvas id="snsShareCanvas" width="1080" height="1350" style="display:block;width:100%;height:auto;"></canvas>
+      </div>
+      <button class="settings-btn" id="snsClearPhotoBtn" type="button" style="width:100%;min-height:34px;font-size:12px;margin-bottom:8px;">사진 지우기</button>
+      <div class="settings-btn-row" style="grid-template-columns:1fr 1fr;">
+        <button class="settings-btn primary" id="snsDownloadBtn" type="button">이미지 저장</button>
+        <button class="settings-btn" id="snsNativeShareBtn" type="button">공유하기 (카톡)</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Selfie Camera Modal for 수익인증 -->
+<div class="backdrop center-pop" id="snsCamModal" role="dialog" aria-modal="true" aria-label="셀카 촬영">
+  <div class="popup" style="max-width:390px;padding:12px;background:#0B0E13;color:#fff;border-radius:20px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+      <span style="font-size:14px;font-weight:800;">수익인증 셀카 촬영</span>
+      <button class="icon-btn" id="snsCamCloseBtn" type="button" aria-label="닫기" style="color:#fff;background:rgba(255,255,255,0.12);">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
+      </button>
+    </div>
+    <div style="position:relative;width:100%;aspect-ratio:4/5;border-radius:14px;overflow:hidden;background:#000;">
+      <video id="snsCamVideo" autoplay playsinline muted style="width:100%;height:100%;object-fit:cover;display:block;"></video>
+      <div id="snsCamOverlay" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;text-align:center;color:rgba(255,255,255,0.92);font-weight:900;padding:18px;background:rgba(0,0,0,0.18);"></div>
+    </div>
+    <div id="snsCamErr" style="font-size:12px;color:#FCA5A5;margin:8px 0 0;display:none;"></div>
+    <div style="display:grid;grid-template-columns:1fr 1.6fr;gap:8px;margin-top:10px;">
+      <button type="button" id="snsCamFlipBtn" style="min-height:46px;border-radius:12px;border:1px solid rgba(255,255,255,0.22);background:rgba(255,255,255,0.1);color:#fff;font-size:13px;font-weight:800;">카메라 전환</button>
+      <button type="button" id="snsCamSnapBtn" style="min-height:46px;border-radius:12px;border:none;background:#FFFFFF;color:#0B0E13;font-size:15px;font-weight:900;">찰칵! 촬영</button>
+    </div>
+  </div>
+</div>
 <style>
+  .sns-mini-trigger {
+    appearance: none;
+    border: 1px solid rgba(15, 23, 42, 0.14);
+    background: var(--card);
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    transition: transform 120ms ease, background 120ms ease;
+  }
+  .sns-mini-trigger:active { transform: scale(0.96); }
+  .sns-color-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
   .sns-seg-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
   .sns-style-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
   .sns-seg-btn {
@@ -9026,18 +9054,9 @@
     color: #FFFFFF;
   }
   @media (prefers-color-scheme: dark) {
+    .sns-mini-trigger { border-color: rgba(255, 255, 255, 0.16); box-shadow: 0 1px 4px rgba(0,0,0,0.35); }
     .sns-seg-btn { border-color: rgba(255, 255, 255, 0.12); }
     .sns-seg-btn.active { background: #4ADE80; border-color: #4ADE80; color: #0B1218; }
-  }
-  .sns-checker-bg {
-    background-image:
-      linear-gradient(45deg, #2a2f3a 25%, transparent 25%),
-      linear-gradient(-45deg, #2a2f3a 25%, transparent 25%),
-      linear-gradient(45deg, transparent 75%, #2a2f3a 75%),
-      linear-gradient(-45deg, transparent 75%, #2a2f3a 75%) !important;
-    background-size: 20px 20px !important;
-    background-position: 0 0, 0 10px, 10px -10px, -10px 0 !important;
-    background-color: #1b1f27 !important;
   }
 </style>
 <script>
@@ -9046,17 +9065,22 @@
   if (!C) return;
   const $ = C.$;
   const canvas = $("snsShareCanvas");
-  const card = $("snsShareCard");
-  if (!canvas || !card) return;
+  const modal = $("snsShareModal");
+  if (!canvas || !modal) return;
   const ctx = canvas.getContext("2d");
 
   let userImg = null;
-  let bgImg = null;
-  let bgReady = false;
+  let snsColor = "white"; // white | mint | orange
   let logoImg = null;
   let logoReady = false;
   let camStream = null;
   let camFacing = "user";
+
+  const PALETTES = {
+    white: { stops: ["#FFFFFF", "#FFFFFF", "#CFD5DF", "#F2F5F9", "#FFFFFF"], lip: "rgba(255,255,255,0.72)", bevel: "rgba(18,24,34,0.34)", glint: "rgba(255,255,255,0.92)", scrim: "rgba(10, 12, 16, 0.42)" },
+    mint:  { stops: ["#9FFFD1", "#4BF5AA", "#12C978", "#2EE592", "#A8FFD6"], lip: "rgba(10,45,28,0.40)", bevel: "rgba(6,52,32,0.36)", glint: "rgba(220,255,238,0.88)", scrim: "rgba(10, 14, 18, 0.24)" },
+    orange:{ stops: ["#FFC0A1", "#FF834D", "#E6521C", "#FF6B35", "#FFB894"], lip: "rgba(60,18,4,0.42)", bevel: "rgba(70,22,6,0.38)", glint: "rgba(255,235,222,0.86)", scrim: "rgba(12, 14, 18, 0.24)" }
+  };
 
   const FONT_STACK = '-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif';
   const DAYS_KR = ["일", "월", "화", "수", "목", "금", "토"];
@@ -9064,34 +9088,24 @@
   const pad2 = (n) => String(n).padStart(2, "0");
   const toDS = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
 
-  function ensureAssets(cb) {
-    let pending = 0;
-    const done = () => { if (--pending <= 0) { renderSnsCanvas(); cb && cb(); } };
-    if (!bgReady) {
-      pending++;
-      const im = new Image();
-      im.onload = () => { bgImg = im; bgReady = true; done(); };
-      im.onerror = () => { bgReady = true; done(); };
-      im.src = "./sns-bg-rider.jpg?v=1.4.16";
-    }
-    if (!logoReady) {
-      pending++;
-      const lm = new Image();
-      lm.onload = () => { logoImg = lm; logoReady = true; done(); };
-      lm.onerror = () => { logoReady = true; done(); };
-      lm.src = "./icon-192.png?v=1.4.16";
-    }
-    if (pending === 0) { renderSnsCanvas(); cb && cb(); }
+  function ensureLogo(cb) {
+    if (logoReady) { cb && cb(); return; }
+    const lm = new Image();
+    lm.onload = () => { logoImg = lm; logoReady = true; if (userImg) renderSnsCanvas(); cb && cb(); };
+    lm.onerror = () => { logoReady = true; cb && cb(); };
+    lm.src = "./icon-192.png?v=1.4.19";
   }
 
   function initInputs() {
     if ($("snsDateInput") && !$("snsDateInput").value) {
       const all = C.loadAllEntries ? C.loadAllEntries() : [];
       const dates = all.map((e) => e && e.date).filter(Boolean).sort();
-      const preset = dates.length ? dates[dates.length - 1] : toDS(new Date());
-      $("snsDateInput").value = preset;
+      $("snsDateInput").value = dates.length ? dates[dates.length - 1] : toDS(new Date());
     }
     if ($("snsResultArea")) $("snsResultArea").style.display = userImg ? "block" : "none";
+    document.querySelectorAll("#snsColorBtns .sns-seg-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.snsColor === snsColor);
+    });
   }
 
   function calcDayStats() {
@@ -9153,8 +9167,9 @@
     ctx.drawImage(off, 0, 0);
   }
 
-  // Crisp, bright, GLOSSY porcelain-chrome engraved text (ZERO outer drop shadow!)
-  function drawDebossedSolidText(text, x, y, font, depth) {
+  // Crisp glossy engraved text supporting white / mint / orange palettes (ZERO outer shadow)
+  function drawGlossyText(text, x, y, font, depth) {
+    const pal = PALETTES[snsColor] || PALETTES.white;
     const tmp = document.createElement("canvas");
     tmp.width = 1080;
     tmp.height = 240;
@@ -9165,16 +9180,12 @@
     const cy = 120;
 
     const m = tc.measureText(text);
-    const ascent = m.actualBoundingBoxAscent || 40;
-    const descent = m.actualBoundingBoxDescent || 10;
-    const yTop = cy - ascent;
-    const yBot = cy + descent;
+    const yTop = cy - (m.actualBoundingBoxAscent || 40);
+    const yBot = cy + (m.actualBoundingBoxDescent || 10);
 
-    // 1. Crisp bottom-right specular white lip highlight
-    tc.fillStyle = "rgba(255, 255, 255, 0.72)";
+    tc.fillStyle = pal.lip;
     tc.fillText(text, x + 1.2, cy + 2.0);
 
-    // 2. Gleaming glossy porcelain-chrome gradient inside the glyph
     const gCan = document.createElement("canvas");
     gCan.width = 1080;
     gCan.height = 240;
@@ -9183,15 +9194,14 @@
     gc.textAlign = "center";
     gc.textBaseline = "middle";
     const grad = gc.createLinearGradient(0, yTop, 0, yBot);
-    grad.addColorStop(0.0, "#FFFFFF");
-    grad.addColorStop(0.42, "#FFFFFF");
-    grad.addColorStop(0.49, "#CFD5DF");
-    grad.addColorStop(0.78, "#F2F5F9");
-    grad.addColorStop(1.0, "#FFFFFF");
+    grad.addColorStop(0.0, pal.stops[0]);
+    grad.addColorStop(0.42, pal.stops[1]);
+    grad.addColorStop(0.49, pal.stops[2]);
+    grad.addColorStop(0.78, pal.stops[3]);
+    grad.addColorStop(1.0, pal.stops[4]);
     gc.fillStyle = grad;
     gc.fillText(text, x, cy);
 
-    // 3. Delicate lighter inner top-left bevel (keeps text gleaming & bright!)
     const shCan = document.createElement("canvas");
     shCan.width = 1080;
     shCan.height = 240;
@@ -9199,7 +9209,7 @@
     sc.font = font;
     sc.textAlign = "center";
     sc.textBaseline = "middle";
-    sc.fillStyle = "rgba(18, 24, 34, 0.34)";
+    sc.fillStyle = pal.bevel;
     sc.fillText(text, x, cy);
     sc.globalCompositeOperation = "destination-out";
     sc.fillText(text, x + depth * 0.75, cy + depth * 0.9);
@@ -9213,7 +9223,6 @@
     sb.drawImage(shCan, 0, 0);
     sb.filter = "none";
 
-    // 4. Razor-thin glossy top rim catchlight inside the top edge
     const glintCan = document.createElement("canvas");
     glintCan.width = 1080;
     glintCan.height = 240;
@@ -9221,7 +9230,7 @@
     glc.font = font;
     glc.textAlign = "center";
     glc.textBaseline = "middle";
-    glc.fillStyle = "rgba(255, 255, 255, 0.92)";
+    glc.fillStyle = pal.glint;
     glc.fillText(text, x, cy);
     glc.globalCompositeOperation = "destination-out";
     glc.fillText(text, x, cy + 2.5);
@@ -9236,7 +9245,7 @@
     ctx.drawImage(gCan, 0, y - cy);
   }
 
-  function drawDebossedWithUnit(mainText, mainSize, unitText, unitSize, cx, y, depth) {
+  function drawGlossyWithUnit(mainText, mainSize, unitText, unitSize, cx, y, depth) {
     const mFont = `900 ${mainSize}px ${FONT_STACK}`;
     const uFont = `800 ${unitSize}px ${FONT_STACK}`;
     ctx.font = mFont;
@@ -9245,48 +9254,42 @@
     const uw = ctx.measureText(unitText).width;
     const gap = Math.round(unitSize * 0.24);
     const totalW = mw + gap + uw;
-    const mainCx = cx - totalW / 2 + mw / 2;
-    const unitCx = cx + totalW / 2 - uw / 2;
-    drawDebossedSolidText(mainText, mainCx, y, mFont, depth);
-    drawDebossedSolidText(unitText, unitCx, y + Math.round(mainSize * 0.16), uFont, Math.max(2, depth - 2));
+    drawGlossyText(mainText, cx - totalW / 2 + mw / 2, y, mFont, depth);
+    drawGlossyText(unitText, cx + totalW / 2 - uw / 2, y + Math.round(mainSize * 0.16), uFont, Math.max(2, depth - 2));
   }
 
   function renderSnsCanvas() {
     initInputs();
     if (!userImg) return;
+    const pal = PALETTES[snsColor] || PALETTES.white;
     const s = calcDayStats();
     const W = 1080, H = 1350;
     ctx.clearRect(0, 0, W, H);
 
     drawCoverBlurred(userImg, W, H, 10);
-    ctx.fillStyle = "rgba(14, 17, 22, 0.24)";
+    ctx.fillStyle = pal.scrim;
     ctx.fillRect(0, 0, W, H);
 
     const cx = W / 2;
-    // Date
-    drawDebossedSolidText(s.dayLabel, cx, 178, `700 28px ${FONT_STACK}`, 2);
+    drawGlossyText(s.dayLabel, cx, 178, `700 28px ${FONT_STACK}`, 2);
 
-    // 1. 총액 + 총 건수 + 플랫폼별 세로 정렬
-    drawDebossedWithUnit(fmtInt(s.totalGross), 138, "원", 46, cx, 314, 5);
-    drawDebossedSolidText(`총 ${fmtInt(s.totalCount)}건`, cx, 418, `800 42px ${FONT_STACK}`, 2.5);
+    drawGlossyWithUnit(fmtInt(s.totalGross), 138, "원", 46, cx, 314, 4);
+    drawGlossyText(`총 ${fmtInt(s.totalCount)}건`, cx, 418, `800 42px ${FONT_STACK}`, 2);
 
     let nextY = 480;
     s.plats.slice(0, 4).forEach((p) => {
-      drawDebossedSolidText(`${p.name}  ${fmtInt(p.amount)}원 (${fmtInt(p.count)}건)`, cx, nextY, `700 34px ${FONT_STACK}`, 2);
+      drawGlossyText(`${p.name}  ${fmtInt(p.amount)}원 (${fmtInt(p.count)}건)`, cx, nextY, `700 34px ${FONT_STACK}`, 2);
       nextY += 50;
     });
 
-    // 2. 시간 (no label, suffix `h`, generous breathing room)
-    const hVal = s.totalHours > 0 ? (s.totalHours % 1 === 0 ? s.totalHours.toFixed(1) : s.totalHours.toFixed(1)) : "0.0";
+    const hVal = s.totalHours > 0 ? s.totalHours.toFixed(1) : "0.0";
     const timeY = Math.max(728, nextY + 148);
-    drawDebossedWithUnit(hVal, 138, "h", 54, cx, timeY, 5);
+    drawGlossyWithUnit(hVal, 138, "h", 54, cx, timeY, 4);
 
-    // 3. 거리 (no label, suffix `km`, generous breathing room)
     const dVal = s.totalDist > 0 ? s.totalDist.toFixed(1) : "0.0";
     const distY = timeY + 226;
-    drawDebossedWithUnit(dVal, 138, "km", 46, cx, distY, 5);
+    drawGlossyWithUnit(dVal, 138, "km", 46, cx, distY, 4);
 
-    // Bottom-centered icon ONLY (no text, no outer shadow!)
     if (logoImg) {
       const sz = 92;
       const gx = (W - sz) / 2;
@@ -9305,20 +9308,17 @@
   }
 
   function stopCamera() {
-    if (camStream) {
-      camStream.getTracks().forEach((t) => t.stop());
-      camStream = null;
-    }
+    if (camStream) { camStream.getTracks().forEach((t) => t.stop()); camStream = null; }
     if ($("snsCamVideo")) $("snsCamVideo").srcObject = null;
     if ($("snsCamModal")) $("snsCamModal").classList.remove("open");
   }
 
   async function startCamera() {
     stopCamera();
-    const modal = $("snsCamModal");
+    const cm = $("snsCamModal");
     const errEl = $("snsCamErr");
-    if (!modal) return;
-    modal.classList.add("open");
+    if (!cm) return;
+    cm.classList.add("open");
     if (errEl) { errEl.style.display = "none"; errEl.textContent = ""; }
     const s = calcDayStats();
     if ($("snsCamOverlay")) {
@@ -9339,10 +9339,28 @@
     }
   }
 
-  card.addEventListener("toggle", () => {
-    if (card.open) { ensureAssets(); renderSnsCanvas(); }
+  if ($("openSnsAuthBtn")) $("openSnsAuthBtn").addEventListener("click", () => {
+    ensureLogo();
+    initInputs();
+    modal.classList.add("open");
+    if (userImg) renderSnsCanvas();
   });
-  if ($("snsDateInput")) $("snsDateInput").addEventListener("change", renderSnsCanvas);
+  if ($("closeSnsShareModal")) $("closeSnsShareModal").addEventListener("click", () => {
+    stopCamera();
+    modal.classList.remove("open");
+  });
+  modal.addEventListener("click", (ev) => {
+    if (ev.target === modal) { stopCamera(); modal.classList.remove("open"); }
+  });
+
+  if ($("snsDateInput")) $("snsDateInput").addEventListener("change", () => { if (userImg) renderSnsCanvas(); });
+  document.querySelectorAll("#snsColorBtns .sns-seg-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      snsColor = btn.dataset.snsColor || "white";
+      initInputs();
+      if (userImg) renderSnsCanvas();
+    });
+  });
 
   if ($("snsOpenCamBtn")) $("snsOpenCamBtn").addEventListener("click", () => { camFacing = "user"; startCamera(); });
   if ($("snsCamCloseBtn")) $("snsCamCloseBtn").addEventListener("click", stopCamera);
@@ -9360,11 +9378,7 @@
     if (camFacing === "user") { sc.translate(snap.width, 0); sc.scale(-1, 1); }
     sc.drawImage(v, 0, 0);
     const im = new Image();
-    im.onload = () => {
-      userImg = im;
-      stopCamera();
-      renderSnsCanvas();
-    };
+    im.onload = () => { userImg = im; stopCamera(); ensureLogo(() => renderSnsCanvas()); };
     im.src = snap.toDataURL("image/jpeg", 0.92);
   });
 
@@ -9376,7 +9390,7 @@
       const reader = new FileReader();
       reader.onload = () => {
         const im = new Image();
-        im.onload = () => { userImg = im; renderSnsCanvas(); };
+        im.onload = () => { userImg = im; ensureLogo(() => renderSnsCanvas()); };
         im.src = reader.result;
       };
       reader.readAsDataURL(file);
@@ -9384,13 +9398,14 @@
     });
   }
   if ($("snsClearPhotoBtn")) {
-    $("snsClearPhotoBtn").addEventListener("click", () => { userImg = null; renderSnsCanvas(); });
+    $("snsClearPhotoBtn").addEventListener("click", () => { userImg = null; initInputs(); });
   }
 
   if ($("snsDownloadBtn")) {
     $("snsDownloadBtn").addEventListener("click", () => {
       const s = calcDayStats();
-      ensureAssets(() => {
+      ensureLogo(() => {
+        renderSnsCanvas();
         canvas.toBlob((blob) => {
           if (!blob) return;
           const url = URL.createObjectURL(blob);
@@ -9408,7 +9423,8 @@
   if ($("snsNativeShareBtn")) {
     $("snsNativeShareBtn").addEventListener("click", () => {
       const s = calcDayStats();
-      ensureAssets(() => {
+      ensureLogo(() => {
+        renderSnsCanvas();
         canvas.toBlob(async (blob) => {
           if (!blob) return;
           const file = new File([blob], `${s.fname}.png`, { type: "image/png" });
