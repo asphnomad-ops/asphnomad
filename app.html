@@ -3279,7 +3279,7 @@
   </details>
 
   <details class="card acc-card">
-    <summary class="acc-head"><h2 class="section-title">앱 버전 · 업데이트 확인 <span class="section-note" id="appVersionLabel" style="margin-left:6px;">v1.4.12</span></h2></summary>
+    <summary class="acc-head"><h2 class="section-title">앱 버전 · 업데이트 확인 <span class="section-note" id="appVersionLabel" style="margin-left:6px;">v1.4.13</span></h2></summary>
     <div class="acc-body">
       <p class="settings-desc">새 버전이 나와도 저절로 바뀌지 않아요. 아래 버튼으로 확인하고, 원할 때만 업데이트할 수 있어요. 업데이트해도 이 폰에 저장된 기록은 그대로 남아요.</p>
       <div class="settings-btn-row">
@@ -4032,17 +4032,17 @@
     const expected = target * (elapsedDays / totalDays);
     const diff = actual - expected;
 
-    let fillColor = "linear-gradient(90deg, #0284C7, #38BDF8)";
+    let fillColor = "linear-gradient(90deg, #16A34A, #4ADE80)";
     if (target > 0 && actual >= target) {
-      // Target hit: vivid emerald
-      fillColor = "linear-gradient(90deg, #059669, #34D399)";
+      // Target hit: vivid fluorescent green
+      fillColor = "linear-gradient(90deg, #22C55E, #86EFAC)";
     } else if (expected > 0) {
       if (diff < 0) {
         // Behind pace: vivid coral-rose
         fillColor = "linear-gradient(90deg, #E11D48, #FB7185)";
       } else {
-        // Ahead of pace: vivid electric sky-blue
-        fillColor = "linear-gradient(90deg, #0284C7, #38BDF8)";
+        // Ahead of pace: vivid fluorescent green
+        fillColor = "linear-gradient(90deg, #16A34A, #4ADE80)";
       }
     }
     return { pacerPct, expected, diff, fillColor };
@@ -4295,7 +4295,7 @@
             </div>
             <div class="hero-progress-box" style="background:rgba(${rgb}, 0.14);border-color:rgba(${rgb}, 0.28);">
               <div class="pacer-bg-bar" style="width:${Math.min(100, Math.max(0, pace.pacerPct))}%;background:rgba(255,255,255,0.10);border-right:1.5px dashed rgba(255,255,255,0.58);"></div>
-              <div class="hero-progress-fill" style="width:${Math.min(100, pct)}%;background:rgba(${rgb}, 0.78);"></div>
+              <div class="hero-progress-fill" style="width:${Math.min(100, pct)}%;background:${(isAhead || (target > 0 && cur >= target)) ? "linear-gradient(90deg, #16A34A, #4ADE80)" : `rgba(${rgb}, 0.78)`};"></div>
               <div class="hero-progress-inner">
                 <span class="hero-pct">${pct}%</span>
               </div>
@@ -8208,7 +8208,7 @@
 
   // ── 앱 버전 · 선택적 업데이트 ────────────────────────────────────────────
   // 버전을 올릴 때는 이 값과 version.json, sw.js의 버전을 함께 바꿉니다.
-  const APP_VERSION = "1.4.12";
+  const APP_VERSION = "1.4.13";
   const UPDATE_DISMISS_KEY = "dl_update_dismissed";
   const VERSION_URL = "./version.json";
   let latestRemoteVersion = "";
