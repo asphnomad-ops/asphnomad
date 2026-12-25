@@ -3244,30 +3244,49 @@
   </details>
 
   <details class="card acc-card" id="snsShareCard">
-    <summary class="acc-head"><h2 class="section-title">SNS 성과 공유 이미지 저장</h2></summary>
+    <summary class="acc-head"><h2 class="section-title">자랑하기</h2></summary>
     <div class="acc-body">
-      <p class="settings-desc">배달통에 <b>안라무복 창달판</b>이 붙은 PCX와 라이더 배경에 <b>날짜 · 총액 · 시간 · 거리</b> 4줄을 그래피티 스타일로 새겨 4:5 SNS 공유 이미지(PNG)로 저장해요.</p>
-      <div class="sns-seg-row" id="snsPeriodBtns">
-        <button type="button" class="sns-seg-btn" data-sns-period="day">일당</button>
-        <button type="button" class="sns-seg-btn" data-sns-period="week">주급</button>
-        <button type="button" class="sns-seg-btn active" data-sns-period="month">월급</button>
-        <button type="button" class="sns-seg-btn" data-sns-period="year">연간</button>
+      <p class="settings-desc">하루치 성과를 고른 뒤 <b>셀카 찍기</b>(또는 사진첨부)를 하면 사진이 살짝 블러되면서 <b>선명한 음각 워터마크</b>가 얹혀요. <b>공유하기</b>에서 카카오톡 → 원하는 방으로 바로 보낼 수 있어요!</p>
+      <div class="field-group" style="margin-bottom:8px;">
+        <label class="field-label" for="snsDateInput">날짜 선택</label>
+        <input class="input" id="snsDateInput" type="date" style="min-height:42px;font-size:14px;">
       </div>
-      <div style="margin:8px 0;">
-        <input class="input" id="snsDateInput" type="date" style="display:none;min-height:40px;font-size:13px;">
-        <input class="input" id="snsMonthInput" type="month" style="min-height:40px;font-size:13px;">
-        <select class="input" id="snsYearSelect" style="display:none;min-height:40px;font-size:13px;"></select>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0;">
+        <button class="settings-btn primary" id="snsOpenCamBtn" type="button" style="min-height:42px;font-size:13px;">셀카 찍기</button>
+        <button class="settings-btn" id="snsPickPhotoBtn" type="button" style="min-height:42px;font-size:13px;">사진첩 선택</button>
+        <input id="snsPhotoInput" type="file" accept="image/*" style="display:none;">
       </div>
+      <button class="settings-btn" id="snsClearPhotoBtn" type="button" style="display:none;width:100%;min-height:34px;font-size:12px;margin-bottom:8px;">기본 배경으로 되돌리기</button>
       <div id="snsPreviewHint" style="font-size:11.5px;font-weight:700;color:var(--quiet);margin-bottom:8px;"></div>
-      <div style="border-radius:14px;overflow:hidden;border:1px solid rgba(15,23,42,0.12);background:#111318;margin-bottom:10px;box-shadow:0 4px 14px rgba(15,23,42,0.12);">
+      <div id="snsCanvasWrap" style="border-radius:14px;overflow:hidden;border:1px solid rgba(15,23,42,0.12);background:#111318;margin-bottom:10px;box-shadow:0 4px 14px rgba(15,23,42,0.12);">
         <canvas id="snsShareCanvas" width="1080" height="1350" style="display:block;width:100%;height:auto;"></canvas>
       </div>
       <div class="settings-btn-row" style="grid-template-columns:1fr 1fr;">
-        <button class="settings-btn primary" id="snsDownloadBtn" type="button">이미지 저장 (PNG)</button>
-        <button class="settings-btn" id="snsNativeShareBtn" type="button">공유하기</button>
+        <button class="settings-btn primary" id="snsDownloadBtn" type="button">이미지 저장</button>
+        <button class="settings-btn" id="snsNativeShareBtn" type="button">공유하기 (카톡)</button>
       </div>
     </div>
   </details>
+  <!-- Selfie Camera Modal for 자랑하기 -->
+  <div class="backdrop center-pop" id="snsCamModal" role="dialog" aria-modal="true" aria-label="셀카 촬영">
+    <div class="popup" style="max-width:390px;padding:12px;background:#0B0E13;color:#fff;border-radius:20px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <span style="font-size:14px;font-weight:800;">자랑하기 셀카 촬영</span>
+        <button class="icon-btn" id="snsCamCloseBtn" type="button" aria-label="닫기" style="color:#fff;background:rgba(255,255,255,0.12);">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
+        </button>
+      </div>
+      <div style="position:relative;width:100%;aspect-ratio:4/5;border-radius:14px;overflow:hidden;background:#000;">
+        <video id="snsCamVideo" autoplay playsinline muted style="width:100%;height:100%;object-fit:cover;display:block;"></video>
+        <div id="snsCamOverlay" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;text-align:center;color:rgba(255,255,255,0.92);font-weight:900;padding:18px;background:rgba(0,0,0,0.18);"></div>
+      </div>
+      <div id="snsCamErr" style="font-size:12px;color:#FCA5A5;margin:8px 0 0;display:none;"></div>
+      <div style="display:grid;grid-template-columns:1fr 1.6fr;gap:8px;margin-top:10px;">
+        <button type="button" id="snsCamFlipBtn" style="min-height:46px;border-radius:12px;border:1px solid rgba(255,255,255,0.22);background:rgba(255,255,255,0.1);color:#fff;font-size:13px;font-weight:800;">카메라 전환</button>
+        <button type="button" id="snsCamSnapBtn" style="min-height:46px;border-radius:12px;border:none;background:#FFFFFF;color:#0B0E13;font-size:15px;font-weight:900;">찰칵! 촬영</button>
+      </div>
+    </div>
+  </div>
 
   <details class="card acc-card">
     <summary class="acc-head"><h2 class="section-title">상세데이터 CSV 저장</h2></summary>
@@ -3313,7 +3332,7 @@
   </details>
 
   <details class="card acc-card">
-    <summary class="acc-head"><h2 class="section-title">앱 버전 · 업데이트 확인 <span class="section-note" id="appVersionLabel" style="margin-left:6px;">v1.4.15</span></h2></summary>
+    <summary class="acc-head"><h2 class="section-title">앱 버전 · 업데이트 확인 <span class="section-note" id="appVersionLabel" style="margin-left:6px;">v1.4.16</span></h2></summary>
     <div class="acc-body">
       <p class="settings-desc">새 버전이 나와도 저절로 바뀌지 않아요. 아래 버튼으로 확인하고, 원할 때만 업데이트할 수 있어요. 업데이트해도 이 폰에 저장된 기록은 그대로 남아요.</p>
       <div class="settings-btn-row">
@@ -3353,8 +3372,9 @@
       <input class="input" id="rDate" type="date">
     </div>
     <div class="field-group">
-      <label class="field-label" for="rHours">운행 시간 (시간) <span class="ride-missing-tag" id="rHoursMiss" style="display:none;">미입력</span></label>
-      <input class="input" id="rHours" type="text" inputmode="decimal" placeholder="예: 6.5">
+      <label class="field-label" for="rHours">운행시간 <span class="ride-missing-tag" id="rHoursMiss" style="display:none;">미입력</span></label>
+      <input class="input" id="rHours" type="text" inputmode="decimal" placeholder="예: 946 (9시간 46분), 1002 (10시간 2분), 8.5">
+      <div id="rHoursParsedHint" style="font-size:11.5px;font-weight:700;color:#059669;margin-top:4px;display:none;"></div>
     </div>
     <div class="row-2">
       <div class="field-group">
@@ -5718,11 +5738,56 @@
 
   let pendingOverwrite = null;
 
+  function parseRideHoursInput(raw) {
+    const t = String(raw || "").trim();
+    if (!t) return { hours: 0, label: "" };
+    // e.g. "9시간 46분" or "9시간46분"
+    const korM = t.match(/^(\d+)\s*시간\s*(\d+)?\s*분?$/);
+    if (korM) {
+      const hh = parseInt(korM[1], 10) || 0;
+      const mm = parseInt(korM[2] || "0", 10) || 0;
+      if (mm < 60) return { hours: Math.round((hh + mm / 60) * 100) / 100, label: `${hh}시간 ${mm}분` };
+    }
+    // e.g. "9:46" or "10:02"
+    const colM = t.match(/^(\d{1,2})\s*:\s*(\d{1,2})$/);
+    if (colM) {
+      const hh = parseInt(colM[1], 10) || 0;
+      const mm = parseInt(colM[2], 10) || 0;
+      if (mm < 60) return { hours: Math.round((hh + mm / 60) * 100) / 100, label: `${hh}시간 ${mm}분` };
+    }
+    // e.g. "946" (9h 46m) or "1002" (10h 02m) — pure 3 or 4 digit integer where last 2 digits < 60
+    const digitsOnly = t.replace(/,/g, "");
+    if (/^\d{3,4}$/.test(digitsOnly)) {
+      const hh = parseInt(digitsOnly.slice(0, -2), 10);
+      const mm = parseInt(digitsOnly.slice(-2), 10);
+      if (hh >= 0 && hh <= 24 && mm >= 0 && mm < 60) {
+        return { hours: Math.round((hh + mm / 60) * 100) / 100, label: `${hh}시간 ${mm}분` };
+      }
+    }
+    const dec = parseDec(t);
+    if (dec > 0) {
+      const hh = Math.floor(dec);
+      const mm = Math.round((dec - hh) * 60);
+      return { hours: Math.round(dec * 100) / 100, label: mm > 0 ? `${hh}시간 ${mm}분` : `${hh}시간` };
+    }
+    return { hours: 0, label: "" };
+  }
+
   function updateRideDistCalcHint() {
     const hRaw = $("rHours").value.trim();
     const sRaw = $("rStartKm").value.trim();
     const eRaw = $("rEndKm").value.trim();
-    const h = parseDec(hRaw);
+    const parsedH = parseRideHoursInput(hRaw);
+    const h = parsedH.hours;
+    const hHint = $("rHoursParsedHint");
+    if (hHint) {
+      if (h > 0 && (/^\d{3,4}$/.test(hRaw) || hRaw.includes(":") || hRaw.includes("시간"))) {
+        hHint.style.display = "block";
+        hHint.textContent = `= ${parsedH.label} (${h.toFixed(2)}시간으로 저장)`;
+      } else {
+        hHint.style.display = "none";
+      }
+    }
     const s = parseSignedDec(sRaw);
     const e = parseSignedDec(eRaw);
     const el = $("rDistCalc");
@@ -5996,7 +6061,7 @@
       $("rideErr").textContent = "날짜를 선택해 주세요.";
       return;
     }
-    const hours = parseDec($("rHours").value);
+    const hours = parseRideHoursInput($("rHours").value).hours;
     const startRaw = $("rStartKm").value.trim();
     const endRaw = $("rEndKm").value.trim();
     const startKm = parseSignedDec(startRaw);
@@ -8242,7 +8307,7 @@
 
   // ── 앱 버전 · 선택적 업데이트 ────────────────────────────────────────────
   // 버전을 올릴 때는 이 값과 version.json, sw.js의 버전을 함께 바꿉니다.
-  const APP_VERSION = "1.4.15";
+  const APP_VERSION = "1.4.16";
   const UPDATE_DISMISS_KEY = "dl_update_dismissed";
   const VERSION_URL = "./version.json";
   let latestRemoteVersion = "";
@@ -8938,9 +9003,9 @@
   applyStlVis();
 })();
 </script>
-</body>
 <style>
   .sns-seg-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .sns-style-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
   .sns-seg-btn {
     appearance: none;
     border: 1px solid rgba(15, 23, 42, 0.12);
@@ -8948,7 +9013,7 @@
     color: var(--quiet);
     border-radius: 10px;
     padding: 8px 4px;
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 800;
     cursor: pointer;
     transition: all 140ms ease;
@@ -8962,6 +9027,16 @@
     .sns-seg-btn { border-color: rgba(255, 255, 255, 0.12); }
     .sns-seg-btn.active { background: #4ADE80; border-color: #4ADE80; color: #0B1218; }
   }
+  .sns-checker-bg {
+    background-image:
+      linear-gradient(45deg, #2a2f3a 25%, transparent 25%),
+      linear-gradient(-45deg, #2a2f3a 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #2a2f3a 75%),
+      linear-gradient(-45deg, transparent 75%, #2a2f3a 75%) !important;
+    background-size: 20px 20px !important;
+    background-position: 0 0, 0 10px, 10px -10px, -10px 0 !important;
+    background-color: #1b1f27 !important;
+  }
 </style>
 <script>
 (() => {
@@ -8973,223 +9048,330 @@
   if (!canvas || !card) return;
   const ctx = canvas.getContext("2d");
 
-  let snsPeriod = "month";
+  let userImg = null;
   let bgImg = null;
   let bgReady = false;
-  let bgLoading = false;
+  let logoImg = null;
+  let logoReady = false;
+  let camStream = null;
+  let camFacing = "user";
 
+  const FONT_STACK = '-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif';
+  const DAYS_KR = ["일", "월", "화", "수", "목", "금", "토"];
   const fmtInt = (n) => Math.round(Number(n) || 0).toLocaleString("ko-KR");
   const pad2 = (n) => String(n).padStart(2, "0");
   const toDS = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
 
-  function ensureBg(cb) {
-    if (bgReady && bgImg) { cb && cb(); return; }
-    if (bgLoading) return;
-    bgLoading = true;
-    const im = new Image();
-    im.onload = () => { bgImg = im; bgReady = true; bgLoading = false; renderSnsCanvas(); cb && cb(); };
-    im.onerror = () => { bgLoading = false; };
-    im.src = "./sns-bg-rider.jpg?v=1.4.15";
+  function ensureAssets(cb) {
+    let pending = 0;
+    const done = () => { if (--pending <= 0) { renderSnsCanvas(); cb && cb(); } };
+    if (!bgReady) {
+      pending++;
+      const im = new Image();
+      im.onload = () => { bgImg = im; bgReady = true; done(); };
+      im.onerror = () => { bgReady = true; done(); };
+      im.src = "./sns-bg-rider.jpg?v=1.4.16";
+    }
+    if (!logoReady) {
+      pending++;
+      const lm = new Image();
+      lm.onload = () => { logoImg = lm; logoReady = true; done(); };
+      lm.onerror = () => { logoReady = true; done(); };
+      lm.src = "./icon-192.png?v=1.4.16";
+    }
+    if (pending === 0) { renderSnsCanvas(); cb && cb(); }
   }
 
   function initInputs() {
-    const now = new Date();
-    const y = C.getViewYear ? C.getViewYear() : now.getFullYear();
-    const m = C.getViewMonth ? C.getViewMonth() : (now.getMonth() + 1);
-    const dStr = toDS(now);
-    if ($("snsDateInput") && !$("snsDateInput").value) $("snsDateInput").value = dStr;
-    if ($("snsMonthInput") && !$("snsMonthInput").value) $("snsMonthInput").value = `${y}-${pad2(m)}`;
-    const ySel = $("snsYearSelect");
-    if (ySel && !ySel.options.length) {
-      const entries = C.loadAllEntries ? C.loadAllEntries() : [];
-      const ys = new Set([now.getFullYear(), y]);
-      entries.forEach((e) => { if (e && e.date && e.date.length >= 4) ys.add(parseInt(e.date.slice(0, 4), 10)); });
-      [...ys].filter(Boolean).sort((a, b) => b - a).forEach((yr) => {
-        const opt = document.createElement("option");
-        opt.value = String(yr);
-        opt.textContent = `${yr}년`;
-        ySel.appendChild(opt);
-      });
-      ySel.value = String(y);
+    if ($("snsDateInput") && !$("snsDateInput").value) {
+      const all = C.loadAllEntries ? C.loadAllEntries() : [];
+      const dates = all.map((e) => e && e.date).filter(Boolean).sort();
+      const preset = dates.length ? dates[dates.length - 1] : toDS(new Date());
+      $("snsDateInput").value = preset;
     }
-    syncInputVisibility();
+    if ($("snsClearPhotoBtn")) $("snsClearPhotoBtn").style.display = userImg ? "" : "none";
   }
 
-  function syncInputVisibility() {
-    if ($("snsDateInput")) $("snsDateInput").style.display = (snsPeriod === "day" || snsPeriod === "week") ? "" : "none";
-    if ($("snsMonthInput")) $("snsMonthInput").style.display = (snsPeriod === "month") ? "" : "none";
-    if ($("snsYearSelect")) $("snsYearSelect").style.display = (snsPeriod === "year") ? "" : "none";
-    document.querySelectorAll("#snsPeriodBtns .sns-seg-btn").forEach((b) => {
-      b.classList.toggle("active", b.dataset.snsPeriod === snsPeriod);
-    });
-  }
+  function calcDayStats() {
+    const dStr = ($("snsDateInput") && $("snsDateInput").value) || toDS(new Date());
+    const p = dStr.split("-").map(Number);
+    const dt = new Date(p[0], (p[1] || 1) - 1, p[2] || 1);
+    const dayLabel = `${dStr.replaceAll("-", ".")} (${DAYS_KR[dt.getDay()]})`;
 
-  function calcStats() {
     const all = C.loadAllEntries ? C.loadAllEntries() : [];
     const rideMap = C.buildDayRideMap ? C.buildDayRideMap(all) : {};
-    let label = "";
-    let fname = "changdalpan-sns";
-    let startStr = "";
-    let endStr = "";
-    const now = new Date();
-
-    if (snsPeriod === "day") {
-      const d = ($("snsDateInput") && $("snsDateInput").value) || toDS(now);
-      startStr = d; endStr = d;
-      label = d.replaceAll("-", ".");
-      fname = `changdalpan-day-${d}`;
-    } else if (snsPeriod === "week") {
-      const baseStr = ($("snsDateInput") && $("snsDateInput").value) || toDS(now);
-      const bp = baseStr.split("-").map(Number);
-      const bd = new Date(bp[0], bp[1] - 1, bp[2]);
-      const ws = C.getWeekStart ? C.getWeekStart() : 3;
-      const diff = (bd.getDay() - ws + 7) % 7;
-      const sd = new Date(bd); sd.setDate(bd.getDate() - diff);
-      const ed = new Date(sd); ed.setDate(sd.getDate() + 6);
-      startStr = toDS(sd); endStr = toDS(ed);
-      label = `${pad2(sd.getMonth() + 1)}.${pad2(sd.getDate())}~${pad2(ed.getMonth() + 1)}.${pad2(ed.getDate())}`;
-      fname = `changdalpan-week-${startStr}`;
-    } else if (snsPeriod === "month") {
-      const ym = ($("snsMonthInput") && $("snsMonthInput").value) || `${now.getFullYear()}-${pad2(now.getMonth() + 1)}`;
-      const mp = ym.split("-").map(Number);
-      const lastD = new Date(mp[0], mp[1], 0).getDate();
-      startStr = `${ym}-01`; endStr = `${ym}-${pad2(lastD)}`;
-      label = `${mp[0]}.${pad2(mp[1])}`;
-      fname = `changdalpan-month-${ym}`;
-    } else {
-      const yr = ($("snsYearSelect") && $("snsYearSelect").value) || String(now.getFullYear());
-      startStr = `${yr}-01-01`; endStr = `${yr}-12-31`;
-      label = `${yr}년`;
-      fname = `changdalpan-year-${yr}`;
-    }
-
     let totalGross = 0;
     let totalCount = 0;
+    const byPlat = {};
     all.forEach((e) => {
-      if (!e || !e.date || e.date < startStr || e.date > endStr) return;
-      totalGross += Number(e.gross || 0) + Number(e.promo || 0);
-      totalCount += Number(e.count || 0);
+      if (!e || e.date !== dStr) return;
+      const amt = Number(e.gross || 0) + Number(e.promo || 0);
+      const cnt = Number(e.count || 0);
+      if (amt <= 0 && cnt <= 0) return;
+      const pl = String(e.platform || "기타");
+      totalGross += amt;
+      totalCount += cnt;
+      if (!byPlat[pl]) byPlat[pl] = { amount: 0, count: 0 };
+      byPlat[pl].amount += amt;
+      byPlat[pl].count += cnt;
     });
 
-    let totalHours = 0;
-    let totalDist = 0;
-    Object.entries(rideMap).forEach(([d, rm]) => {
-      if (d < startStr || d > endStr || !rm) return;
-      totalHours += Number(rm.hours || 0);
-      totalDist += Number(rm.distance || 0);
-    });
+    const plats = Object.entries(byPlat)
+      .sort((a, b) => b[1].amount - a[1].amount)
+      .map(([name, v]) => ({ name, amount: Math.round(v.amount), count: Math.round(v.count) }));
+
+    const rm = rideMap[dStr] || {};
+    const totalHours = Math.round(Number(rm.hours || 0) * 10) / 10;
+    const totalDist = Math.round(Number(rm.distance || 0) * 10) / 10;
 
     return {
-      label, fname, startStr, endStr,
+      dStr, dayLabel,
+      fname: `changdalpan-${dStr}`,
       totalGross: Math.round(totalGross),
       totalCount: Math.round(totalCount),
-      totalHours: Math.round(totalHours * 10) / 10,
-      totalDist: Math.round(totalDist * 10) / 10
+      plats,
+      totalHours,
+      totalDist
     };
   }
 
-  function seededRand(seed) {
-    let s = seed % 2147483647;
-    if (s <= 0) s += 2147483646;
-    return () => (s = (s * 16807) % 2147483647) / 2147483647;
+  function drawCoverBlurred(im, W, H, blurPx) {
+    const off = document.createElement("canvas");
+    off.width = W;
+    off.height = H;
+    const oc = off.getContext("2d");
+    const sw = im.naturalWidth || im.width;
+    const sh = im.naturalHeight || im.height;
+    const scale = Math.max(W / sw, H / sh) * 1.04;
+    const dw = sw * scale;
+    const dh = sh * scale;
+    if (blurPx > 0) oc.filter = `blur(${blurPx}px)`;
+    oc.drawImage(im, (W - dw) / 2, (H - dh) / 2, dw, dh);
+    oc.filter = "none";
+    ctx.drawImage(off, 0, 0);
   }
 
-  function drawGraffitiLine(text, x, y, fontSize, fillColor, seed, maxWidth) {
-    ctx.save();
-    ctx.translate(x, y);
-    // Match the weathered brick wall slope going gently down-right (~7.8 deg)
-    ctx.rotate(7.8 * Math.PI / 180);
-    ctx.font = `900 ${fontSize}px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif`;
-    ctx.textBaseline = "top";
-    ctx.textAlign = "left";
-    ctx.lineJoin = "round";
-    ctx.miterLimit = 2;
+  // Crisp SOLID WHITE debossed (음각) text with ZERO outer drop shadow!
+  function drawDebossedSolidText(text, x, y, font, depth) {
+    const tmp = document.createElement("canvas");
+    tmp.width = 1080;
+    tmp.height = 240;
+    const tc = tmp.getContext("2d");
+    tc.font = font;
+    tc.textAlign = "center";
+    tc.textBaseline = "middle";
+    const cy = 120;
 
-    const measured = ctx.measureText(text).width;
-    const scaleX = (maxWidth && measured > maxWidth) ? (maxWidth / measured) : 1;
-    if (scaleX < 1) ctx.scale(scaleX, 1);
+    // 1. Bottom-right luminous catchlight edge (subtle carved lip)
+    tc.fillStyle = "rgba(255, 255, 255, 0.58)";
+    tc.fillText(text, x + depth * 0.45, cy + depth * 0.7);
 
-    // Subtle dark aerosol overspray halo
-    ctx.save();
-    ctx.shadowColor = "rgba(0, 0, 0, 0.72)";
-    ctx.shadowBlur = 18;
-    ctx.shadowOffsetX = 0;
-    ctx.shadowOffsetY = 2;
-    ctx.strokeStyle = "rgba(10, 12, 16, 0.88)";
-    ctx.lineWidth = Math.max(10, Math.round(fontSize * 0.16));
-    ctx.strokeText(text, 0, 0);
-    ctx.restore();
+    // 2. Solid crisp white glyph mask + recessed top-left inner shadow
+    const gCan = document.createElement("canvas");
+    gCan.width = 1080;
+    gCan.height = 240;
+    const gc = gCan.getContext("2d");
+    gc.font = font;
+    gc.textAlign = "center";
+    gc.textBaseline = "middle";
+    gc.fillStyle = "rgba(248, 250, 253, 0.98)";
+    gc.fillText(text, x, cy);
 
-    // Inner bright spray paint fill
-    ctx.fillStyle = fillColor;
-    ctx.globalAlpha = 0.92;
-    ctx.fillText(text, 0, 0);
+    // Subtract shifted mask to isolate top-left inner edge shadow strictly inside the letters!
+    const shCan = document.createElement("canvas");
+    shCan.width = 1080;
+    shCan.height = 240;
+    const sc = shCan.getContext("2d");
+    sc.font = font;
+    sc.textAlign = "center";
+    sc.textBaseline = "middle";
+    sc.fillStyle = "rgba(0, 0, 0, 0.72)";
+    sc.fillText(text, x, cy);
+    sc.globalCompositeOperation = "destination-out";
+    sc.fillText(text, x + depth * 0.85, cy + depth * 1.1);
+    sc.globalCompositeOperation = "source-over";
 
-    // Paint drips
-    const rnd = seededRand(seed);
-    const drawW = Math.min(measured, maxWidth || measured);
-    for (let i = 0; i < 6; i++) {
-      const dx = 18 + rnd() * Math.max(24, drawW - 36);
-      const dy = fontSize * 0.90;
-      const dl = 14 + rnd() * (fontSize * 0.42);
-      const lw = 2.2 + rnd() * 3.2;
-      ctx.globalAlpha = 0.82;
-      ctx.fillStyle = rnd() > 0.28 ? fillColor : "rgba(10,12,16,0.9)";
-      ctx.beginPath();
-      ctx.roundRect(dx - lw / 2, dy, lw, dl, lw / 2);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.arc(dx, dy + dl, lw * 0.72, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.restore();
+    // Softly blur inner shadow & clip to glyph interior
+    const shBlur = document.createElement("canvas");
+    shBlur.width = 1080;
+    shBlur.height = 240;
+    const sb = shBlur.getContext("2d");
+    sb.filter = `blur(${Math.max(1.2, depth * 0.75)}px)`;
+    sb.drawImage(shCan, 0, 0);
+    sb.filter = "none";
+
+    gc.globalCompositeOperation = "source-atop";
+    gc.drawImage(shBlur, 0, 0);
+    gc.globalCompositeOperation = "source-over";
+
+    ctx.drawImage(tmp, 0, y - cy);
+    ctx.drawImage(gCan, 0, y - cy);
+  }
+
+  function drawDebossedWithUnit(mainText, mainSize, unitText, unitSize, cx, y, depth) {
+    const mFont = `900 ${mainSize}px ${FONT_STACK}`;
+    const uFont = `800 ${unitSize}px ${FONT_STACK}`;
+    ctx.font = mFont;
+    const mw = ctx.measureText(mainText).width;
+    ctx.font = uFont;
+    const uw = ctx.measureText(unitText).width;
+    const gap = Math.round(unitSize * 0.24);
+    const totalW = mw + gap + uw;
+    const mainCx = cx - totalW / 2 + mw / 2;
+    const unitCx = cx + totalW / 2 - uw / 2;
+    drawDebossedSolidText(mainText, mainCx, y, mFont, depth);
+    drawDebossedSolidText(unitText, unitCx, y + Math.round(mainSize * 0.16), uFont, Math.max(2, depth - 2));
   }
 
   function renderSnsCanvas() {
     initInputs();
-    const s = calcStats();
+    const s = calcDayStats();
     const W = 1080, H = 1350;
     ctx.clearRect(0, 0, W, H);
-    if (bgReady && bgImg) {
-      ctx.drawImage(bgImg, 0, 0, W, H);
-    } else {
-      ctx.fillStyle = "#14181E";
+
+    const src = userImg || bgImg;
+    if (src) {
+      drawCoverBlurred(src, W, H, 10);
+      ctx.fillStyle = "rgba(14, 17, 22, 0.24)";
       ctx.fillRect(0, 0, W, H);
-      ensureBg();
+    } else {
+      const g = ctx.createLinearGradient(0, 0, W, H);
+      g.addColorStop(0, "#1E293B");
+      g.addColorStop(1, "#0F172A");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+      ensureAssets();
     }
 
-    const hrsText = `${(s.totalHours % 1 === 0 ? s.totalHours.toFixed(0) : s.totalHours.toFixed(1))}시간`;
-    const distText = `${(s.totalDist % 1 === 0 ? fmtInt(s.totalDist) : s.totalDist.toLocaleString("ko-KR"))}km`;
+    const cx = W / 2;
+    // Date
+    drawDebossedSolidText(s.dayLabel, cx, 178, `700 28px ${FONT_STACK}`, 2);
 
-    drawGraffitiLine(s.label, 58, 430, 74, "#4ADE80", 101, 560);
-    drawGraffitiLine(`${fmtInt(s.totalGross)}원`, 50, 535, 118, "#F8F8F4", 202, 710);
-    drawGraffitiLine(hrsText, 58, 695, 80, "#F8F8F4", 303, 560);
-    drawGraffitiLine(distText, 62, 818, 84, "#4ADE80", 404, 540);
+    // 1. 총액 + 총 건수 + 플랫폼별 세로 정렬
+    drawDebossedWithUnit(fmtInt(s.totalGross), 138, "원", 46, cx, 314, 5);
+    drawDebossedSolidText(`총 ${fmtInt(s.totalCount)}건`, cx, 418, `800 42px ${FONT_STACK}`, 2.5);
+
+    let nextY = 480;
+    s.plats.slice(0, 4).forEach((p) => {
+      drawDebossedSolidText(`${p.name}  ${fmtInt(p.amount)}원 (${fmtInt(p.count)}건)`, cx, nextY, `700 34px ${FONT_STACK}`, 2);
+      nextY += 50;
+    });
+
+    // 2. 시간 (no label, suffix `h`, generous breathing room)
+    const hVal = s.totalHours > 0 ? (s.totalHours % 1 === 0 ? s.totalHours.toFixed(1) : s.totalHours.toFixed(1)) : "0.0";
+    const timeY = Math.max(728, nextY + 148);
+    drawDebossedWithUnit(hVal, 138, "h", 54, cx, timeY, 5);
+
+    // 3. 거리 (no label, suffix `km`, generous breathing room)
+    const dVal = s.totalDist > 0 ? s.totalDist.toFixed(1) : "0.0";
+    const distY = timeY + 226;
+    drawDebossedWithUnit(dVal, 138, "km", 46, cx, distY, 5);
+
+    // Bottom-centered icon ONLY (no text, no outer shadow!)
+    if (logoImg) {
+      const sz = 92;
+      const gx = (W - sz) / 2;
+      const gy = H - 156;
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(gx, gy, sz, sz, 22);
+      ctx.clip();
+      ctx.drawImage(logoImg, gx, gy, sz, sz);
+      ctx.restore();
+    }
 
     if ($("snsPreviewHint")) {
-      $("snsPreviewHint").textContent = `${s.label} · ${fmtInt(s.totalGross)}원 · ${s.totalCount}건 · ${hrsText} · ${distText}`;
+      $("snsPreviewHint").textContent = `${s.dayLabel} · ${fmtInt(s.totalGross)}원 · 총 ${fmtInt(s.totalCount)}건 · ${hVal}h · ${dVal}km`;
+    }
+  }
+
+  function stopCamera() {
+    if (camStream) {
+      camStream.getTracks().forEach((t) => t.stop());
+      camStream = null;
+    }
+    if ($("snsCamVideo")) $("snsCamVideo").srcObject = null;
+    if ($("snsCamModal")) $("snsCamModal").classList.remove("open");
+  }
+
+  async function startCamera() {
+    stopCamera();
+    const modal = $("snsCamModal");
+    const errEl = $("snsCamErr");
+    if (!modal) return;
+    modal.classList.add("open");
+    if (errEl) { errEl.style.display = "none"; errEl.textContent = ""; }
+    const s = calcDayStats();
+    if ($("snsCamOverlay")) {
+      $("snsCamOverlay").innerHTML = `<div style="font-size:13px;opacity:0.85;">${s.dayLabel}</div><div style="font-size:34px;line-height:1.15;margin-top:4px;">${fmtInt(s.totalGross)}원</div><div style="font-size:16px;margin-top:4px;">총 ${fmtInt(s.totalCount)}건</div><div style="font-size:26px;margin-top:16px;">${s.totalHours.toFixed(1)}h · ${s.totalDist.toFixed(1)}km</div>`;
+    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      if (errEl) { errEl.style.display = "block"; errEl.textContent = "이 브라우저에서는 카메라 직접 실행이 안 돼요. 사진첩 선택을 이용해 주세요."; }
+      return;
+    }
+    try {
+      camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: camFacing }, audio: false });
+      const v = $("snsCamVideo");
+      v.srcObject = camStream;
+      v.style.transform = camFacing === "user" ? "scaleX(-1)" : "none";
+      await v.play();
+    } catch (e) {
+      if (errEl) { errEl.style.display = "block"; errEl.textContent = "카메라 권한을 허용해 주시거나, 아래 사진첩 선택을 이용해 주세요."; }
     }
   }
 
   card.addEventListener("toggle", () => {
-    if (card.open) { ensureBg(); renderSnsCanvas(); }
+    if (card.open) { ensureAssets(); renderSnsCanvas(); }
   });
-  document.querySelectorAll("#snsPeriodBtns .sns-seg-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      snsPeriod = btn.dataset.snsPeriod || "month";
-      syncInputVisibility();
+  if ($("snsDateInput")) $("snsDateInput").addEventListener("change", renderSnsCanvas);
+
+  if ($("snsOpenCamBtn")) $("snsOpenCamBtn").addEventListener("click", () => { camFacing = "user"; startCamera(); });
+  if ($("snsCamCloseBtn")) $("snsCamCloseBtn").addEventListener("click", stopCamera);
+  if ($("snsCamFlipBtn")) $("snsCamFlipBtn").addEventListener("click", () => {
+    camFacing = camFacing === "user" ? "environment" : "user";
+    startCamera();
+  });
+  if ($("snsCamSnapBtn")) $("snsCamSnapBtn").addEventListener("click", () => {
+    const v = $("snsCamVideo");
+    if (!v || !v.videoWidth) return;
+    const snap = document.createElement("canvas");
+    snap.width = v.videoWidth;
+    snap.height = v.videoHeight;
+    const sc = snap.getContext("2d");
+    if (camFacing === "user") { sc.translate(snap.width, 0); sc.scale(-1, 1); }
+    sc.drawImage(v, 0, 0);
+    const im = new Image();
+    im.onload = () => {
+      userImg = im;
+      stopCamera();
       renderSnsCanvas();
+    };
+    im.src = snap.toDataURL("image/jpeg", 0.92);
+  });
+
+  if ($("snsPickPhotoBtn") && $("snsPhotoInput")) {
+    $("snsPickPhotoBtn").addEventListener("click", () => $("snsPhotoInput").click());
+    $("snsPhotoInput").addEventListener("change", (ev) => {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const im = new Image();
+        im.onload = () => { userImg = im; renderSnsCanvas(); };
+        im.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+      ev.target.value = "";
     });
-  });
-  ["snsDateInput", "snsMonthInput", "snsYearSelect"].forEach((id) => {
-    if ($(id)) $(id).addEventListener("change", renderSnsCanvas);
-  });
+  }
+  if ($("snsClearPhotoBtn")) {
+    $("snsClearPhotoBtn").addEventListener("click", () => { userImg = null; renderSnsCanvas(); });
+  }
 
   if ($("snsDownloadBtn")) {
     $("snsDownloadBtn").addEventListener("click", () => {
-      const s = calcStats();
-      const doSave = () => {
-        renderSnsCanvas();
+      const s = calcDayStats();
+      ensureAssets(() => {
         canvas.toBlob((blob) => {
           if (!blob) return;
           const url = URL.createObjectURL(blob);
@@ -9201,20 +9383,18 @@
           document.body.removeChild(a);
           setTimeout(() => URL.revokeObjectURL(url), 1500);
         }, "image/png");
-      };
-      if (bgReady) doSave(); else ensureBg(doSave);
+      });
     });
   }
   if ($("snsNativeShareBtn")) {
-    $("snsNativeShareBtn").addEventListener("click", async () => {
-      const s = calcStats();
-      ensureBg(() => {
-        renderSnsCanvas();
+    $("snsNativeShareBtn").addEventListener("click", () => {
+      const s = calcDayStats();
+      ensureAssets(() => {
         canvas.toBlob(async (blob) => {
           if (!blob) return;
           const file = new File([blob], `${s.fname}.png`, { type: "image/png" });
           if (navigator.canShare && navigator.canShare({ files: [file] })) {
-            try { await navigator.share({ files: [file], title: `${s.label} 성과` }); return; } catch (e) { if (e && e.name === "AbortError") return; }
+            try { await navigator.share({ files: [file], title: `${s.dayLabel} 자랑하기` }); return; } catch (e) { if (e && e.name === "AbortError") return; }
           }
           const url = URL.createObjectURL(blob);
           const a = document.createElement("a");
