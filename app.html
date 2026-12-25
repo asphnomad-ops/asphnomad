@@ -13,10 +13,10 @@
 <title>창달판</title>
 <style>
   :root {
-    --ground: #F6F7F9;
+    --ground: #ECEFF3;
     --card: #FFFFFF;
-    --fill: #F3F4F6;
-    --fill-hover: #E9ECEF;
+    --fill: #EDF0F4;
+    --fill-hover: #E2E6EC;
     --text: #111214;
     --quiet: #6B7078;
     --faint: #9AA0A8;
@@ -106,9 +106,17 @@
 
   .card {
     background: var(--card);
+    border: 1px solid rgba(15, 23, 42, 0.08);
     border-radius: 20px;
     padding: 16px;
     min-width: 0;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+  @media (prefers-color-scheme: dark) {
+    .card {
+      border-color: rgba(255, 255, 255, 0.09);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+    }
   }
 
   .goals-stack {
@@ -3279,7 +3287,7 @@
   </details>
 
   <details class="card acc-card">
-    <summary class="acc-head"><h2 class="section-title">앱 버전 · 업데이트 확인 <span class="section-note" id="appVersionLabel" style="margin-left:6px;">v1.4.13</span></h2></summary>
+    <summary class="acc-head"><h2 class="section-title">앱 버전 · 업데이트 확인 <span class="section-note" id="appVersionLabel" style="margin-left:6px;">v1.4.14</span></h2></summary>
     <div class="acc-body">
       <p class="settings-desc">새 버전이 나와도 저절로 바뀌지 않아요. 아래 버튼으로 확인하고, 원할 때만 업데이트할 수 있어요. 업데이트해도 이 폰에 저장된 기록은 그대로 남아요.</p>
       <div class="settings-btn-row">
@@ -8208,7 +8216,7 @@
 
   // ── 앱 버전 · 선택적 업데이트 ────────────────────────────────────────────
   // 버전을 올릴 때는 이 값과 version.json, sw.js의 버전을 함께 바꿉니다.
-  const APP_VERSION = "1.4.13";
+  const APP_VERSION = "1.4.14";
   const UPDATE_DISMISS_KEY = "dl_update_dismissed";
   const VERSION_URL = "./version.json";
   let latestRemoteVersion = "";
