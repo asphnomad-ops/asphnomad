@@ -3293,7 +3293,7 @@
   </details>
 
   <details class="card acc-card">
-    <summary class="acc-head"><h2 class="section-title">앱 버전 · 업데이트 확인 <span class="section-note" id="appVersionLabel" style="margin-left:6px;">v1.4.20</span></h2></summary>
+    <summary class="acc-head"><h2 class="section-title">앱 버전 · 업데이트 확인 <span class="section-note" id="appVersionLabel" style="margin-left:6px;">v1.4.21</span></h2></summary>
     <div class="acc-body">
       <p class="settings-desc">새 버전이 나와도 저절로 바뀌지 않아요. 아래 버튼으로 확인하고, 원할 때만 업데이트할 수 있어요. 업데이트해도 이 폰에 저장된 기록은 그대로 남아요.</p>
       <div class="settings-btn-row">
@@ -8268,7 +8268,7 @@
 
   // ── 앱 버전 · 선택적 업데이트 ────────────────────────────────────────────
   // 버전을 올릴 때는 이 값과 version.json, sw.js의 버전을 함께 바꿉니다.
-  const APP_VERSION = "1.4.20";
+  const APP_VERSION = "1.4.21";
   const UPDATE_DISMISS_KEY = "dl_update_dismissed";
   const VERSION_URL = "./version.json";
   let latestRemoteVersion = "";
@@ -9099,7 +9099,7 @@
     const lm = new Image();
     lm.onload = () => { logoImg = lm; logoReady = true; if (userImg) renderSnsCanvas(); cb && cb(); };
     lm.onerror = () => { logoReady = true; cb && cb(); };
-    lm.src = "./icon-192.png?v=1.4.20";
+    lm.src = "./icon-192.png?v=1.4.21";
   }
 
   function initInputs() {
@@ -9272,7 +9272,7 @@
     const W = 1080, H = 1350;
     ctx.clearRect(0, 0, W, H);
 
-    drawCoverBlurred(userImg, W, H, 10);
+    drawCoverBlurred(userImg, W, H, 4);
     ctx.fillStyle = pal.scrim;
     ctx.fillRect(0, 0, W, H);
 
