@@ -3186,7 +3186,7 @@
   </details>
 
   <details class="card acc-card">
-    <summary class="acc-head"><h2 class="section-title">앱 버전 · 업데이트 확인 <span class="section-note" id="appVersionLabel" style="margin-left:6px;">v1.4.8</span></h2></summary>
+    <summary class="acc-head"><h2 class="section-title">앱 버전 · 업데이트 확인 <span class="section-note" id="appVersionLabel" style="margin-left:6px;">v1.4.9</span></h2></summary>
     <div class="acc-body">
       <p class="settings-desc">새 버전이 나와도 저절로 바뀌지 않아요. 아래 버튼으로 확인하고, 원할 때만 업데이트할 수 있어요. 업데이트해도 이 폰에 저장된 기록은 그대로 남아요.</p>
       <div class="settings-btn-row">
@@ -6154,6 +6154,39 @@
   const SHEET_URL_KEY = "dl_sheet_url";
   const SHEET_TOKEN_KEY = "dl_sheet_token";
   const SHEET_AUTO_KEY = "dl_sheet_auto";
+  const SHEET_PENDING_KEY = "dl_sheet_pending_v1";
+  let sheetFlushing = false;
+
+  function loadSheetPending() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(SHEET_PENDING_KEY) || "[]");
+      return Array.isArray(raw) ? raw : [];
+    } catch (e) { return []; }
+  }
+  function saveSheetPending(list) {
+    try {
+      if (list && list.length > 0) localStorage.setItem(SHEET_PENDING_KEY, JSON.stringify(list));
+      else localStorage.removeItem(SHEET_PENDING_KEY);
+    } catch (e) {}
+  }
+  function enqueueSheetPending(key, action, body) {
+    const list = loadSheetPending().filter((x) => x && x.key !== key);
+    const ts = Date.now();
+    list.push({ key, action, body: body || {}, ts });
+    saveSheetPending(list);
+    return ts;
+  }
+  function removeSheetPending(key, ts) {
+    const list = loadSheetPending().filter((x) => !(x && x.key === key && (!ts || x.ts === ts)));
+    saveSheetPending(list);
+    return list.length;
+  }
+  function sheetPendingKey(action, body) {
+    const d = (body && body.date) || "";
+    if (action === "upsert_ride") return `ride|${d}`;
+    const p = (body && body.platform) || "기타";
+    return `entry|${d}|${p}`;
+  }
 
   function getSheetCfg() {
     return {
@@ -6183,22 +6216,88 @@
   function autoSyncEntryToSheet(action, payload) {
     const cfg = getSheetCfg();
     if (!cfg.url || !cfg.auto) return;
+    const key = sheetPendingKey(action, payload);
+    const ts = enqueueSheetPending(key, action, payload);
     sheetPost(action, payload)
       .then((r) => {
-        if (r && r.ok) setSheetStatus(`실시간 시트 반영 완료 (${new Date().toLocaleTimeString("ko-KR")})`);
-        else setSheetStatus(`시트 반영 실패: ${(r && r.error) || "응답 확인"}`, true);
+        if (r && r.ok) {
+          const left = removeSheetPending(key, ts);
+          setSheetStatus(left > 0
+            ? `시트 반영 완료 · 대기 ${left}건 남음 (${new Date().toLocaleTimeString("ko-KR")})`
+            : `실시간 시트 반영 완료 (${new Date().toLocaleTimeString("ko-KR")})`);
+        } else {
+          const left = loadSheetPending().length;
+          setSheetStatus(`시트 반영 실패 (대기 ${left}건 · 자동 재시도 예정): ${(r && r.error) || "응답 확인"}`, true);
+        }
       })
-      .catch(() => setSheetStatus("오프라인/차단 환경으로 시트 자동 전송을 건너뛰었어요.", true));
+      .catch(() => {
+        const left = loadSheetPending().length;
+        setSheetStatus(`전송 대기 ${left}건 — 앱을 다시 열거나 연결되면 자동 재전송해요.`, true);
+      });
   }
   function autoSyncRideToSheet(dateStr, rideObj) {
     const cfg = getSheetCfg();
     if (!cfg.url || !cfg.auto) return;
-    sheetPost("upsert_ride", { date: dateStr, ...rideObj })
+    const payload = { date: dateStr, ...rideObj };
+    const key = sheetPendingKey("upsert_ride", payload);
+    const ts = enqueueSheetPending(key, "upsert_ride", payload);
+    sheetPost("upsert_ride", payload)
       .then((r) => {
-        if (r && r.ok) setSheetStatus(`운행기록 시트 반영 완료 (${new Date().toLocaleTimeString("ko-KR")})`);
-        else setSheetStatus(`운행기록 반영 실패: ${(r && r.error) || "응답 확인"}`, true);
+        if (r && r.ok) {
+          const left = removeSheetPending(key, ts);
+          setSheetStatus(left > 0
+            ? `운행기록 시트 반영 완료 · 대기 ${left}건 남음 (${new Date().toLocaleTimeString("ko-KR")})`
+            : `운행기록 시트 반영 완료 (${new Date().toLocaleTimeString("ko-KR")})`);
+        } else {
+          const left = loadSheetPending().length;
+          setSheetStatus(`운행기록 반영 실패 (대기 ${left}건 · 자동 재시도 예정): ${(r && r.error) || "응답 확인"}`, true);
+        }
       })
-      .catch(() => setSheetStatus("오프라인/차단 환경으로 시트 자동 전송을 건너뛰었어요.", true));
+      .catch(() => {
+        const left = loadSheetPending().length;
+        setSheetStatus(`운행기록 전송 대기 ${left}건 — 연결되면 자동 재전송해요.`, true);
+      });
+  }
+  async function flushSheetPendingQueue() {
+    if (sheetFlushing) return;
+    const cfg = getSheetCfg();
+    if (!cfg.url || !cfg.auto) return;
+    if (typeof navigator !== "undefined" && navigator.onLine === false) return;
+    const snapshot = loadSheetPending().sort((a, b) => (a.ts || 0) - (b.ts || 0));
+    if (!snapshot.length) return;
+    sheetFlushing = true;
+    let sent = 0;
+    try {
+      for (const item of snapshot) {
+        if (!item || !item.action) {
+          if (item && item.key) removeSheetPending(item.key, item.ts);
+          continue;
+        }
+        try {
+          const r = await sheetPost(item.action, item.body);
+          if (r && r.ok) {
+            removeSheetPending(item.key, item.ts);
+            sent += 1;
+          } else {
+            const left = loadSheetPending().length;
+            setSheetStatus(`자동 재전송 보류 (대기 ${left}건): ${(r && r.error) || "응답 확인"}`, true);
+            break;
+          }
+        } catch (e) {
+          const left = loadSheetPending().length;
+          setSheetStatus(`전송 대기 ${left}건 — 연결되면 자동 재전송해요.`, true);
+          break;
+        }
+      }
+      if (sent > 0) {
+        const left = loadSheetPending().length;
+        setSheetStatus(left > 0
+          ? `밀린 시트 전송 ${sent}건 완료 · 대기 ${left}건 남음`
+          : `밀린 시트 전송 완료! (${sent}건 · ${new Date().toLocaleTimeString("ko-KR")})`);
+      }
+    } finally {
+      sheetFlushing = false;
+    }
   }
 
   (function initSheetSyncUI() {
@@ -6206,8 +6305,21 @@
     if ($("sheetUrlInp")) $("sheetUrlInp").value = cfg.url;
     if ($("sheetTokenInp")) $("sheetTokenInp").value = cfg.token;
     if ($("sheetAutoChk")) $("sheetAutoChk").checked = cfg.auto;
-    if (cfg.url) setSheetStatus("연동 주소가 저장돼 있어요.");
+    const pendingCount = loadSheetPending().length;
+    if (cfg.url && pendingCount > 0) {
+      setSheetStatus(`전송 대기 ${pendingCount}건 — 곧 자동 재전송해요.`, true);
+    } else if (cfg.url) {
+      setSheetStatus("연동 주소가 저장돼 있어요.");
+    }
+    if (cfg.url && cfg.auto) {
+      setTimeout(() => { flushSheetPendingQueue(); }, 1500);
+    }
   })();
+
+  window.addEventListener("online", () => { flushSheetPendingQueue(); });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") flushSheetPendingQueue();
+  });
 
   if ($("sheetAutoChk")) {
     $("sheetAutoChk").addEventListener("change", () => {
@@ -6342,8 +6454,10 @@
           memo: e.memo || ""
         }));
         const res = await sheetPost("bulk_sync", { mode: "merge", entries, rides });
-        if (res && res.ok) setSheetStatus(`앱→시트 동기화 완료! (성과 ${entries.length}건 · 운행 ${rides.length}일)`);
-        else setSheetStatus(`보내기 실패: ${(res && res.error) || "오류"}`, true);
+        if (res && res.ok) {
+          saveSheetPending([]);
+          setSheetStatus(`앱→시트 동기화 완료! (성과 ${entries.length}건 · 운행 ${rides.length}일)`);
+        } else setSheetStatus(`보내기 실패: ${(res && res.error) || "오류"}`, true);
       } catch (e) {
         setSheetStatus("보내기 실패 (독립 실행 HTML/PWA에서 사용해 주세요.)", true);
       }
@@ -8001,7 +8115,7 @@
 
   // ── 앱 버전 · 선택적 업데이트 ────────────────────────────────────────────
   // 버전을 올릴 때는 이 값과 version.json, sw.js의 버전을 함께 바꿉니다.
-  const APP_VERSION = "1.4.8";
+  const APP_VERSION = "1.4.9";
   const UPDATE_DISMISS_KEY = "dl_update_dismissed";
   const VERSION_URL = "./version.json";
   let latestRemoteVersion = "";
