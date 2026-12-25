@@ -1,5 +1,5 @@
 /* 창달판 — Service Worker (선택적 업데이트 · 캐시 강제 갱신) */
-const VERSION = "1.4.14";
+const VERSION = "1.4.15";
 const CACHE_NAME = `changdalpan-v${VERSION}`;
 const APP_SHELL = [
   "./",
@@ -8,7 +8,8 @@ const APP_SHELL = [
   "./manifest.webmanifest",
   "./icon.svg",
   "./icon-192.png",
-  "./icon-512.png"
+  "./icon-512.png",
+  "./sns-bg-rider.jpg"
 ];
 
 self.addEventListener("install", (event) => {

@@ -3243,6 +3243,32 @@
     </div>
   </details>
 
+  <details class="card acc-card" id="snsShareCard">
+    <summary class="acc-head"><h2 class="section-title">SNS 성과 공유 이미지 저장</h2></summary>
+    <div class="acc-body">
+      <p class="settings-desc">배달통에 <b>안라무복 창달판</b>이 붙은 PCX와 라이더 배경에 <b>날짜 · 총액 · 시간 · 거리</b> 4줄을 그래피티 스타일로 새겨 4:5 SNS 공유 이미지(PNG)로 저장해요.</p>
+      <div class="sns-seg-row" id="snsPeriodBtns">
+        <button type="button" class="sns-seg-btn" data-sns-period="day">일당</button>
+        <button type="button" class="sns-seg-btn" data-sns-period="week">주급</button>
+        <button type="button" class="sns-seg-btn active" data-sns-period="month">월급</button>
+        <button type="button" class="sns-seg-btn" data-sns-period="year">연간</button>
+      </div>
+      <div style="margin:8px 0;">
+        <input class="input" id="snsDateInput" type="date" style="display:none;min-height:40px;font-size:13px;">
+        <input class="input" id="snsMonthInput" type="month" style="min-height:40px;font-size:13px;">
+        <select class="input" id="snsYearSelect" style="display:none;min-height:40px;font-size:13px;"></select>
+      </div>
+      <div id="snsPreviewHint" style="font-size:11.5px;font-weight:700;color:var(--quiet);margin-bottom:8px;"></div>
+      <div style="border-radius:14px;overflow:hidden;border:1px solid rgba(15,23,42,0.12);background:#111318;margin-bottom:10px;box-shadow:0 4px 14px rgba(15,23,42,0.12);">
+        <canvas id="snsShareCanvas" width="1080" height="1350" style="display:block;width:100%;height:auto;"></canvas>
+      </div>
+      <div class="settings-btn-row" style="grid-template-columns:1fr 1fr;">
+        <button class="settings-btn primary" id="snsDownloadBtn" type="button">이미지 저장 (PNG)</button>
+        <button class="settings-btn" id="snsNativeShareBtn" type="button">공유하기</button>
+      </div>
+    </div>
+  </details>
+
   <details class="card acc-card">
     <summary class="acc-head"><h2 class="section-title">상세데이터 CSV 저장</h2></summary>
     <div class="acc-body">
@@ -3287,7 +3313,7 @@
   </details>
 
   <details class="card acc-card">
-    <summary class="acc-head"><h2 class="section-title">앱 버전 · 업데이트 확인 <span class="section-note" id="appVersionLabel" style="margin-left:6px;">v1.4.14</span></h2></summary>
+    <summary class="acc-head"><h2 class="section-title">앱 버전 · 업데이트 확인 <span class="section-note" id="appVersionLabel" style="margin-left:6px;">v1.4.15</span></h2></summary>
     <div class="acc-body">
       <p class="settings-desc">새 버전이 나와도 저절로 바뀌지 않아요. 아래 버튼으로 확인하고, 원할 때만 업데이트할 수 있어요. 업데이트해도 이 폰에 저장된 기록은 그대로 남아요.</p>
       <div class="settings-btn-row">
@@ -8216,7 +8242,7 @@
 
   // ── 앱 버전 · 선택적 업데이트 ────────────────────────────────────────────
   // 버전을 올릴 때는 이 값과 version.json, sw.js의 버전을 함께 바꿉니다.
-  const APP_VERSION = "1.4.14";
+  const APP_VERSION = "1.4.15";
   const UPDATE_DISMISS_KEY = "dl_update_dismissed";
   const VERSION_URL = "./version.json";
   let latestRemoteVersion = "";
@@ -8345,6 +8371,8 @@
     getSelectedDayStr: () => selectedDayStr,
     getHolidays: () => (typeof KR_HOLIDAYS !== "undefined" ? KR_HOLIDAYS : {}),
     loadAllEntries: () => loadAllEntries(),
+    buildDayRideMap: (entries) => buildDayRideMap(entries),
+    getWeekStart: () => getWeekStart(),
     getPlatforms: () => getPlatforms(),
     savePlatforms: (list) => savePlatforms(list),
     renderPlatCfgModal: () => renderPlatCfgModal(),
@@ -8908,6 +8936,296 @@
     applyStlVis();
   });
   applyStlVis();
+})();
+</script>
+</body>
+<style>
+  .sns-seg-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .sns-seg-btn {
+    appearance: none;
+    border: 1px solid rgba(15, 23, 42, 0.12);
+    background: var(--fill);
+    color: var(--quiet);
+    border-radius: 10px;
+    padding: 8px 4px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 140ms ease;
+  }
+  .sns-seg-btn.active {
+    background: #132A3E;
+    border-color: #132A3E;
+    color: #FFFFFF;
+  }
+  @media (prefers-color-scheme: dark) {
+    .sns-seg-btn { border-color: rgba(255, 255, 255, 0.12); }
+    .sns-seg-btn.active { background: #4ADE80; border-color: #4ADE80; color: #0B1218; }
+  }
+</style>
+<script>
+(() => {
+  const C = window.__cdl;
+  if (!C) return;
+  const $ = C.$;
+  const canvas = $("snsShareCanvas");
+  const card = $("snsShareCard");
+  if (!canvas || !card) return;
+  const ctx = canvas.getContext("2d");
+
+  let snsPeriod = "month";
+  let bgImg = null;
+  let bgReady = false;
+  let bgLoading = false;
+
+  const fmtInt = (n) => Math.round(Number(n) || 0).toLocaleString("ko-KR");
+  const pad2 = (n) => String(n).padStart(2, "0");
+  const toDS = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+
+  function ensureBg(cb) {
+    if (bgReady && bgImg) { cb && cb(); return; }
+    if (bgLoading) return;
+    bgLoading = true;
+    const im = new Image();
+    im.onload = () => { bgImg = im; bgReady = true; bgLoading = false; renderSnsCanvas(); cb && cb(); };
+    im.onerror = () => { bgLoading = false; };
+    im.src = "./sns-bg-rider.jpg?v=1.4.15";
+  }
+
+  function initInputs() {
+    const now = new Date();
+    const y = C.getViewYear ? C.getViewYear() : now.getFullYear();
+    const m = C.getViewMonth ? C.getViewMonth() : (now.getMonth() + 1);
+    const dStr = toDS(now);
+    if ($("snsDateInput") && !$("snsDateInput").value) $("snsDateInput").value = dStr;
+    if ($("snsMonthInput") && !$("snsMonthInput").value) $("snsMonthInput").value = `${y}-${pad2(m)}`;
+    const ySel = $("snsYearSelect");
+    if (ySel && !ySel.options.length) {
+      const entries = C.loadAllEntries ? C.loadAllEntries() : [];
+      const ys = new Set([now.getFullYear(), y]);
+      entries.forEach((e) => { if (e && e.date && e.date.length >= 4) ys.add(parseInt(e.date.slice(0, 4), 10)); });
+      [...ys].filter(Boolean).sort((a, b) => b - a).forEach((yr) => {
+        const opt = document.createElement("option");
+        opt.value = String(yr);
+        opt.textContent = `${yr}년`;
+        ySel.appendChild(opt);
+      });
+      ySel.value = String(y);
+    }
+    syncInputVisibility();
+  }
+
+  function syncInputVisibility() {
+    if ($("snsDateInput")) $("snsDateInput").style.display = (snsPeriod === "day" || snsPeriod === "week") ? "" : "none";
+    if ($("snsMonthInput")) $("snsMonthInput").style.display = (snsPeriod === "month") ? "" : "none";
+    if ($("snsYearSelect")) $("snsYearSelect").style.display = (snsPeriod === "year") ? "" : "none";
+    document.querySelectorAll("#snsPeriodBtns .sns-seg-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.snsPeriod === snsPeriod);
+    });
+  }
+
+  function calcStats() {
+    const all = C.loadAllEntries ? C.loadAllEntries() : [];
+    const rideMap = C.buildDayRideMap ? C.buildDayRideMap(all) : {};
+    let label = "";
+    let fname = "changdalpan-sns";
+    let startStr = "";
+    let endStr = "";
+    const now = new Date();
+
+    if (snsPeriod === "day") {
+      const d = ($("snsDateInput") && $("snsDateInput").value) || toDS(now);
+      startStr = d; endStr = d;
+      label = d.replaceAll("-", ".");
+      fname = `changdalpan-day-${d}`;
+    } else if (snsPeriod === "week") {
+      const baseStr = ($("snsDateInput") && $("snsDateInput").value) || toDS(now);
+      const bp = baseStr.split("-").map(Number);
+      const bd = new Date(bp[0], bp[1] - 1, bp[2]);
+      const ws = C.getWeekStart ? C.getWeekStart() : 3;
+      const diff = (bd.getDay() - ws + 7) % 7;
+      const sd = new Date(bd); sd.setDate(bd.getDate() - diff);
+      const ed = new Date(sd); ed.setDate(sd.getDate() + 6);
+      startStr = toDS(sd); endStr = toDS(ed);
+      label = `${pad2(sd.getMonth() + 1)}.${pad2(sd.getDate())}~${pad2(ed.getMonth() + 1)}.${pad2(ed.getDate())}`;
+      fname = `changdalpan-week-${startStr}`;
+    } else if (snsPeriod === "month") {
+      const ym = ($("snsMonthInput") && $("snsMonthInput").value) || `${now.getFullYear()}-${pad2(now.getMonth() + 1)}`;
+      const mp = ym.split("-").map(Number);
+      const lastD = new Date(mp[0], mp[1], 0).getDate();
+      startStr = `${ym}-01`; endStr = `${ym}-${pad2(lastD)}`;
+      label = `${mp[0]}.${pad2(mp[1])}`;
+      fname = `changdalpan-month-${ym}`;
+    } else {
+      const yr = ($("snsYearSelect") && $("snsYearSelect").value) || String(now.getFullYear());
+      startStr = `${yr}-01-01`; endStr = `${yr}-12-31`;
+      label = `${yr}년`;
+      fname = `changdalpan-year-${yr}`;
+    }
+
+    let totalGross = 0;
+    let totalCount = 0;
+    all.forEach((e) => {
+      if (!e || !e.date || e.date < startStr || e.date > endStr) return;
+      totalGross += Number(e.gross || 0) + Number(e.promo || 0);
+      totalCount += Number(e.count || 0);
+    });
+
+    let totalHours = 0;
+    let totalDist = 0;
+    Object.entries(rideMap).forEach(([d, rm]) => {
+      if (d < startStr || d > endStr || !rm) return;
+      totalHours += Number(rm.hours || 0);
+      totalDist += Number(rm.distance || 0);
+    });
+
+    return {
+      label, fname, startStr, endStr,
+      totalGross: Math.round(totalGross),
+      totalCount: Math.round(totalCount),
+      totalHours: Math.round(totalHours * 10) / 10,
+      totalDist: Math.round(totalDist * 10) / 10
+    };
+  }
+
+  function seededRand(seed) {
+    let s = seed % 2147483647;
+    if (s <= 0) s += 2147483646;
+    return () => (s = (s * 16807) % 2147483647) / 2147483647;
+  }
+
+  function drawGraffitiLine(text, x, y, fontSize, fillColor, seed, maxWidth) {
+    ctx.save();
+    ctx.translate(x, y);
+    // Match the weathered brick wall slope going gently down-right (~7.8 deg)
+    ctx.rotate(7.8 * Math.PI / 180);
+    ctx.font = `900 ${fontSize}px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif`;
+    ctx.textBaseline = "top";
+    ctx.textAlign = "left";
+    ctx.lineJoin = "round";
+    ctx.miterLimit = 2;
+
+    const measured = ctx.measureText(text).width;
+    const scaleX = (maxWidth && measured > maxWidth) ? (maxWidth / measured) : 1;
+    if (scaleX < 1) ctx.scale(scaleX, 1);
+
+    // Subtle dark aerosol overspray halo
+    ctx.save();
+    ctx.shadowColor = "rgba(0, 0, 0, 0.72)";
+    ctx.shadowBlur = 18;
+    ctx.shadowOffsetX = 0;
+    ctx.shadowOffsetY = 2;
+    ctx.strokeStyle = "rgba(10, 12, 16, 0.88)";
+    ctx.lineWidth = Math.max(10, Math.round(fontSize * 0.16));
+    ctx.strokeText(text, 0, 0);
+    ctx.restore();
+
+    // Inner bright spray paint fill
+    ctx.fillStyle = fillColor;
+    ctx.globalAlpha = 0.92;
+    ctx.fillText(text, 0, 0);
+
+    // Paint drips
+    const rnd = seededRand(seed);
+    const drawW = Math.min(measured, maxWidth || measured);
+    for (let i = 0; i < 6; i++) {
+      const dx = 18 + rnd() * Math.max(24, drawW - 36);
+      const dy = fontSize * 0.90;
+      const dl = 14 + rnd() * (fontSize * 0.42);
+      const lw = 2.2 + rnd() * 3.2;
+      ctx.globalAlpha = 0.82;
+      ctx.fillStyle = rnd() > 0.28 ? fillColor : "rgba(10,12,16,0.9)";
+      ctx.beginPath();
+      ctx.roundRect(dx - lw / 2, dy, lw, dl, lw / 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(dx, dy + dl, lw * 0.72, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function renderSnsCanvas() {
+    initInputs();
+    const s = calcStats();
+    const W = 1080, H = 1350;
+    ctx.clearRect(0, 0, W, H);
+    if (bgReady && bgImg) {
+      ctx.drawImage(bgImg, 0, 0, W, H);
+    } else {
+      ctx.fillStyle = "#14181E";
+      ctx.fillRect(0, 0, W, H);
+      ensureBg();
+    }
+
+    const hrsText = `${(s.totalHours % 1 === 0 ? s.totalHours.toFixed(0) : s.totalHours.toFixed(1))}시간`;
+    const distText = `${(s.totalDist % 1 === 0 ? fmtInt(s.totalDist) : s.totalDist.toLocaleString("ko-KR"))}km`;
+
+    drawGraffitiLine(s.label, 58, 430, 74, "#4ADE80", 101, 560);
+    drawGraffitiLine(`${fmtInt(s.totalGross)}원`, 50, 535, 118, "#F8F8F4", 202, 710);
+    drawGraffitiLine(hrsText, 58, 695, 80, "#F8F8F4", 303, 560);
+    drawGraffitiLine(distText, 62, 818, 84, "#4ADE80", 404, 540);
+
+    if ($("snsPreviewHint")) {
+      $("snsPreviewHint").textContent = `${s.label} · ${fmtInt(s.totalGross)}원 · ${s.totalCount}건 · ${hrsText} · ${distText}`;
+    }
+  }
+
+  card.addEventListener("toggle", () => {
+    if (card.open) { ensureBg(); renderSnsCanvas(); }
+  });
+  document.querySelectorAll("#snsPeriodBtns .sns-seg-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      snsPeriod = btn.dataset.snsPeriod || "month";
+      syncInputVisibility();
+      renderSnsCanvas();
+    });
+  });
+  ["snsDateInput", "snsMonthInput", "snsYearSelect"].forEach((id) => {
+    if ($(id)) $(id).addEventListener("change", renderSnsCanvas);
+  });
+
+  if ($("snsDownloadBtn")) {
+    $("snsDownloadBtn").addEventListener("click", () => {
+      const s = calcStats();
+      const doSave = () => {
+        renderSnsCanvas();
+        canvas.toBlob((blob) => {
+          if (!blob) return;
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `${s.fname}.png`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+        }, "image/png");
+      };
+      if (bgReady) doSave(); else ensureBg(doSave);
+    });
+  }
+  if ($("snsNativeShareBtn")) {
+    $("snsNativeShareBtn").addEventListener("click", async () => {
+      const s = calcStats();
+      ensureBg(() => {
+        renderSnsCanvas();
+        canvas.toBlob(async (blob) => {
+          if (!blob) return;
+          const file = new File([blob], `${s.fname}.png`, { type: "image/png" });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            try { await navigator.share({ files: [file], title: `${s.label} 성과` }); return; } catch (e) { if (e && e.name === "AbortError") return; }
+          }
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `${s.fname}.png`;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+        }, "image/png");
+      });
+    });
+  }
 })();
 </script>
 </body>
