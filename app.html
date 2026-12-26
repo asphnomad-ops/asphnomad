@@ -587,11 +587,35 @@
     position: absolute;
     inset: 0 auto 0 0;
     width: 0%;
-    background: rgba(255, 255, 255, 0.11);
-    border-right: 1.5px dashed rgba(255, 255, 255, 0.68);
+    border-radius: 999px;
+    border-right: none;
+    background: rgba(255, 255, 255, 0.14);
     pointer-events: none;
     z-index: 1;
-    transition: width 220ms ease-out;
+    transition: width 320ms cubic-bezier(0.22, 1, 0.36, 1), background 220ms ease-out;
+  }
+  .pacer-bg-bar.behind {
+    background: rgba(235, 64, 96, 0.34);
+    z-index: 1;
+  }
+  .pacer-bg-bar.ahead {
+    background: rgba(8, 48, 24, 0.36);
+    z-index: 2;
+  }
+  .pacer-bg-bar.ahead::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    bottom: 2px;
+    right: 0;
+    width: 2.5px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.85);
+    pointer-events: none;
+  }
+  .hero-progress-inner {
+    position: relative;
+    z-index: 3;
   }
   .goal-top-caption {
     font-size: 11px;
@@ -3329,7 +3353,7 @@
   </details>
 
   <details class="card acc-card">
-    <summary class="acc-head"><h2 class="section-title">앱 버전 · 업데이트 확인 <span class="section-note" id="appVersionLabel" style="margin-left:6px;">v1.4.23</span></h2></summary>
+    <summary class="acc-head"><h2 class="section-title">앱 버전 · 업데이트 확인 <span class="section-note" id="appVersionLabel" style="margin-left:6px;">v1.4.24</span></h2></summary>
     <div class="acc-body">
       <p class="settings-desc">새 버전이 나와도 저절로 바뀌지 않아요. 아래 버튼으로 확인하고, 원할 때만 업데이트할 수 있어요. 업데이트해도 이 폰에 저장된 기록은 그대로 남아요.</p>
       <div class="settings-btn-row">
@@ -4176,10 +4200,11 @@
       $("heroPct").textContent = `${pct}%`;
       $("goalFill").style.width = `${Math.min(100, pct)}%`;
       $("goalFill").style.background = pace.fillColor;
-      $("mainPacerLine").style.display = "block";
-      $("mainPacerLine").style.width = `${Math.min(100, Math.max(0, pace.pacerPct))}%`;
       const absDiff = Math.round(Math.abs(pace.diff));
       const isAhead = pace.diff >= 0;
+      $("mainPacerLine").className = `pacer-bg-bar ${isAhead ? "ahead" : "behind"}`;
+      $("mainPacerLine").style.display = "block";
+      $("mainPacerLine").style.width = `${Math.min(100, Math.max(0, pace.pacerPct))}%`;
       let remText = "";
       if (totalGross >= goal) {
         remText = `달성 (${remWorkDays}일)`;
@@ -4235,6 +4260,9 @@
       $("weeklyPct").textContent = `${wPct}%`;
       $("weeklyFill").style.width = `${Math.min(100, wPct)}%`;
       $("weeklyFill").style.background = wPace.fillColor;
+      const wAbsDiff = Math.round(Math.abs(wPace.diff));
+      const wIsAhead = wPace.diff >= 0;
+      $("weeklyPacerLine").className = `pacer-bg-bar ${wIsAhead ? "ahead" : "behind"}`;
       $("weeklyPacerLine").style.display = "block";
       $("weeklyPacerLine").style.width = `${Math.min(100, Math.max(0, wPace.pacerPct))}%`;
 
@@ -4244,8 +4272,6 @@
         const ds = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
         if (!offDays.has(ds) && !wWorkDays.has(ds)) wRemDays++;
       }
-      const wAbsDiff = Math.round(Math.abs(wPace.diff));
-      const wIsAhead = wPace.diff >= 0;
       let wRemText = "";
       if (wTotal >= wGoal) {
         wRemText = `달성 (${wRemDays}일)`;
@@ -4350,8 +4376,8 @@
               </div>
             </div>
             <div class="hero-progress-box" style="background:rgba(${rgb}, 0.14);border-color:rgba(${rgb}, 0.28);">
-              <div class="pacer-bg-bar" style="width:${Math.min(100, Math.max(0, pace.pacerPct))}%;background:rgba(255,255,255,0.10);border-right:1.5px dashed rgba(255,255,255,0.58);"></div>
-              <div class="hero-progress-fill" style="width:${Math.min(100, pct)}%;background:${(isAhead || (target > 0 && cur >= target)) ? "linear-gradient(90deg, #16A34A, #4ADE80)" : `rgba(${rgb}, 0.78)`};"></div>
+              <div class="pacer-bg-bar ${isAhead ? "ahead" : "behind"}" style="width:${Math.min(100, Math.max(0, pace.pacerPct))}%;${isAhead ? "" : `background:rgba(${rgb}, 0.30);`}"></div>
+              <div class="hero-progress-fill" style="width:${Math.min(100, pct)}%;background:${(isAhead || (target > 0 && cur >= target)) ? "linear-gradient(90deg, #16A34A, #4ADE80)" : `rgba(${rgb}, 0.88)`};"></div>
               <div class="hero-progress-inner">
                 <span class="hero-pct">${pct}%</span>
               </div>
@@ -8340,7 +8366,7 @@
 
   // ── 앱 버전 · 선택적 업데이트 ────────────────────────────────────────────
   // 버전을 올릴 때는 이 값과 version.json, sw.js의 버전을 함께 바꿉니다.
-  const APP_VERSION = "1.4.23";
+  const APP_VERSION = "1.4.24";
   const UPDATE_DISMISS_KEY = "dl_update_dismissed";
   const VERSION_URL = "./version.json";
   let latestRemoteVersion = "";
@@ -9171,7 +9197,7 @@
     const lm = new Image();
     lm.onload = () => { logoImg = lm; logoReady = true; if (userImg) renderSnsCanvas(); cb && cb(); };
     lm.onerror = () => { logoReady = true; cb && cb(); };
-    lm.src = "./icon-192.png?v=1.4.23";
+    lm.src = "./icon-192.png?v=1.4.24";
   }
 
   function initInputs() {
