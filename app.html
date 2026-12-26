@@ -3353,7 +3353,7 @@
   </details>
 
   <details class="card acc-card">
-    <summary class="acc-head"><h2 class="section-title">앱 버전 · 업데이트 확인 <span class="section-note" id="appVersionLabel" style="margin-left:6px;">v1.4.24</span></h2></summary>
+    <summary class="acc-head"><h2 class="section-title">앱 버전 · 업데이트 확인 <span class="section-note" id="appVersionLabel" style="margin-left:6px;">v1.4.25</span></h2></summary>
     <div class="acc-body">
       <p class="settings-desc">새 버전이 나와도 저절로 바뀌지 않아요. 아래 버튼으로 확인하고, 원할 때만 업데이트할 수 있어요. 업데이트해도 이 폰에 저장된 기록은 그대로 남아요.</p>
       <div class="settings-btn-row">
@@ -8366,7 +8366,7 @@
 
   // ── 앱 버전 · 선택적 업데이트 ────────────────────────────────────────────
   // 버전을 올릴 때는 이 값과 version.json, sw.js의 버전을 함께 바꿉니다.
-  const APP_VERSION = "1.4.24";
+  const APP_VERSION = "1.4.25";
   const UPDATE_DISMISS_KEY = "dl_update_dismissed";
   const VERSION_URL = "./version.json";
   let latestRemoteVersion = "";
@@ -9086,6 +9086,7 @@
         <button type="button" class="sns-seg-btn active" data-sns-color="white">화이트</button>
         <button type="button" class="sns-seg-btn" data-sns-color="mint">민트</button>
         <button type="button" class="sns-seg-btn" data-sns-color="orange">오렌지</button>
+        <button type="button" class="sns-seg-btn" data-sns-color="black">블랙</button>
       </div>
       <div id="snsPreviewHint" style="font-size:11.5px;font-weight:700;color:var(--quiet);margin-bottom:8px;"></div>
       <div id="snsCanvasWrap" style="border-radius:14px;overflow:hidden;border:1px solid rgba(15,23,42,0.12);background:#111318;margin-bottom:10px;box-shadow:0 4px 14px rgba(15,23,42,0.12);">
@@ -9137,7 +9138,7 @@
     transition: transform 120ms ease, background 120ms ease;
   }
   .sns-mini-trigger:active { transform: scale(0.96); }
-  .sns-color-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .sns-color-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
   .sns-seg-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
   .sns-style-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
   .sns-seg-btn {
@@ -9174,16 +9175,17 @@
   const ctx = canvas.getContext("2d");
 
   let userImg = null;
-  let snsColor = "white"; // white | mint | orange
+  let snsColor = "white"; // white | mint | orange | black
   let logoImg = null;
   let logoReady = false;
   let camStream = null;
   let camFacing = "user";
 
   const PALETTES = {
-    white: { stops: ["#FFFFFF", "#FFFFFF", "#CFD5DF", "#F2F5F9", "#FFFFFF"], lip: "rgba(255,255,255,0.72)", bevel: "rgba(18,24,34,0.34)", glint: "rgba(255,255,255,0.92)", scrim: "rgba(10, 12, 16, 0.42)" },
-    mint:  { stops: ["#9FFFD1", "#4BF5AA", "#12C978", "#2EE592", "#A8FFD6"], lip: "rgba(10,45,28,0.40)", bevel: "rgba(6,52,32,0.36)", glint: "rgba(220,255,238,0.88)", scrim: "rgba(10, 14, 18, 0.24)" },
-    orange:{ stops: ["#FFC0A1", "#FF834D", "#E6521C", "#FF6B35", "#FFB894"], lip: "rgba(60,18,4,0.42)", bevel: "rgba(70,22,6,0.38)", glint: "rgba(255,235,222,0.86)", scrim: "rgba(12, 14, 18, 0.24)" }
+    white: { stops: ["#FFFFFF", "#FFFFFF", "#CFD5DF", "#F2F5F9", "#FFFFFF"], lip: "rgba(255,255,255,0.72)", bevel: "rgba(18,24,34,0.34)", glint: "rgba(255,255,255,0.92)", scrim: "rgba(10, 12, 16, 0.36)", line: "rgba(255,255,255,0.44)", vigAlpha: 0.34 },
+    mint:  { stops: ["#9FFFD1", "#4BF5AA", "#12C978", "#2EE592", "#A8FFD6"], lip: "rgba(10,45,28,0.40)", bevel: "rgba(6,52,32,0.36)", glint: "rgba(220,255,238,0.88)", scrim: "rgba(10, 14, 18, 0.22)", line: "rgba(160,255,212,0.46)", vigAlpha: 0.30 },
+    orange:{ stops: ["#FFC0A1", "#FF834D", "#E6521C", "#FF6B35", "#FFB894"], lip: "rgba(60,18,4,0.42)", bevel: "rgba(70,22,6,0.38)", glint: "rgba(255,235,222,0.86)", scrim: "rgba(12, 14, 18, 0.22)", line: "rgba(255,192,160,0.46)", vigAlpha: 0.30 },
+    black: { stops: ["#181C24", "#0B0E14", "#2C3442", "#0D1118", "#1A202B"], lip: "rgba(255,255,255,0.52)", bevel: "rgba(0,0,0,0.44)", glint: "rgba(255,255,255,0.22)", scrim: "rgba(255, 255, 255, 0.22)", line: "rgba(18,24,34,0.40)", vigAlpha: 0.16 }
   };
 
   const FONT_STACK = '-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif';
@@ -9197,7 +9199,7 @@
     const lm = new Image();
     lm.onload = () => { logoImg = lm; logoReady = true; if (userImg) renderSnsCanvas(); cb && cb(); };
     lm.onerror = () => { logoReady = true; cb && cb(); };
-    lm.src = "./icon-192.png?v=1.4.24";
+    lm.src = "./icon-192.png?v=1.4.25";
   }
 
   function initInputs() {
@@ -9253,6 +9255,45 @@
       totalHours,
       totalDist
     };
+  }
+
+  function drawCoverOutOfFocus(im, W, H, centerBlurPx, edgeBlurPx) {
+    const sw = im.naturalWidth || im.width;
+    const sh = im.naturalHeight || im.height;
+    const scale = Math.max(W / sw, H / sh) * 1.05;
+    const dw = sw * scale;
+    const dh = sh * scale;
+    const dx = (W - dw) / 2;
+    const dy = (H - dh) / 2;
+
+    const base = document.createElement("canvas");
+    base.width = W;
+    base.height = H;
+    const bc = base.getContext("2d");
+    if (centerBlurPx > 0) bc.filter = `blur(${centerBlurPx}px)`;
+    bc.drawImage(im, dx, dy, dw, dh);
+    bc.filter = "none";
+
+    const edge = document.createElement("canvas");
+    edge.width = W;
+    edge.height = H;
+    const ec = edge.getContext("2d");
+    ec.filter = `blur(${edgeBlurPx}px)`;
+    ec.drawImage(im, dx, dy, dw, dh);
+    ec.filter = "none";
+
+    // Radial mask: soft center -> heavy creamy bokeh toward edges
+    ec.globalCompositeOperation = "destination-in";
+    const mg = ec.createRadialGradient(W / 2, H * 0.46, W * 0.14, W / 2, H * 0.48, Math.max(W, H) * 0.56);
+    mg.addColorStop(0.0, "rgba(0,0,0,0)");
+    mg.addColorStop(0.45, "rgba(0,0,0,0.45)");
+    mg.addColorStop(1.0, "rgba(0,0,0,1)");
+    ec.fillStyle = mg;
+    ec.fillRect(0, 0, W, H);
+    ec.globalCompositeOperation = "source-over";
+
+    ctx.drawImage(base, 0, 0);
+    ctx.drawImage(edge, 0, 0);
   }
 
   function drawCoverBlurred(im, W, H, blurPx) {
@@ -9370,8 +9411,14 @@
     const W = 1080, H = 1350;
     ctx.clearRect(0, 0, W, H);
 
-    drawCoverBlurred(userImg, W, H, 4);
+    drawCoverOutOfFocus(userImg, W, H, 4, 16);
     ctx.fillStyle = pal.scrim;
+    ctx.fillRect(0, 0, W, H);
+    // Subtle radial vignette for DSLR depth-of-field focus on watermark
+    const vig = ctx.createRadialGradient(W / 2, H * 0.46, W * 0.18, W / 2, H * 0.48, Math.max(W, H) * 0.68);
+    vig.addColorStop(0, "rgba(10, 14, 22, 0)");
+    vig.addColorStop(1, `rgba(10, 14, 22, ${pal.vigAlpha ?? 0.3})`);
+    ctx.fillStyle = vig;
     ctx.fillRect(0, 0, W, H);
 
     const cx = W / 2;
