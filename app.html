@@ -3353,7 +3353,7 @@
   </details>
 
   <details class="card acc-card">
-    <summary class="acc-head"><h2 class="section-title">앱 버전 · 업데이트 확인 <span class="section-note" id="appVersionLabel" style="margin-left:6px;">v1.4.25</span></h2></summary>
+    <summary class="acc-head"><h2 class="section-title">앱 버전 · 업데이트 확인 <span class="section-note" id="appVersionLabel" style="margin-left:6px;">v1.4.26</span></h2></summary>
     <div class="acc-body">
       <p class="settings-desc">새 버전이 나와도 저절로 바뀌지 않아요. 아래 버튼으로 확인하고, 원할 때만 업데이트할 수 있어요. 업데이트해도 이 폰에 저장된 기록은 그대로 남아요.</p>
       <div class="settings-btn-row">
@@ -8366,7 +8366,7 @@
 
   // ── 앱 버전 · 선택적 업데이트 ────────────────────────────────────────────
   // 버전을 올릴 때는 이 값과 version.json, sw.js의 버전을 함께 바꿉니다.
-  const APP_VERSION = "1.4.25";
+  const APP_VERSION = "1.4.26";
   const UPDATE_DISMISS_KEY = "dl_update_dismissed";
   const VERSION_URL = "./version.json";
   let latestRemoteVersion = "";
@@ -9082,11 +9082,14 @@
       <input id="snsPhotoInput" type="file" accept="image/*" style="display:none;">
     </div>
     <div id="snsResultArea" style="display:none;">
-      <div class="sns-color-row" id="snsColorBtns" style="margin:8px 0;">
+      <div class="sns-color-row" id="snsColorBtns" style="margin:8px 0 6px;">
         <button type="button" class="sns-seg-btn active" data-sns-color="white">화이트</button>
         <button type="button" class="sns-seg-btn" data-sns-color="mint">민트</button>
         <button type="button" class="sns-seg-btn" data-sns-color="orange">오렌지</button>
         <button type="button" class="sns-seg-btn" data-sns-color="black">블랙</button>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px;">
+        <button type="button" class="sns-seg-btn" id="snsBlurToggleBtn" style="width:100%;padding:7px 10px;">배경 흐림: OFF (원본)</button>
       </div>
       <div id="snsPreviewHint" style="font-size:11.5px;font-weight:700;color:var(--quiet);margin-bottom:8px;"></div>
       <div id="snsCanvasWrap" style="border-radius:14px;overflow:hidden;border:1px solid rgba(15,23,42,0.12);background:#111318;margin-bottom:10px;box-shadow:0 4px 14px rgba(15,23,42,0.12);">
@@ -9176,6 +9179,7 @@
 
   let userImg = null;
   let snsColor = "white"; // white | mint | orange | black
+  let snsBlurOn = false;  // default OFF = raw sharp original photo
   let logoImg = null;
   let logoReady = false;
   let camStream = null;
@@ -9199,7 +9203,7 @@
     const lm = new Image();
     lm.onload = () => { logoImg = lm; logoReady = true; if (userImg) renderSnsCanvas(); cb && cb(); };
     lm.onerror = () => { logoReady = true; cb && cb(); };
-    lm.src = "./icon-192.png?v=1.4.25";
+    lm.src = "./icon-192.png?v=1.4.26";
   }
 
   function initInputs() {
@@ -9212,6 +9216,10 @@
     document.querySelectorAll("#snsColorBtns .sns-seg-btn").forEach((b) => {
       b.classList.toggle("active", b.dataset.snsColor === snsColor);
     });
+    if ($("snsBlurToggleBtn")) {
+      $("snsBlurToggleBtn").classList.toggle("active", snsBlurOn);
+      $("snsBlurToggleBtn").textContent = snsBlurOn ? "배경 흐림: ON (아웃포커싱)" : "배경 흐림: OFF (원본)";
+    }
   }
 
   function calcDayStats() {
@@ -9411,15 +9419,19 @@
     const W = 1080, H = 1350;
     ctx.clearRect(0, 0, W, H);
 
-    drawCoverOutOfFocus(userImg, W, H, 4, 16);
-    ctx.fillStyle = pal.scrim;
-    ctx.fillRect(0, 0, W, H);
-    // Subtle radial vignette for DSLR depth-of-field focus on watermark
-    const vig = ctx.createRadialGradient(W / 2, H * 0.46, W * 0.18, W / 2, H * 0.48, Math.max(W, H) * 0.68);
-    vig.addColorStop(0, "rgba(10, 14, 22, 0)");
-    vig.addColorStop(1, `rgba(10, 14, 22, ${pal.vigAlpha ?? 0.3})`);
-    ctx.fillStyle = vig;
-    ctx.fillRect(0, 0, W, H);
+    if (snsBlurOn) {
+      drawCoverOutOfFocus(userImg, W, H, 4, 16);
+      ctx.fillStyle = pal.scrim;
+      ctx.fillRect(0, 0, W, H);
+      // Subtle radial vignette for DSLR depth-of-field focus on watermark
+      const vig = ctx.createRadialGradient(W / 2, H * 0.46, W * 0.18, W / 2, H * 0.48, Math.max(W, H) * 0.68);
+      vig.addColorStop(0, "rgba(10, 14, 22, 0)");
+      vig.addColorStop(1, `rgba(10, 14, 22, ${pal.vigAlpha ?? 0.3})`);
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, W, H);
+    } else {
+      drawCoverBlurred(userImg, W, H, 0);
+    }
 
     const cx = W / 2;
     drawGlossyText(s.dayLabel, cx, 200, `700 30px ${FONT_STACK}`, 2);
@@ -9543,6 +9555,11 @@
       initInputs();
       if (userImg) renderSnsCanvas();
     });
+  });
+  if ($("snsBlurToggleBtn")) $("snsBlurToggleBtn").addEventListener("click", () => {
+    snsBlurOn = !snsBlurOn;
+    initInputs();
+    if (userImg) renderSnsCanvas();
   });
 
   if ($("snsOpenCamBtn")) $("snsOpenCamBtn").addEventListener("click", () => { camFacing = "user"; startCamera(); });
