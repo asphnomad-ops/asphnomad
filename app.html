@@ -3353,7 +3353,7 @@
   </details>
 
   <details class="card acc-card">
-    <summary class="acc-head"><h2 class="section-title">앱 버전 · 업데이트 확인 <span class="section-note" id="appVersionLabel" style="margin-left:6px;">v1.4.27</span></h2></summary>
+    <summary class="acc-head"><h2 class="section-title">앱 버전 · 업데이트 확인 <span class="section-note" id="appVersionLabel" style="margin-left:6px;">v1.4.28</span></h2></summary>
     <div class="acc-body">
       <p class="settings-desc">새 버전이 나와도 저절로 바뀌지 않아요. 아래 버튼으로 확인하고, 원할 때만 업데이트할 수 있어요. 업데이트해도 이 폰에 저장된 기록은 그대로 남아요.</p>
       <div class="settings-btn-row">
@@ -8369,7 +8369,7 @@
 
   // ── 앱 버전 · 선택적 업데이트 ────────────────────────────────────────────
   // 버전을 올릴 때는 이 값과 version.json, sw.js의 버전을 함께 바꿉니다.
-  const APP_VERSION = "1.4.27";
+  const APP_VERSION = "1.4.28";
   const UPDATE_DISMISS_KEY = "dl_update_dismissed";
   const VERSION_URL = "./version.json";
   let latestRemoteVersion = "";
@@ -8558,6 +8558,17 @@
     .stl-val { font-variant-numeric: tabular-nums; }
     .stl-pct { font-size: 10.5px; color: var(--quiet); font-weight: 500; margin-left: 3px; }
     .stl-split-box { margin-top: 6px; background: var(--fill); border-radius: 9px; padding: 7px 9px; display: grid; gap: 4px; }
+    .stl-cum-box { margin-top: 9px; border-radius: 10px; padding: 9px 11px; display: grid; gap: 3px; border: 1px solid var(--border); }
+    .stl-cum-box.green { background: rgba(16, 185, 129, 0.09); border-color: rgba(16, 185, 129, 0.30); }
+    .stl-cum-box.blue { background: rgba(37, 99, 235, 0.08); border-color: rgba(37, 99, 235, 0.28); }
+    .stl-cum-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .stl-cum-label { font-size: 11.5px; font-weight: 800; }
+    .stl-cum-box.green .stl-cum-label { color: #059669; }
+    .stl-cum-box.blue .stl-cum-label { color: #2563EB; }
+    .stl-cum-amt { font-size: 13.5px; font-weight: 900; font-variant-numeric: tabular-nums; }
+    .stl-cum-box.green .stl-cum-amt { color: #10B981; }
+    .stl-cum-box.blue .stl-cum-amt { color: #2563EB; }
+    .stl-cum-meta { font-size: 10.5px; color: var(--quiet); line-height: 1.35; }
     .stl-split-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11px; }
     .stl-split-label { color: var(--text); font-weight: 700; }
     .stl-split-meta { display: block; font-size: 10px; color: var(--quiet); font-weight: 500; }
@@ -8750,64 +8761,55 @@
     const totalNet = rows.reduce((s, r) => s + r.net, 0);
 
     let html = `<div class="stl-period">${title}${sub ? `<div class="stl-period-sub">${sub}</div>` : ""}</div>`;
-
-    if (isDayNextCycle) {
-      const d = refDateStr || today;
-      const rng = getWedTueRange(d);
-      const nextPayDay = fmtShort(addDays(d, 1));
-      const wkPayDay = fmtShort(addBusinessDays(rng.endStr, 3));
-      const nextDayPlats = getPlatforms().map((p) => p.name).filter((nm) => getCfg(nm).type === "next_day");
-      const splitItems = [];
-
-      nextDayPlats.forEach((nm) => {
-        const dayEntries = entries.filter((e) => e.platform === nm && e.date === d);
-        const dg = dayEntries.reduce((s, e) => s + Number(e.gross || 0), 0);
-        const dp = dayEntries.reduce((s, e) => s + Number(e.promo || 0), 0);
-        const dc = dayEntries.reduce((s, e) => s + Number(e.count || 0), 0);
-        const dayCalc = calcPlatformTax(nm, dg, dp, dc);
-
-        const wkEntries = entries.filter((e) => e.platform === nm && e.date >= rng.startStr && e.date <= d);
-        const wg = wkEntries.reduce((s, e) => s + Number(e.gross || 0), 0);
-        const wp = wkEntries.reduce((s, e) => s + Number(e.promo || 0), 0);
-        const wc = wkEntries.reduce((s, e) => s + Number(e.count || 0), 0);
-        const wkCalc = calcPlatformTax(nm, wg, wp, wc);
-
-        splitItems.push(`
-          <div class="stl-split-box">
-            <div class="stl-split-title">${nm} · 익일/주정산 예상</div>
-            <div class="stl-split-row">
-              <div>
-                <span class="stl-split-label">1. 익일정산 (${fmtShort(d)} 기본매출)</span>
-                <span class="stl-split-meta">${nextPayDay} 입금 예정 · 기본 ${fmtW(dg)} − (선공제 5%·수수료 ${fmtW(dayCalc.ndPreDeduct + dayCalc.fee)})</span>
-              </div>
-              <div class="stl-split-amt">${fmtW(dayCalc.ndNet)}</div>
-            </div>
-            <div class="stl-split-row">
-              <div>
-                <span class="stl-split-label">2. 주정산 (${fmtShort(rng.startStr)}~${fmtShort(d)} 최종 재정산)</span>
-                <span class="stl-split-meta">${wkPayDay} 입금 예정 · 프로모션 ${fmtW(wp)}−원천${wkCalc.preDeductDiff > 0 ? ` + 선공제차액 ${fmtW(wkCalc.preDeductDiff)}` : ""}</span>
-              </div>
-              <div class="stl-split-amt">${fmtW(wkCalc.wkNet)}</div>
-            </div>
-          </div>
-        `);
-      });
-
-      html += splitItems.join("");
-    }
+    const dayRef = isDayNextCycle ? (refDateStr || today) : null;
+    const dayRng = isDayNextCycle ? getWedTueRange(dayRef) : null;
+    const wkPayDay = isDayNextCycle ? fmtShort(addBusinessDays(dayRng.endStr, 3)) : "";
 
     if (totalIncome <= 0 && !isDayNextCycle) {
       html += `<div style="text-align:center;color:var(--quiet);padding:20px 8px;font-size:12.5px;">이 기간에 입력된 매출 기록이 없어요.</div>`;
     } else if (rows.length > 0) {
-      const dispTax = isDayNextCycle ? rows.reduce((s, r) => s + (r.isNextDay ? (r.ndPreDeduct + r.fee) : r.taxSum), 0) : totalTax;
-      const dispNet = isDayNextCycle ? rows.reduce((s, r) => s + (r.isNextDay ? r.ndNet : r.net), 0) : totalNet;
-      html += `
-        <div class="stl-total-card">
-          <div class="stl-total-row"><span>총 수입</span><strong>${fmtW(totalIncome)}</strong></div>
-          <div class="stl-total-row"><span>총 공제 (세금·보험·수수료)</span><strong>-${fmtW(dispTax)} <span class="stl-pct">(${fmtP(dispTax, totalIncome)})</span></strong></div>
-          <div class="stl-total-net"><span>최종 정산 예정액</span><span class="stl-val">${fmtW(dispNet)} <span class="stl-pct">(${fmtP(dispNet, totalIncome)})</span></span></div>
-        </div>
-        ${rows.map((r) => `
+      if (!isDayNextCycle) {
+        html += `
+          <div class="stl-total-card">
+            <div class="stl-total-row"><span>총 수입</span><strong>${fmtW(totalIncome)}</strong></div>
+            <div class="stl-total-row"><span>총 공제 (세금·보험·수수료)</span><strong>-${fmtW(totalTax)} <span class="stl-pct">(${fmtP(totalTax, totalIncome)})</span></strong></div>
+            <div class="stl-total-net"><span>최종 정산 예정액</span><span class="stl-val">${fmtW(totalNet)} <span class="stl-pct">(${fmtP(totalNet, totalIncome)})</span></span></div>
+          </div>
+        `;
+      }
+      html += rows.map((r) => {
+        let cumHtml = "";
+        if (isDayNextCycle) {
+          const wkEntries = entries.filter((e) => e.platform === r.name && e.date >= dayRng.startStr && e.date <= dayRef);
+          const wg = wkEntries.reduce((s, e) => s + Number(e.gross || 0), 0);
+          const wp = wkEntries.reduce((s, e) => s + Number(e.promo || 0), 0);
+          const wc = wkEntries.reduce((s, e) => s + Number(e.count || 0), 0);
+          const wkCalc = calcPlatformTax(r.name, wg, wp, wc);
+          if (r.isNextDay) {
+            cumHtml = `
+              <div class="stl-cum-box green">
+                <div class="stl-cum-head">
+                  <span class="stl-cum-label">누적 주정산 예정액</span>
+                  <span class="stl-cum-amt">${fmtW(wkCalc.wkNet)}</span>
+                </div>
+                <div class="stl-cum-meta">${fmtShort(dayRng.startStr)}~${fmtShort(dayRef)} · ${wkPayDay} 입금 예정</div>
+                <div class="stl-cum-meta">프로모션 ${fmtW(wp)}−원천${wkCalc.preDeductDiff > 0 ? ` + 선공제차액 ${fmtW(wkCalc.preDeductDiff)}` : ""}</div>
+              </div>
+            `;
+          } else {
+            cumHtml = `
+              <div class="stl-cum-box blue">
+                <div class="stl-cum-head">
+                  <span class="stl-cum-label">누적 주정산 예정액</span>
+                  <span class="stl-cum-amt">${fmtW(wkCalc.net)}</span>
+                </div>
+                <div class="stl-cum-meta">${fmtShort(dayRng.startStr)}~${fmtShort(dayRef)} · ${wkPayDay} 입금 예정</div>
+                <div class="stl-cum-meta">주간 누적 매출 ${fmtW(wg + wp)} − 공제 ${fmtW(wkCalc.taxSum)}</div>
+              </div>
+            `;
+          }
+        }
+        return `
           <div class="stl-plat-card">
             <div class="stl-plat-head">
               <span>${r.name}</span>
@@ -8825,14 +8827,15 @@
               ${r.isNextDay && r.fee > 0 ? `<div class="stl-plat-kv"><span>익일 수수료 (${r.count}×${r.cfg.nextDayFeePerOrder})</span><span>-${fmtW(r.fee)}</span></div>` : ""}
               <div class="stl-plat-kv net"><span>정산 예정 (공제 -${fmtW(r.taxSum)})</span><span>${fmtW(r.net)}</span></div>
             `}
+            ${cumHtml}
             ${!isDayNextCycle && r.isNextDay ? `
               <div class="stl-split-box">
                 <div class="stl-split-row"><div><span class="stl-split-label">익일정산</span><span class="stl-split-meta">기본매출 − 공제 · 다음날</span></div><span class="stl-split-amt">${fmtW(r.ndNet)}</span></div>
                 <div class="stl-split-row"><div><span class="stl-split-label">주정산 (최종 재정산)</span><span class="stl-split-meta">프로모션−원천${r.preDeductDiff > 0 ? ` + 선공제차액 ${fmtW(r.preDeductDiff)}` : ""} · +3영업일</span></div><span class="stl-split-amt">${fmtW(r.wkNet)}</span></div>
               </div>` : ""}
           </div>
-        `).join("")}
-      `;
+        `;
+      }).join("");
     }
 
     html += `<div class="stl-note">※ <strong>설정 → 플랫폼 관리 → 정산 설정</strong>에서 정산 방식·색상을 바꿀 수 있어요. 실제 입금액은 원단위 절사 등으로 소액 차이가 날 수 있습니다.</div>`;
@@ -9206,7 +9209,7 @@
     const lm = new Image();
     lm.onload = () => { logoImg = lm; logoReady = true; if (userImg) renderSnsCanvas(); cb && cb(); };
     lm.onerror = () => { logoReady = true; cb && cb(); };
-    lm.src = "./icon-192.png?v=1.4.27";
+    lm.src = "./icon-192.png?v=1.4.28";
   }
 
   function initInputs() {
