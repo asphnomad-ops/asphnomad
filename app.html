@@ -728,17 +728,21 @@
     margin-left: 3px;
   }
   .cal-plat-row {
-    display: flex;
+    display: grid;
+    grid-template-columns: auto 38px minmax(0, 1fr) auto;
     align-items: center;
-    justify-content: space-between;
     gap: 8px;
     font-size: 13px;
   }
   .cal-plat-left {
-    display: flex;
+    display: contents;
+  }
+  .cal-plat-brand {
+    display: inline-flex;
     align-items: center;
-    gap: 7px;
-    min-width: 0;
+    gap: 6px;
+    min-width: 48px;
+    white-space: nowrap;
   }
   .cal-plat-name {
     font-weight: 600;
@@ -748,6 +752,7 @@
   .cal-plat-amt-wrap {
     display: grid;
     line-height: 1.2;
+    min-width: 0;
   }
   .cal-plat-amt {
     font-weight: 700;
@@ -781,6 +786,9 @@
   }
   .mh-more-btn:active { opacity: 0.72; }
   .cal-plat-pct {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    white-space: nowrap;
     font-size: 10px;
     font-weight: 700;
     margin-left: 2px;
@@ -3353,7 +3361,7 @@
   </details>
 
   <details class="card acc-card">
-    <summary class="acc-head"><h2 class="section-title">앱 버전 · 업데이트 확인 <span class="section-note" id="appVersionLabel" style="margin-left:6px;">v1.4.28</span></h2></summary>
+    <summary class="acc-head"><h2 class="section-title">앱 버전 · 업데이트 확인 <span class="section-note" id="appVersionLabel" style="margin-left:6px;">v1.4.29</span></h2></summary>
     <div class="acc-body">
       <p class="settings-desc">새 버전이 나와도 저절로 바뀌지 않아요. 아래 버튼으로 확인하고, 원할 때만 업데이트할 수 있어요. 업데이트해도 이 폰에 저장된 기록은 그대로 남아요.</p>
       <div class="settings-btn-row">
@@ -4411,15 +4419,15 @@
         const rightText = d.count > 0 ? `${fmtWon(d.count)}건${unitHtml}` : "";
         return `
           <div class="cal-plat-row">
-            <div class="cal-plat-left">
+            <span class="cal-plat-brand">
               <span class="plat-dot" style="background:${color}"></span>
               <span class="cal-plat-name">${escapeHtml(name)}</span>
-              <span class="cal-plat-amt-wrap">
-                <span class="cal-plat-amt">${fmtWon(totalAmt)}원</span>
-                ${subHtml}
-              </span>
-              <span class="cal-plat-pct" style="color:${color}">${sharePct}%</span>
-            </div>
+            </span>
+            <span class="cal-plat-pct" style="color:${color}">${sharePct}%</span>
+            <span class="cal-plat-amt-wrap">
+              <span class="cal-plat-amt">${fmtWon(totalAmt)}원</span>
+              ${subHtml}
+            </span>
             <div class="cal-plat-right">${rightText}</div>
           </div>
         `;
@@ -4918,12 +4926,12 @@
               const sub = d.promo > 0 ? `<span class="cal-plat-breakdown">(${fmtWon(d.gross)} <span class="cal-plat-promo">+${fmtWon(d.promo)}</span>)</span>` : "";
               return `
                 <div class="cal-plat-row">
-                  <div class="cal-plat-left">
+                  <span class="cal-plat-brand">
                     <span class="plat-dot" style="background:${color}"></span>
                     <span class="cal-plat-name">${escapeHtml(name)}</span>
-                    <span class="cal-plat-amt-wrap"><span class="cal-plat-amt">${fmtWon(tAmt)}원</span>${sub}</span>
-                    <span class="cal-plat-pct" style="color:${color}">${pct}%</span>
-                  </div>
+                  </span>
+                  <span class="cal-plat-pct" style="color:${color}">${pct}%</span>
+                  <span class="cal-plat-amt-wrap"><span class="cal-plat-amt">${fmtWon(tAmt)}원</span>${sub}</span>
                   <div class="cal-plat-right">${d.count > 0 ? `${fmtWon(d.count)}건${u > 0 ? `<span class="cal-plat-unit">(${fmtWon(u)}원)</span>` : ""}` : ""}</div>
                 </div>
               `;
@@ -5094,15 +5102,15 @@
               const rText = d.count > 0 ? `${fmtWon(d.count)}건${uHtml}` : "";
               return `
                 <div class="cal-plat-row">
-                  <div class="cal-plat-left">
+                  <span class="cal-plat-brand">
                     <span class="plat-dot" style="background:${color}"></span>
                     <span class="cal-plat-name">${escapeHtml(name)}</span>
-                    <span class="cal-plat-amt-wrap">
-                      <span class="cal-plat-amt">${fmtWon(tAmt)}원</span>
-                      ${subHtml}
-                    </span>
-                    <span class="cal-plat-pct" style="color:${color}">${sPct}%</span>
-                  </div>
+                  </span>
+                  <span class="cal-plat-pct" style="color:${color}">${sPct}%</span>
+                  <span class="cal-plat-amt-wrap">
+                    <span class="cal-plat-amt">${fmtWon(tAmt)}원</span>
+                    ${subHtml}
+                  </span>
                   <div class="cal-plat-right">${rText}</div>
                 </div>
               `;
@@ -8369,7 +8377,7 @@
 
   // ── 앱 버전 · 선택적 업데이트 ────────────────────────────────────────────
   // 버전을 올릴 때는 이 값과 version.json, sw.js의 버전을 함께 바꿉니다.
-  const APP_VERSION = "1.4.28";
+  const APP_VERSION = "1.4.29";
   const UPDATE_DISMISS_KEY = "dl_update_dismissed";
   const VERSION_URL = "./version.json";
   let latestRemoteVersion = "";
@@ -9209,7 +9217,7 @@
     const lm = new Image();
     lm.onload = () => { logoImg = lm; logoReady = true; if (userImg) renderSnsCanvas(); cb && cb(); };
     lm.onerror = () => { logoReady = true; cb && cb(); };
-    lm.src = "./icon-192.png?v=1.4.28";
+    lm.src = "./icon-192.png?v=1.4.29";
   }
 
   function initInputs() {
