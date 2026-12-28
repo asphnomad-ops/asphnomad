@@ -1101,6 +1101,73 @@
     border-radius: 999px;
     flex-shrink: 0;
   }
+  .plat-icon {
+    width: 19px;
+    height: 19px;
+    border-radius: 5px;
+    object-fit: cover;
+    flex-shrink: 0;
+    display: inline-block;
+    vertical-align: middle;
+    box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.08);
+    background: #fff;
+  }
+  .plat-icon.sm {
+    width: 15px;
+    height: 15px;
+    border-radius: 4px;
+  }
+  .plat-icon.lg {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+  }
+  .plat-preset-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 2px;
+  }
+  .plat-preset-btn {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    padding: 9px 11px;
+    border-radius: 13px;
+    border: 1.5px solid #0EA5E9;
+    background: var(--card);
+    color: var(--text);
+    text-align: left;
+    cursor: pointer;
+    transition: transform .08s ease, background .15s ease;
+  }
+  .plat-preset-btn:active { transform: scale(0.98); }
+  .plat-preset-btn.added {
+    border-color: var(--border);
+    background: var(--fill);
+    color: var(--quiet);
+    cursor: default;
+  }
+  .plat-preset-meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.25;
+  }
+  .plat-preset-name {
+    font-size: 13.5px;
+    font-weight: 800;
+  }
+  .plat-preset-sub {
+    font-size: 11px;
+    font-weight: 700;
+    color: #0284C7;
+    margin-top: 1px;
+  }
+  .plat-preset-btn.added .plat-preset-sub {
+    color: var(--quiet);
+  }
   .hero-plat-name {
     font-weight: 600;
     color: rgb(255 255 255 / .85);
@@ -3361,7 +3428,7 @@
   </details>
 
   <details class="card acc-card">
-    <summary class="acc-head"><h2 class="section-title">앱 버전 · 업데이트 확인 <span class="section-note" id="appVersionLabel" style="margin-left:6px;">v1.4.29</span></h2></summary>
+    <summary class="acc-head"><h2 class="section-title">앱 버전 · 업데이트 확인 <span class="section-note" id="appVersionLabel" style="margin-left:6px;">v1.4.30</span></h2></summary>
     <div class="acc-body">
       <p class="settings-desc">새 버전이 나와도 저절로 바뀌지 않아요. 아래 버튼으로 확인하고, 원할 때만 업데이트할 수 있어요. 업데이트해도 이 폰에 저장된 기록은 그대로 남아요.</p>
       <div class="settings-btn-row">
@@ -3576,8 +3643,13 @@
 
     <div class="plat-cfg-list" id="platCfgList"></div>
 
+    <div class="field-group" style="margin-bottom:10px;">
+      <span class="field-label">기본 플랫폼 빠른 추가</span>
+      <div class="plat-preset-grid" id="platPresetGrid"></div>
+    </div>
+
     <div class="field-group">
-      <span class="field-label">새 플랫폼 추가</span>
+      <span class="field-label">새 플랫폼 직접 추가</span>
       <div class="plat-add-row" style="grid-template-columns: 1fr auto;">
         <input class="input" id="newPlatName" type="text" placeholder="플랫폼 이름" style="min-height:40px;font-size:14px;">
         <button class="btn-primary" id="addPlatBtn" type="button" style="min-height:40px;padding:0 16px;flex:0;">추가</button>
@@ -3750,8 +3822,14 @@
 
   const PALETTE = ["#14B8A6", "#3B82F6", "#EC4899", "#F59E0B", "#8B5CF6", "#10B981", "#EF4444"];
   const DEFAULT_PLATS = [
-    { name: "배민", color: "#14B8A6" },
-    { name: "쿠팡", color: "#3B82F6" }
+    { name: "배민", color: "#14B8A6", icon: "./plat-baemin.png" },
+    { name: "쿠팡", color: "#3B82F6", icon: "./plat-coupang.png" }
+  ];
+  const PLAT_PRESETS = [
+    { name: "배민", color: "#14B8A6", icon: "./plat-baemin.png", settleType: "baemin_weekly", sub: "배민커넥트" },
+    { name: "쿠팡", color: "#3B82F6", icon: "./plat-coupang.png", settleType: "coupang_weekly", sub: "쿠팡이츠" },
+    { name: "배플", color: "#00C4B4", icon: "./plat-baemin-plus.png", settleType: "next_day", sub: "배+ · 익일정산" },
+    { name: "쿠플", color: "#2563EB", icon: "./plat-coupang-plus.png", settleType: "next_day", sub: "쿠+ · 익일정산" }
   ];
   const WD_NAMES = ["일", "월", "화", "수", "목", "금", "토"];
 
@@ -3877,6 +3955,28 @@
   function getPlatColor(name) {
     const found = getPlatforms().find((p) => p.name === name);
     return found ? found.color : "#8B5CF6";
+  }
+
+  function getPlatIconUrl(name) {
+    const n = String(name || "").trim();
+    const found = getPlatforms().find((p) => p.name === n);
+    if (found && found.icon) return found.icon;
+    const preset = PLAT_PRESETS.find((p) => p.name === n);
+    if (preset) return preset.icon;
+    if (n.includes("배플") || n === "배+") return "./plat-baemin-plus.png";
+    if (n.includes("쿠플") || n === "쿠+") return "./plat-coupang-plus.png";
+    if (n.includes("배민")) return "./plat-baemin.png";
+    if (n.includes("쿠팡")) return "./plat-coupang.png";
+    return "";
+  }
+
+  function platBadgeHtml(name, color, sizeClass = "") {
+    const icon = getPlatIconUrl(name);
+    if (icon) {
+      const cls = sizeClass ? `plat-icon ${sizeClass}` : "plat-icon";
+      return `<img class="${cls}" src="${escapeHtml(icon)}" alt="${escapeHtml(name)}">`;
+    }
+    return `<span class="plat-dot" style="background:${color || getPlatColor(name)}"></span>`;
   }
 
   const DELETED_SEEDS_KEY = "dl_deleted_seeds";
@@ -4420,7 +4520,7 @@
         return `
           <div class="cal-plat-row">
             <span class="cal-plat-brand">
-              <span class="plat-dot" style="background:${color}"></span>
+              ${platBadgeHtml(name, color)}
               <span class="cal-plat-name">${escapeHtml(name)}</span>
             </span>
             <span class="cal-plat-pct" style="color:${color}">${sharePct}%</span>
@@ -4927,7 +5027,7 @@
               return `
                 <div class="cal-plat-row">
                   <span class="cal-plat-brand">
-                    <span class="plat-dot" style="background:${color}"></span>
+                    ${platBadgeHtml(name, color)}
                     <span class="cal-plat-name">${escapeHtml(name)}</span>
                   </span>
                   <span class="cal-plat-pct" style="color:${color}">${pct}%</span>
@@ -5103,7 +5203,7 @@
               return `
                 <div class="cal-plat-row">
                   <span class="cal-plat-brand">
-                    <span class="plat-dot" style="background:${color}"></span>
+                    ${platBadgeHtml(name, color)}
                     <span class="cal-plat-name">${escapeHtml(name)}</span>
                   </span>
                   <span class="cal-plat-pct" style="color:${color}">${sPct}%</span>
@@ -5509,7 +5609,7 @@
         <div class="plat-detail-card">
           <div class="plat-detail-head">
             <span class="plat-detail-name">
-              <span class="plat-dot" style="background:${p.color}"></span>
+              ${platBadgeHtml(p.name, p.color)}
               ${escapeHtml(p.name)}
             </span>
             <span class="plat-detail-sub">${rangeNote} · ${m.days}일</span>
@@ -5642,7 +5742,7 @@
         <button class="day-entry-item" type="button" data-id="${escapeHtml(e.id)}">
           <div class="day-entry-left">
             <div class="day-entry-plat">
-              <span class="plat-dot" style="background:${color}"></span>
+              ${platBadgeHtml(e.platform || "기타", color)}
               ${escapeHtml(e.platform || "기타")}
             </div>
             ${metaText ? `<div class="day-entry-meta">${escapeHtml(metaText)}</div>` : ""}
@@ -5793,7 +5893,7 @@
     const plats = getPlatforms();
     $("platChips").innerHTML = plats.map((p, idx) => {
       const isAct = selectedName ? p.name === selectedName : idx === 0;
-      return `<button class="chip ${isAct ? "active" : ""}" type="button" data-plat="${escapeHtml(p.name)}">${escapeHtml(p.name)}</button>`;
+      return `<button class="chip ${isAct ? "active" : ""}" type="button" data-plat="${escapeHtml(p.name)}" style="display:inline-flex;align-items:center;gap:6px;">${platBadgeHtml(p.name, p.color, "sm")}<span>${escapeHtml(p.name)}</span></button>`;
     }).join("");
     if (selectedName && !plats.some((p) => p.name === selectedName) && plats[0]) {
       const first = $("platChips").querySelector(".chip");
@@ -5934,7 +6034,7 @@
       return `
         <div style="display:inline-flex;align-items:center;gap:2px;max-width:100%;">
           <button class="entry-existing-pill ${isActive ? "active" : ""}" type="button" data-id="${escapeHtml(e.id)}" style="border-top-right-radius:0;border-bottom-right-radius:0;padding-right:8px;">
-            <span class="plat-dot" style="background:${color}"></span>
+            ${platBadgeHtml(e.platform || "기타", color, "sm")}
             <span>${escapeHtml(e.platform || "기타")} ${fmtWon(e.gross)}원${countText}</span>
           </button>
           <button class="entry-existing-del" type="button" data-del-id="${escapeHtml(e.id)}" aria-label="기록 삭제" title="삭제" style="height:30px;padding:0 8px;border:1px solid var(--border);border-left:none;border-radius:0 999px 999px 0;background:var(--surface);color:#DC2626;font-weight:800;font-size:13px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;">×</button>
@@ -6008,7 +6108,7 @@
     $("platCfgList").innerHTML = plats.map((p, idx) => `
       <div class="plat-cfg-row" data-idx="${idx}" style="grid-template-columns: 1fr auto;">
         <div class="plat-cfg-name">
-          <span class="plat-dot" style="background:${p.color}"></span>
+          ${platBadgeHtml(p.name, p.color, "lg")}
           <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(p.name)}</span>
         </div>
         <button class="plat-cfg-del" type="button" data-idx="${idx}" aria-label="${escapeHtml(p.name)} 삭제">
@@ -6016,6 +6116,21 @@
         </button>
       </div>
     `).join("");
+    const presetGrid = $("platPresetGrid");
+    if (presetGrid) {
+      presetGrid.innerHTML = PLAT_PRESETS.map((pr) => {
+        const added = plats.some((p) => p.name === pr.name);
+        return `
+          <button type="button" class="plat-preset-btn ${added ? "added" : ""}" data-preset-plat="${escapeHtml(pr.name)}" ${added ? "disabled" : ""}>
+            <img class="plat-icon lg" src="${escapeHtml(pr.icon)}" alt="${escapeHtml(pr.name)}">
+            <span class="plat-preset-meta">
+              <span class="plat-preset-name">${escapeHtml(pr.name)}</span>
+              <span class="plat-preset-sub">${added ? "추가됨" : `+ 추가 · ${escapeHtml(pr.sub)}`}</span>
+            </span>
+          </button>
+        `;
+      }).join("");
+    }
   }
 
   function openPlatCfgModal() {
@@ -6765,6 +6880,22 @@
     renderPlatCfgModal();
   });
 
+  if ($("platPresetGrid")) {
+    $("platPresetGrid").addEventListener("click", (ev) => {
+      const btn = ev.target.closest("[data-preset-plat]");
+      if (!btn || btn.disabled) return;
+      const nm = btn.dataset.presetPlat;
+      const preset = PLAT_PRESETS.find((p) => p.name === nm);
+      if (!preset) return;
+      const plats = getPlatforms();
+      if (plats.some((p) => p.name === preset.name)) return;
+      plats.push({ name: preset.name, color: preset.color, icon: preset.icon });
+      savePlatforms(plats);
+      $("platCfgErr").textContent = "";
+      renderPlatCfgModal();
+    });
+  }
+
   $("globalWeekStartSel").addEventListener("change", (ev) => {
     setWeekStart(ev.target.value);
     render();
@@ -7311,7 +7442,7 @@
         return `
           <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11.5px;padding:5px 8px;border-radius:8px;background:var(--fill);">
             <span style="display:inline-flex;align-items:center;gap:5px;font-weight:700;color:var(--text);">
-              <span class="plat-dot" style="background:${getPlatColor(pn)}"></span>${escapeHtml(pn)} <span style="color:var(--quiet);font-weight:600;">(${sharePct}%)</span>
+              ${platBadgeHtml(pn, getPlatColor(pn), "sm")}${escapeHtml(pn)} <span style="color:var(--quiet);font-weight:600;">(${sharePct}%)</span>
             </span>
             <span style="display:inline-flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums;">
               <span style="color:var(--text);font-weight:700;">${fmtWon(d.base)}</span>
@@ -7663,7 +7794,7 @@
           <div class="stats-plat-item">
             <div class="stats-plat-top">
               <div class="cal-plat-left">
-                <span class="plat-dot" style="background:${col}"></span>
+                ${platBadgeHtml(name, col)}
                 <strong>${escapeHtml(name)}</strong>
                 <span style="color:var(--quiet);font-size:12px;">${share}%</span>
               </div>
@@ -8377,7 +8508,7 @@
 
   // ── 앱 버전 · 선택적 업데이트 ────────────────────────────────────────────
   // 버전을 올릴 때는 이 값과 version.json, sw.js의 버전을 함께 바꿉니다.
-  const APP_VERSION = "1.4.29";
+  const APP_VERSION = "1.4.30";
   const UPDATE_DISMISS_KEY = "dl_update_dismissed";
   const VERSION_URL = "./version.json";
   let latestRemoteVersion = "";
@@ -9038,6 +9169,10 @@
   if (_origAddPlatBtn) {
     _origAddPlatBtn.addEventListener("click", () => setTimeout(renderPlatCfgWithSettle, 0));
   }
+  const _origPresetGrid = $("platPresetGrid");
+  if (_origPresetGrid) {
+    _origPresetGrid.addEventListener("click", () => setTimeout(renderPlatCfgWithSettle, 0));
+  }
 
   // Per-card settlement button visibility toggles
   const STL_VIS_KEY = "dl_stl_vis_v1";
@@ -9217,7 +9352,7 @@
     const lm = new Image();
     lm.onload = () => { logoImg = lm; logoReady = true; if (userImg) renderSnsCanvas(); cb && cb(); };
     lm.onerror = () => { logoReady = true; cb && cb(); };
-    lm.src = "./icon-192.png?v=1.4.29";
+    lm.src = "./icon-192.png?v=1.4.30";
   }
 
   function initInputs() {
