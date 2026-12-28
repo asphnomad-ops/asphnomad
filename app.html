@@ -3428,7 +3428,7 @@
   </details>
 
   <details class="card acc-card">
-    <summary class="acc-head"><h2 class="section-title">앱 버전 · 업데이트 확인 <span class="section-note" id="appVersionLabel" style="margin-left:6px;">v1.4.30</span></h2></summary>
+    <summary class="acc-head"><h2 class="section-title">앱 버전 · 업데이트 확인 <span class="section-note" id="appVersionLabel" style="margin-left:6px;">v1.4.31</span></h2></summary>
     <div class="acc-body">
       <p class="settings-desc">새 버전이 나와도 저절로 바뀌지 않아요. 아래 버튼으로 확인하고, 원할 때만 업데이트할 수 있어요. 업데이트해도 이 폰에 저장된 기록은 그대로 남아요.</p>
       <div class="settings-btn-row">
@@ -3822,7 +3822,7 @@
 
   const PALETTE = ["#14B8A6", "#3B82F6", "#EC4899", "#F59E0B", "#8B5CF6", "#10B981", "#EF4444"];
   const DEFAULT_PLATS = [
-    { name: "배민", color: "#14B8A6", icon: "./plat-baemin.png" },
+    { name: "배플", color: "#00C4B4", icon: "./plat-baemin-plus.png" },
     { name: "쿠팡", color: "#3B82F6", icon: "./plat-coupang.png" }
   ];
   const PLAT_PRESETS = [
@@ -6098,7 +6098,7 @@
 
   function getActivePlat() {
     const active = $("platChips").querySelector(".chip.active");
-    return active ? active.dataset.plat : (getPlatforms()[0]?.name || "배민");
+    return active ? active.dataset.plat : (getPlatforms()[0]?.name || "배플");
   }
 
   // Platform settings modal
@@ -8508,7 +8508,7 @@
 
   // ── 앱 버전 · 선택적 업데이트 ────────────────────────────────────────────
   // 버전을 올릴 때는 이 값과 version.json, sw.js의 버전을 함께 바꿉니다.
-  const APP_VERSION = "1.4.30";
+  const APP_VERSION = "1.4.31";
   const UPDATE_DISMISS_KEY = "dl_update_dismissed";
   const VERSION_URL = "./version.json";
   let latestRemoteVersion = "";
@@ -9352,7 +9352,7 @@
     const lm = new Image();
     lm.onload = () => { logoImg = lm; logoReady = true; if (userImg) renderSnsCanvas(); cb && cb(); };
     lm.onerror = () => { logoReady = true; cb && cb(); };
-    lm.src = "./icon-192.png?v=1.4.30";
+    lm.src = "./icon-192.png?v=1.4.31";
   }
 
   function initInputs() {
