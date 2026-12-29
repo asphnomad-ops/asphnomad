@@ -2971,6 +2971,64 @@
   body.hide-stl-year [data-stl-slot="year"] { display: none !important; }
 </style>
 <link rel="apple-touch-icon" href="./icon-192.png">
+
+<style id="dlRouteCss">
+  .dl-route-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    width: 100%; margin-top: 8px; min-height: 40px; padding: 0 14px;
+    border-radius: 13px; border: 1.5px solid #00C4B4;
+    background: linear-gradient(135deg, #00C4B4, #06B6D4);
+    color: #062220; font-size: 13.5px; font-weight: 800; cursor: pointer;
+  }
+  .dl-route-btn.empty {
+    background: var(--fill); border-color: var(--line, #E2E8F0); color: var(--quiet); font-weight: 700;
+  }
+  .dl-route-btn:active { transform: scale(.98); }
+  #routeModal .popup { max-width: 460px; padding: 16px; }
+  .dl-route-square {
+    position: relative; width: 100%; aspect-ratio: 1 / 1;
+    border-radius: 18px; overflow: hidden;
+    border: 2px solid #00C4B4; background: #0F172A;
+  }
+  #dlRouteMap { width: 100%; height: 100%; }
+  .dl-route-badge {
+    position: absolute; left: 10px; bottom: 10px; z-index: 600;
+    background: rgba(15, 23, 42, 0.90); color: #00F5D4;
+    padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 800;
+    border: 1px solid rgba(255,255,255,0.18); backdrop-filter: blur(6px);
+  }
+  .dl-route-attr {
+    position: absolute; right: 10px; bottom: 10px; z-index: 600;
+    background: rgba(15, 23, 42, 0.78); color: #CBD5E1;
+    padding: 4px 8px; border-radius: 999px; font-size: 10px; font-weight: 600;
+  }
+  .dl-route-empty {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    height: 100%; padding: 24px; text-align: center; color: #CBD5E1; gap: 8px; font-size: 13px; line-height: 1.5;
+  }
+  .dl-route-marker {
+    display: flex; align-items: center; justify-content: center;
+    width: 24px; height: 24px; border-radius: 8px; font-size: 12px; font-weight: 900;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.45); border: 1.5px solid #fff;
+  }
+  .dl-route-marker.p { background: #FACC15; color: #0F172A; }
+  .dl-route-marker.c { background: #0F172A; color: #FFFFFF; }
+  .dl-route-legend {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-top: 10px; font-size: 11.5px; color: var(--quiet);
+  }
+  .dl-route-legend .lg-items { display: flex; align-items: center; gap: 10px; }
+  .dl-route-legend .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 4px; border: 1px solid rgba(255,255,255,0.4); }
+  .dl-route-legend .sw.p { background: #FACC15; }
+  .dl-route-legend .sw.c { background: #0F172A; }
+  .dl-route-toast {
+    position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 9999;
+    background: rgba(15,23,42,0.95); color: #00F5D4; border: 1px solid #00C4B4;
+    padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 800;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+  }
+</style>
+
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none;" aria-hidden="true">
@@ -3428,7 +3486,7 @@
   </details>
 
   <details class="card acc-card">
-    <summary class="acc-head"><h2 class="section-title">앱 버전 · 업데이트 확인 <span class="section-note" id="appVersionLabel" style="margin-left:6px;">v1.4.32</span></h2></summary>
+    <summary class="acc-head"><h2 class="section-title">앱 버전 · 업데이트 확인 <span class="section-note" id="appVersionLabel" style="margin-left:6px;">v1.4.33</span></h2></summary>
     <div class="acc-body">
       <p class="settings-desc">새 버전이 나와도 저절로 바뀌지 않아요. 아래 버튼으로 확인하고, 원할 때만 업데이트할 수 있어요. 업데이트해도 이 폰에 저장된 기록은 그대로 남아요.</p>
       <div class="settings-btn-row">
@@ -3518,6 +3576,7 @@
     </div>
 
     <div class="day-ride-bar" id="dayRideBar" style="display:none;"></div>
+    <button class="dl-route-btn empty" id="dayRouteBtn" type="button" style="display:none;">🗺️ 배달경로</button>
 
     <div class="day-entries" id="dayEntries"></div>
 
@@ -5816,6 +5875,7 @@
   }
 
   function openDayModal(dateStr) {
+    window.__selectedDayStr = dateStr;
     renderDayModal(dateStr);
     if (typeof updateDaySettleBtn === "function") updateDaySettleBtn(dateStr);
     const dm = getDayMemo(dateStr);
@@ -8508,7 +8568,7 @@
 
   // ── 앱 버전 · 선택적 업데이트 ────────────────────────────────────────────
   // 버전을 올릴 때는 이 값과 version.json, sw.js의 버전을 함께 바꿉니다.
-  const APP_VERSION = "1.4.32";
+  const APP_VERSION = "1.4.33";
   const UPDATE_DISMISS_KEY = "dl_update_dismissed";
   const VERSION_URL = "./version.json";
   let latestRemoteVersion = "";
@@ -9357,7 +9417,7 @@
     const lm = new Image();
     lm.onload = () => { logoImg = lm; logoReady = true; if (userImg) renderSnsCanvas(); cb && cb(); };
     lm.onerror = () => { logoReady = true; cb && cb(); };
-    lm.src = "./icon-192.png?v=1.4.32";
+    lm.src = "./icon-192.png?v=1.4.33";
   }
 
   function initInputs() {
@@ -9881,5 +9941,232 @@
   }
 })();
 </script>
+
+<!-- Delivery Route Square Map Modal (v1.4.33) -->
+<div class="backdrop center-pop" id="routeModal" role="dialog" aria-modal="true" aria-labelledby="routeModalTitle">
+  <div class="popup">
+    <div class="sheet-head" style="margin-bottom:10px;">
+      <div class="sheet-head-left">
+        <h2 class="sheet-title" id="routeModalTitle">🗺️ 배달경로</h2>
+      </div>
+      <button class="icon-btn" id="closeRouteModal" type="button" aria-label="닫기">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
+      </button>
+    </div>
+    <div class="dl-route-square">
+      <div id="dlRouteMap"></div>
+      <div class="dl-route-badge" id="dlRouteBadge" style="display:none;"></div>
+      <div class="dl-route-attr" id="dlRouteAttr" style="display:none;">OSM 무료지도</div>
+    </div>
+    <div class="dl-route-legend">
+      <div class="lg-items">
+        <span><i class="sw p"></i>픽업</span>
+        <span><i class="sw c"></i>전달완료</span>
+      </div>
+      <span>기기 내 저장 · 외부 전송 0%</span>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px;">
+      <button class="settings-btn" id="dlRouteDelBtn" type="button" style="min-height:34px;padding:0 12px;font-size:12px;color:#DC2626;display:none;">경로 삭제</button>
+      <button class="settings-btn primary" id="dlRouteCloseBtn" type="button" style="min-height:34px;padding:0 16px;font-size:12px;">닫기</button>
+    </div>
+  </div>
+</div>
+
+<script id="dlRouteJs">
+(function () {
+  const ROUTE_KEY = "dl_routes_v1";
+  let leafletReady = null;
+  let routeMap = null;
+  let routeLayer = null;
+  let currentRouteDate = null;
+
+  function loadRoutes() {
+    try { return JSON.parse(localStorage.getItem(ROUTE_KEY) || "{}") || {}; } catch (e) { return {}; }
+  }
+  function saveRoutes(obj) {
+    try { localStorage.setItem(ROUTE_KEY, JSON.stringify(obj)); } catch (e) {}
+  }
+  function getRoute(dateStr) {
+    const all = loadRoutes();
+    return all[dateStr] || null;
+  }
+  function toast(msg) {
+    const el = document.createElement("div");
+    el.className = "dl-route-toast";
+    el.textContent = msg;
+    document.body.appendChild(el);
+    setTimeout(() => { el.style.opacity = "0"; el.style.transition = "opacity .3s"; setTimeout(() => el.remove(), 350); }, 2600);
+  }
+  function b64urlToUtf8(str) {
+    const pad = "=".repeat((4 - (str.length % 4)) % 4);
+    const b64 = (str + pad).replace(/-/g, "+").replace(/_/g, "/");
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder("utf-8").decode(bytes);
+  }
+  function formatDur(sec) {
+    const s = Math.max(0, Math.round(Number(sec) || 0));
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    if (h > 0) return m > 0 ? `${h}시간 ${m}분` : `${h}시간`;
+    return `${m}분`;
+  }
+  function importFromHash() {
+    const h = location.hash || "";
+    const m = h.match(/route=([A-Za-z0-9_-]+)/);
+    if (!m) return;
+    try {
+      const data = JSON.parse(b64urlToUtf8(m[1]));
+      if (!data || !data.d || !Array.isArray(data.segs)) return;
+      const all = loadRoutes();
+      all[data.d] = data;
+      saveRoutes(all);
+      history.replaceState(null, "", location.pathname + location.search);
+      toast(`🗺️ ${data.d} 배달경로 저장됨!`);
+      setTimeout(() => {
+        if (typeof window.__openRouteForDate === "function") window.__openRouteForDate(data.d);
+      }, 300);
+    } catch (e) {
+      toast("경로 데이터를 읽지 못했어요");
+    }
+  }
+  function ensureLeaflet() {
+    if (window.L) return Promise.resolve();
+    if (leafletReady) return leafletReady;
+    leafletReady = new Promise((resolve, reject) => {
+      const css = document.createElement("link");
+      css.rel = "stylesheet";
+      css.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
+      document.head.appendChild(css);
+      const js = document.createElement("script");
+      js.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+      js.onload = () => resolve();
+      js.onerror = () => reject(new Error("지도 라이브러리를 불러오지 못했어요"));
+      document.head.appendChild(js);
+    });
+    return leafletReady;
+  }
+  async function openRouteModal(dateStr) {
+    currentRouteDate = dateStr;
+    const modal = document.getElementById("routeModal");
+    const title = document.getElementById("routeModalTitle");
+    const mapBox = document.getElementById("dlRouteMap");
+    const badge = document.getElementById("dlRouteBadge");
+    const attr = document.getElementById("dlRouteAttr");
+    const delBtn = document.getElementById("dlRouteDelBtn");
+    if (!modal || !mapBox) return;
+
+    title.textContent = `🗺️ ${dateStr} 배달경로`;
+    const r = getRoute(dateStr);
+    modal.classList.add("open");
+
+    if (!r) {
+      if (routeMap) { routeMap.remove(); routeMap = null; routeLayer = null; }
+      mapBox.innerHTML = '<div class="dl-route-empty"><div style="font-size:32px;">🗺️</div><div><b>저장된 배달경로가 없어요</b></div><div style="color:#94A3B8;">창달트랙에서 해당 날짜를 열고<br><b>[창달판으로 보내기]</b>를 누르면<br>여기에 정사각 지도로 바로 그려져요!</div></div>';
+      badge.style.display = "none";
+      attr.style.display = "none";
+      delBtn.style.display = "none";
+      return;
+    }
+
+    delBtn.style.display = "inline-flex";
+    const cnt = Array.isArray(r.m) ? r.m.filter((x) => x.t === "c").length || r.m.filter((x) => x.t === "p").length : 0;
+    const kmStr = Number(r.km || 0).toFixed(1);
+    badge.textContent = `운행 ${formatDur(r.sec)} · ${kmStr} km${cnt ? ` · ${cnt}건` : ""}`;
+    badge.style.display = "block";
+    attr.style.display = "block";
+
+    try {
+      await ensureLeaflet();
+      if (routeMap) { routeMap.remove(); routeMap = null; routeLayer = null; }
+      mapBox.innerHTML = "";
+      routeMap = window.L.map(mapBox, { zoomControl: false, attributionControl: false });
+      window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(routeMap);
+      routeLayer = window.L.featureGroup().addTo(routeMap);
+
+      const segs = Array.isArray(r.segs) ? r.segs : [];
+      segs.forEach((seg) => {
+        if (!Array.isArray(seg) || seg.length < 2) return;
+        window.L.polyline(seg, { color: "#FFFFFF", weight: 7, opacity: 0.9, lineCap: "round", lineJoin: "round" }).addTo(routeLayer);
+        window.L.polyline(seg, { color: "#DC2626", weight: 4.5, opacity: 0.98, lineCap: "round", lineJoin: "round" }).addTo(routeLayer);
+      });
+      const markers = Array.isArray(r.m) ? r.m : [];
+      markers.forEach((mk) => {
+        if (typeof mk.la !== "number" || typeof mk.ln !== "number") return;
+        const cls = mk.t === "c" ? "c" : "p";
+        const icon = window.L.divIcon({
+          className: "",
+          html: `<div class="dl-route-marker ${cls}">${mk.n || ""}</div>`,
+          iconSize: [24, 24],
+          iconAnchor: [12, 12]
+        });
+        const m = window.L.marker([mk.la, mk.ln], { icon }).addTo(routeLayer);
+        if (mk.s) m.bindTooltip(`${mk.t === "c" ? "완료" : "픽업"} ${mk.n || ""} · ${mk.s}`);
+      });
+
+      setTimeout(() => {
+        if (!routeMap) return;
+        routeMap.invalidateSize();
+        try {
+          const b = routeLayer.getBounds();
+          if (b && b.isValid()) routeMap.fitBounds(b, { padding: [26, 26], maxZoom: 16 });
+        } catch (e) {}
+      }, 60);
+    } catch (err) {
+      mapBox.innerHTML = `<div class="dl-route-empty"><div>지도를 불러오지 못했어요.<br>인터넷 연결을 확인해 주세요.</div></div>`;
+    }
+  }
+  function closeRouteModal() {
+    const modal = document.getElementById("routeModal");
+    if (modal) modal.classList.remove("open");
+  }
+  function syncDayRouteBtn() {
+    const btn = document.getElementById("dayRouteBtn");
+    const dayModal = document.getElementById("dayModal");
+    if (!btn || !dayModal || !dayModal.classList.contains("open")) return;
+    const ds = window.__selectedDayStr || "";
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(ds)) { btn.style.display = "none"; return; }
+    const r = getRoute(ds);
+    btn.style.display = "inline-flex";
+    btn.dataset.date = ds;
+    if (r) {
+      btn.classList.remove("empty");
+      btn.textContent = `🗺️ 배달경로 보기 (${Number(r.km || 0).toFixed(1)}km)`;
+    } else {
+      btn.classList.add("empty");
+      btn.textContent = "🗺️ 배달경로 (트랙에서 보내기)";
+    }
+  }
+
+  window.__openRouteForDate = openRouteModal;
+  document.addEventListener("click", (ev) => {
+    if (ev.target.closest("#dayRouteBtn")) {
+      const ds = document.getElementById("dayRouteBtn")?.dataset?.date;
+      if (ds) openRouteModal(ds);
+    } else if (ev.target.closest("#closeRouteModal") || ev.target.closest("#dlRouteCloseBtn")) {
+      closeRouteModal();
+    } else if (ev.target === document.getElementById("routeModal")) {
+      closeRouteModal();
+    } else if (ev.target.closest("#dlRouteDelBtn") && currentRouteDate) {
+      if (!confirm(`${currentRouteDate} 저장된 배달경로를 삭제할까요?`)) return;
+      const all = loadRoutes();
+      delete all[currentRouteDate];
+      saveRoutes(all);
+      syncDayRouteBtn();
+      openRouteModal(currentRouteDate);
+    }
+  });
+
+  // Watch #dayModal opening to sync button cleanly without touching internal closures
+  const dayModalEl = document.getElementById("dayModal");
+  if (dayModalEl && window.MutationObserver) {
+    new MutationObserver(() => syncDayRouteBtn()).observe(dayModalEl, { attributes: true, attributeFilter: ["class"] });
+  }
+  importFromHash();
+  window.addEventListener("hashchange", importFromHash);
+})();
+</script>
+
 </body>
 </html>
