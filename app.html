@@ -3428,7 +3428,7 @@
   </details>
 
   <details class="card acc-card">
-    <summary class="acc-head"><h2 class="section-title">앱 버전 · 업데이트 확인 <span class="section-note" id="appVersionLabel" style="margin-left:6px;">v1.4.31</span></h2></summary>
+    <summary class="acc-head"><h2 class="section-title">앱 버전 · 업데이트 확인 <span class="section-note" id="appVersionLabel" style="margin-left:6px;">v1.4.32</span></h2></summary>
     <div class="acc-body">
       <p class="settings-desc">새 버전이 나와도 저절로 바뀌지 않아요. 아래 버튼으로 확인하고, 원할 때만 업데이트할 수 있어요. 업데이트해도 이 폰에 저장된 기록은 그대로 남아요.</p>
       <div class="settings-btn-row">
@@ -8508,7 +8508,7 @@
 
   // ── 앱 버전 · 선택적 업데이트 ────────────────────────────────────────────
   // 버전을 올릴 때는 이 값과 version.json, sw.js의 버전을 함께 바꿉니다.
-  const APP_VERSION = "1.4.31";
+  const APP_VERSION = "1.4.32";
   const UPDATE_DISMISS_KEY = "dl_update_dismissed";
   const VERSION_URL = "./version.json";
   let latestRemoteVersion = "";
@@ -9237,6 +9237,10 @@
         <button type="button" class="sns-seg-btn" data-sns-color="orange">오렌지</button>
         <button type="button" class="sns-seg-btn" data-sns-color="black">블랙</button>
       </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 6px;" id="snsLayoutBtns">
+        <button type="button" class="sns-seg-btn active" data-sns-layout="bottom-left">좌하단 정렬</button>
+        <button type="button" class="sns-seg-btn" data-sns-layout="center">중앙 정렬</button>
+      </div>
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px;">
         <button type="button" class="sns-seg-btn" id="snsBlurToggleBtn" style="width:100%;padding:7px 10px;">배경 흐림: OFF (원본)</button>
       </div>
@@ -9328,6 +9332,7 @@
 
   let userImg = null;
   let snsColor = "white"; // white | mint | orange | black
+  let snsLayout = "bottom-left"; // bottom-left | center
   let snsBlurOn = false;  // default OFF = raw sharp original photo
   let logoImg = null;
   let logoReady = false;
@@ -9335,10 +9340,10 @@
   let camFacing = "user";
 
   const PALETTES = {
-    white: { stops: ["#FFFFFF", "#FFFFFF", "#CFD5DF", "#F2F5F9", "#FFFFFF"], lip: "rgba(255,255,255,0.72)", bevel: "rgba(18,24,34,0.34)", glint: "rgba(255,255,255,0.92)", scrim: "rgba(10, 12, 16, 0.36)", line: "rgba(255,255,255,0.44)", vigAlpha: 0.34 },
-    mint:  { stops: ["#9FFFD1", "#4BF5AA", "#12C978", "#2EE592", "#A8FFD6"], lip: "rgba(10,45,28,0.40)", bevel: "rgba(6,52,32,0.36)", glint: "rgba(220,255,238,0.88)", scrim: "rgba(10, 14, 18, 0.22)", line: "rgba(160,255,212,0.46)", vigAlpha: 0.30 },
-    orange:{ stops: ["#FFC0A1", "#FF834D", "#E6521C", "#FF6B35", "#FFB894"], lip: "rgba(60,18,4,0.42)", bevel: "rgba(70,22,6,0.38)", glint: "rgba(255,235,222,0.86)", scrim: "rgba(12, 14, 18, 0.22)", line: "rgba(255,192,160,0.46)", vigAlpha: 0.30 },
-    black: { stops: ["#181C24", "#0B0E14", "#2C3442", "#0D1118", "#1A202B"], lip: "rgba(255,255,255,0.52)", bevel: "rgba(0,0,0,0.44)", glint: "rgba(255,255,255,0.22)", scrim: "rgba(255, 255, 255, 0.22)", line: "rgba(18,24,34,0.40)", vigAlpha: 0.16 }
+    white: { stops: ["#FFFFFF", "#FFFFFF", "#DCE2EC", "#EFF3F8", "#FFFFFF"], lip: "rgba(255,255,255,0.85)", extrude: "rgba(88,102,124,0.82)", drop: "rgba(0,0,0,0.58)", bevel: "rgba(28,38,56,0.54)", glint: "rgba(255,255,255,0.96)", scrim: "rgba(10, 12, 16, 0.36)", line: "rgba(255,255,255,0.68)", lineShadow: "rgba(0,0,0,0.48)", vigAlpha: 0.34 },
+    mint:  { stops: ["#C0FFE0", "#5FFAB4", "#15D17E", "#34EB97", "#B8FFDE"], lip: "rgba(10,45,28,0.55)", extrude: "rgba(10,74,44,0.82)", drop: "rgba(0,0,0,0.56)", bevel: "rgba(6,58,34,0.54)", glint: "rgba(235,255,244,0.94)", scrim: "rgba(10, 14, 18, 0.22)", line: "rgba(160,255,212,0.72)", lineShadow: "rgba(0,0,0,0.46)", vigAlpha: 0.30 },
+    orange:{ stops: ["#FFD2BA", "#FF8F5C", "#E8541A", "#FF703A", "#FFC4A3"], lip: "rgba(60,18,4,0.55)", extrude: "rgba(102,32,8,0.82)", drop: "rgba(0,0,0,0.56)", bevel: "rgba(74,24,6,0.56)", glint: "rgba(255,242,232,0.92)", scrim: "rgba(12, 14, 18, 0.22)", line: "rgba(255,192,160,0.72)", lineShadow: "rgba(0,0,0,0.46)", vigAlpha: 0.30 },
+    black: { stops: ["#262C38", "#0E121A", "#3A4456", "#111620", "#222936"], lip: "rgba(255,255,255,0.68)", extrude: "rgba(220,226,236,0.78)", drop: "rgba(255,255,255,0.42)", bevel: "rgba(0,0,0,0.60)", glint: "rgba(255,255,255,0.34)", scrim: "rgba(255, 255, 255, 0.22)", line: "rgba(18,24,34,0.62)", lineShadow: "rgba(255,255,255,0.55)", vigAlpha: 0.16 }
   };
 
   const FONT_STACK = '-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif';
@@ -9352,7 +9357,7 @@
     const lm = new Image();
     lm.onload = () => { logoImg = lm; logoReady = true; if (userImg) renderSnsCanvas(); cb && cb(); };
     lm.onerror = () => { logoReady = true; cb && cb(); };
-    lm.src = "./icon-192.png?v=1.4.31";
+    lm.src = "./icon-192.png?v=1.4.32";
   }
 
   function initInputs() {
@@ -9365,6 +9370,9 @@
     document.querySelectorAll("#snsColorBtns .sns-seg-btn").forEach((b) => {
       b.classList.toggle("active", b.dataset.snsColor === snsColor);
     });
+    document.querySelectorAll("#snsLayoutBtns .sns-seg-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.snsLayout === snsLayout);
+    });
     if ($("snsBlurToggleBtn")) {
       $("snsBlurToggleBtn").classList.toggle("active", snsBlurOn);
       $("snsBlurToggleBtn").textContent = snsBlurOn ? "배경 흐림: ON (아웃포커싱)" : "배경 흐림: OFF (원본)";
@@ -9376,6 +9384,7 @@
     const p = dStr.split("-").map(Number);
     const dt = new Date(p[0], (p[1] || 1) - 1, p[2] || 1);
     const dayLabel = `${dStr.replaceAll("-", ".")} (${DAYS_KR[dt.getDay()]})`;
+    const shortDateLabel = `${p[1]}월 ${p[2]}일 (${DAYS_KR[dt.getDay()]})`;
 
     const all = C.loadAllEntries ? C.loadAllEntries() : [];
     const rideMap = C.buildDayRideMap ? C.buildDayRideMap(all) : {};
@@ -9404,7 +9413,7 @@
     const totalDist = Number(rm.distance || 0);
 
     return {
-      dStr, dayLabel,
+      dStr, dayLabel, shortDateLabel,
       fname: `changdalpan-${dStr}`,
       totalGross: Math.round(totalGross),
       totalCount: Math.round(totalCount),
@@ -9469,15 +9478,15 @@
     ctx.drawImage(off, 0, 0);
   }
 
-  // Crisp glossy engraved text supporting white / mint / orange palettes (ZERO outer shadow)
-  function drawGlossyText(text, x, y, font, depth) {
+  // Strong 3D embossed glossy text supporting white / mint / orange / black palettes
+  function drawGlossyText(text, x, y, font, depth, align = "center") {
     const pal = PALETTES[snsColor] || PALETTES.white;
     const tmp = document.createElement("canvas");
     tmp.width = 1080;
     tmp.height = 240;
     const tc = tmp.getContext("2d");
     tc.font = font;
-    tc.textAlign = "center";
+    tc.textAlign = align;
     tc.textBaseline = "middle";
     const cy = 120;
 
@@ -9485,15 +9494,35 @@
     const yTop = cy - (m.actualBoundingBoxAscent || 40);
     const yBot = cy + (m.actualBoundingBoxDescent || 10);
 
-    tc.fillStyle = pal.lip;
-    tc.fillText(text, x + 1.2, cy + 2.0);
+    // 1) Soft deep drop shadow (lifted off photo)
+    ctx.save();
+    ctx.font = font;
+    ctx.textAlign = align;
+    ctx.textBaseline = "middle";
+    ctx.shadowColor = pal.drop || "rgba(0,0,0,0.55)";
+    ctx.shadowOffsetX = Math.max(1, depth * 0.5);
+    ctx.shadowOffsetY = Math.max(2, depth * 1.15);
+    ctx.shadowBlur = Math.max(5, depth * 2.1);
+    ctx.fillStyle = pal.drop || "rgba(0,0,0,0.55)";
+    ctx.fillText(text, x, y);
+    ctx.restore();
 
+    // 2) Extruded 3D thickness layers (strong raised emboss edge)
+    const steps = Math.max(2, Math.round(depth * 0.95));
+    for (let i = steps; i >= 1; i--) {
+      tc.fillStyle = pal.extrude || pal.lip;
+      tc.globalAlpha = 0.28 + ((steps - i) / Math.max(1, steps)) * 0.45;
+      tc.fillText(text, x + i * 0.6, cy + i * 0.95);
+    }
+    tc.globalAlpha = 1;
+
+    // 3) Main glossy vertical gradient face
     const gCan = document.createElement("canvas");
     gCan.width = 1080;
     gCan.height = 240;
     const gc = gCan.getContext("2d");
     gc.font = font;
-    gc.textAlign = "center";
+    gc.textAlign = align;
     gc.textBaseline = "middle";
     const grad = gc.createLinearGradient(0, yTop, 0, yBot);
     grad.addColorStop(0.0, pal.stops[0]);
@@ -9504,38 +9533,40 @@
     gc.fillStyle = grad;
     gc.fillText(text, x, cy);
 
+    // 4) Inner bottom-right bevel shadow (embossed contour)
     const shCan = document.createElement("canvas");
     shCan.width = 1080;
     shCan.height = 240;
     const sc = shCan.getContext("2d");
     sc.font = font;
-    sc.textAlign = "center";
+    sc.textAlign = align;
     sc.textBaseline = "middle";
     sc.fillStyle = pal.bevel;
     sc.fillText(text, x, cy);
     sc.globalCompositeOperation = "destination-out";
-    sc.fillText(text, x + depth * 0.75, cy + depth * 0.9);
+    sc.fillText(text, x + depth * 0.85, cy + depth * 1.0);
     sc.globalCompositeOperation = "source-over";
 
     const shBlur = document.createElement("canvas");
     shBlur.width = 1080;
     shBlur.height = 240;
     const sb = shBlur.getContext("2d");
-    sb.filter = "blur(1.2px)";
+    sb.filter = "blur(1.3px)";
     sb.drawImage(shCan, 0, 0);
     sb.filter = "none";
 
+    // 5) Crisp inner top-left rim highlight glint
     const glintCan = document.createElement("canvas");
     glintCan.width = 1080;
     glintCan.height = 240;
     const glc = glintCan.getContext("2d");
     glc.font = font;
-    glc.textAlign = "center";
+    glc.textAlign = align;
     glc.textBaseline = "middle";
     glc.fillStyle = pal.glint;
     glc.fillText(text, x, cy);
     glc.globalCompositeOperation = "destination-out";
-    glc.fillText(text, x, cy + 2.5);
+    glc.fillText(text, x + 0.6, cy + 3.0);
     glc.globalCompositeOperation = "source-over";
 
     gc.globalCompositeOperation = "source-atop";
@@ -9547,7 +9578,7 @@
     ctx.drawImage(gCan, 0, y - cy);
   }
 
-  function drawGlossyWithUnit(mainText, mainSize, unitText, unitSize, cx, y, depth) {
+  function drawGlossyWithUnit(mainText, mainSize, unitText, unitSize, x, y, depth, align = "center") {
     const mFont = `900 ${mainSize}px ${FONT_STACK}`;
     const uFont = `800 ${unitSize}px ${FONT_STACK}`;
     ctx.font = mFont;
@@ -9555,9 +9586,51 @@
     ctx.font = uFont;
     const uw = ctx.measureText(unitText).width;
     const gap = Math.round(unitSize * 0.24);
+    if (align === "left") {
+      drawGlossyText(mainText, x, y, mFont, depth, "left");
+      drawGlossyText(unitText, x + mw + gap, y + Math.round(mainSize * 0.16), uFont, Math.max(2, depth - 2), "left");
+      return;
+    }
     const totalW = mw + gap + uw;
-    drawGlossyText(mainText, cx - totalW / 2 + mw / 2, y, mFont, depth);
-    drawGlossyText(unitText, cx + totalW / 2 - uw / 2, y + Math.round(mainSize * 0.16), uFont, Math.max(2, depth - 2));
+    drawGlossyText(mainText, x - totalW / 2 + mw / 2, y, mFont, depth, "center");
+    drawGlossyText(unitText, x + totalW / 2 - uw / 2, y + Math.round(mainSize * 0.16), uFont, Math.max(2, depth - 2), "center");
+  }
+
+  function drawEmbossedLine(x1, y, x2, pal) {
+    ctx.save();
+    ctx.strokeStyle = pal.lineShadow || "rgba(0,0,0,0.45)";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(x1 + 1, y + 2);
+    ctx.lineTo(x2 + 1, y + 2);
+    ctx.stroke();
+    ctx.strokeStyle = pal.line || "rgba(255,255,255,0.68)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x1, y);
+    ctx.lineTo(x2, y);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawLogoBadge(gx, gy, sz, radius) {
+    if (!logoImg) return;
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,0.46)";
+    ctx.shadowOffsetX = 2;
+    ctx.shadowOffsetY = 5;
+    ctx.shadowBlur = 12;
+    ctx.fillStyle = "rgba(0,0,0,0.2)";
+    ctx.beginPath();
+    ctx.roundRect(gx, gy, sz, sz, radius);
+    ctx.fill();
+    ctx.restore();
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(gx, gy, sz, sz, radius);
+    ctx.clip();
+    ctx.drawImage(logoImg, gx, gy, sz, sz);
+    ctx.restore();
   }
 
   function renderSnsCanvas() {
@@ -9582,29 +9655,6 @@
       drawCoverBlurred(userImg, W, H, 0);
     }
 
-    const cx = W / 2;
-    drawGlossyText(s.dayLabel, cx, 200, `700 30px ${FONT_STACK}`, 2);
-
-    drawGlossyWithUnit(fmtInt(s.totalGross), 128, "원", 44, cx, 336, 4);
-    drawGlossyText(`총 ${fmtInt(s.totalCount)}건`, cx, 442, `800 42px ${FONT_STACK}`, 2);
-
-    let nextY = 504;
-    s.plats.slice(0, 4).forEach((p) => {
-      drawGlossyText(`${p.name}  ${fmtInt(p.amount)}원 (${fmtInt(p.count)}건)`, cx, nextY, `700 32px ${FONT_STACK}`, 2);
-      nextY += 48;
-    });
-
-    // Divider 1
-    const div1Y = Math.max(582, nextY + 28);
-    ctx.save();
-    ctx.strokeStyle = pal.line || "rgba(255,255,255,0.4)";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(cx - 180, div1Y);
-    ctx.lineTo(cx + 180, div1Y);
-    ctx.stroke();
-    ctx.restore();
-
     const fmtHoursKor = (h) => {
       const totalMin = Math.round(Number(h || 0) * 60);
       if (totalMin <= 0) return "0시간";
@@ -9615,35 +9665,67 @@
       return `${mm}분`;
     };
     const hLabel = s.totalHours > 0 ? fmtHoursKor(s.totalHours) : "0시간";
-    const timeY = div1Y + 114;
-    drawGlossyText(hLabel, cx, timeY, `900 84px ${FONT_STACK}`, 4);
-
-    // Divider 2
-    const div2Y = timeY + 90;
-    ctx.save();
-    ctx.strokeStyle = pal.line || "rgba(255,255,255,0.28)";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(cx - 90, div2Y);
-    ctx.lineTo(cx + 90, div2Y);
-    ctx.stroke();
-    ctx.restore();
-
     const dRounded = s.totalDist > 0 ? Math.round(s.totalDist) : 0;
     const dVal = fmtInt(dRounded);
-    const distY = div2Y + 104;
-    drawGlossyWithUnit(dVal, 98, "km", 44, cx, distY, 4);
+    const logoSz = 104; // +20% from 86px
 
-    if (logoImg) {
-      const sz = 86;
-      const gx = (W - sz) / 2;
-      const gy = H - 152;
-      ctx.save();
-      ctx.beginPath();
-      ctx.roundRect(gx, gy, sz, sz, 20);
-      ctx.clip();
-      ctx.drawImage(logoImg, gx, gy, sz, sz);
-      ctx.restore();
+    if (snsLayout === "center") {
+      const cx = W / 2;
+      drawGlossyText(s.dayLabel, cx, 200, `700 32px ${FONT_STACK}`, 3, "center");
+      drawGlossyWithUnit(fmtInt(s.totalGross), 128, "원", 44, cx, 336, 6, "center");
+      drawGlossyText(`총 ${fmtInt(s.totalCount)}건`, cx, 442, `800 42px ${FONT_STACK}`, 4, "center");
+
+      let nextY = 504;
+      s.plats.slice(0, 4).forEach((p) => {
+        drawGlossyText(`${p.name}  ${fmtInt(p.amount)}원 (${fmtInt(p.count)}건)`, cx, nextY, `700 32px ${FONT_STACK}`, 3, "center");
+        nextY += 48;
+      });
+
+      const div1Y = Math.max(582, nextY + 28);
+      drawEmbossedLine(cx - 180, div1Y, cx + 180, pal);
+
+      const timeY = div1Y + 114;
+      drawGlossyText(hLabel, cx, timeY, `900 84px ${FONT_STACK}`, 5, "center");
+
+      const div2Y = timeY + 90;
+      drawEmbossedLine(cx - 90, div2Y, cx + 90, pal);
+
+      const distY = div2Y + 104;
+      drawGlossyWithUnit(dVal, 98, "km", 44, cx, distY, 5, "center");
+
+      drawLogoBadge((W - logoSz) / 2, H - 68 - logoSz, logoSz, 24);
+    } else {
+      // bottom-left layout: date top-left (월·일·요일만), data bottom-left, logo bottom-right (+20%)
+      const padX = 64;
+      const padTop = 86;
+      const padBot = 68;
+
+      drawGlossyText(s.shortDateLabel, padX, padTop, `700 40px ${FONT_STACK}`, 3, "left");
+
+      const distY = H - padBot - 36;
+      drawGlossyWithUnit(dVal, 68, "km", 34, padX, distY, 5, "left");
+
+      const timeY = distY - 82;
+      drawGlossyText(hLabel, padX, timeY, `900 60px ${FONT_STACK}`, 5, "left");
+
+      const divY = timeY - 56;
+      drawEmbossedLine(padX, divY, padX + 220, pal);
+
+      const topPlats = s.plats.slice(0, 4);
+      let py = divY - 40;
+      for (let i = topPlats.length - 1; i >= 0; i--) {
+        const p = topPlats[i];
+        drawGlossyText(`${p.name}  ${fmtInt(p.amount)}원 (${fmtInt(p.count)}건)`, padX, py, `700 32px ${FONT_STACK}`, 3, "left");
+        py -= 48;
+      }
+
+      const cntY = py - 8;
+      drawGlossyText(`총 ${fmtInt(s.totalCount)}건`, padX, cntY, `800 42px ${FONT_STACK}`, 4, "left");
+
+      const amtY = cntY - 78;
+      drawGlossyWithUnit(fmtInt(s.totalGross), 104, "원", 42, padX, amtY, 6, "left");
+
+      drawLogoBadge(W - padX - logoSz, H - padBot - logoSz, logoSz, 24);
     }
 
     if ($("snsPreviewHint")) {
@@ -9701,6 +9783,13 @@
   document.querySelectorAll("#snsColorBtns .sns-seg-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       snsColor = btn.dataset.snsColor || "white";
+      initInputs();
+      if (userImg) renderSnsCanvas();
+    });
+  });
+  document.querySelectorAll("#snsLayoutBtns .sns-seg-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      snsLayout = btn.dataset.snsLayout || "bottom-left";
       initInputs();
       if (userImg) renderSnsCanvas();
     });
