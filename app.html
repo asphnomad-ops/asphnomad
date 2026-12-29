@@ -3486,7 +3486,7 @@
   </details>
 
   <details class="card acc-card">
-    <summary class="acc-head"><h2 class="section-title">앱 버전 · 업데이트 확인 <span class="section-note" id="appVersionLabel" style="margin-left:6px;">v1.4.34</span></h2></summary>
+    <summary class="acc-head"><h2 class="section-title">앱 버전 · 업데이트 확인 <span class="section-note" id="appVersionLabel" style="margin-left:6px;">v1.4.35</span></h2></summary>
     <div class="acc-body">
       <p class="settings-desc">새 버전이 나와도 저절로 바뀌지 않아요. 아래 버튼으로 확인하고, 원할 때만 업데이트할 수 있어요. 업데이트해도 이 폰에 저장된 기록은 그대로 남아요.</p>
       <div class="settings-btn-row">
@@ -8568,7 +8568,7 @@
 
   // ── 앱 버전 · 선택적 업데이트 ────────────────────────────────────────────
   // 버전을 올릴 때는 이 값과 version.json, sw.js의 버전을 함께 바꿉니다.
-  const APP_VERSION = "1.4.34";
+  const APP_VERSION = "1.4.35";
   const UPDATE_DISMISS_KEY = "dl_update_dismissed";
   const VERSION_URL = "./version.json";
   let latestRemoteVersion = "";
@@ -9417,7 +9417,7 @@
     const lm = new Image();
     lm.onload = () => { logoImg = lm; logoReady = true; if (userImg) renderSnsCanvas(); cb && cb(); };
     lm.onerror = () => { logoReady = true; cb && cb(); };
-    lm.src = "./icon-192.png?v=1.4.34";
+    lm.src = "./icon-192.png?v=1.4.35";
   }
 
   function initInputs() {
@@ -9942,7 +9942,7 @@
 })();
 </script>
 
-<!-- Delivery Route Square Map Modal (v1.4.34) -->
+<!-- Delivery Route Square Map Modal (v1.4.35) -->
 <div class="backdrop center-pop" id="routeModal" role="dialog" aria-modal="true" aria-labelledby="routeModalTitle">
   <div class="popup">
     <div class="sheet-head" style="margin-bottom:10px;">
@@ -10023,10 +10023,21 @@
       all[data.d] = data;
       saveRoutes(all);
       history.replaceState(null, "", location.pathname + location.search);
-      toast(`🗺️ ${data.d} 배달경로 저장됨!`);
-      setTimeout(() => {
-        if (typeof window.__openRouteForDate === "function") window.__openRouteForDate(data.d);
-      }, 300);
+      const isSilent = /(?:^|[#&?])bg=1(?:&|$)/.test(h);
+      toast(`✅ ${data.d} 배달경로 연동 완료!`);
+      if (isSilent) {
+        setTimeout(() => { try { window.close(); } catch (e) {} }, 700);
+        setTimeout(() => {
+          const ov = document.createElement("div");
+          ov.style.cssText = "position:fixed;inset:0;z-index:10000;background:#0F172A;color:#F8FAFC;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-family:sans-serif;text-align:center;padding:24px;";
+          ov.innerHTML = `<div style="font-size:44px;">✅</div><div style="font-size:20px;font-weight:800;">${data.d} 경로 연동 완료!</div><div style="font-size:14px;color:#94A3B8;">이 창을 닫고 창달트랙으로 돌아가셔도 됩니다.</div>`;
+          document.body.appendChild(ov);
+        }, 900);
+      } else {
+        setTimeout(() => {
+          if (typeof window.__openRouteForDate === "function") window.__openRouteForDate(data.d);
+        }, 300);
+      }
     } catch (e) {
       toast("경로 데이터를 읽지 못했어요");
     }
