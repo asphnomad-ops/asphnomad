@@ -3486,7 +3486,7 @@
   </details>
 
   <details class="card acc-card">
-    <summary class="acc-head"><h2 class="section-title">앱 버전 · 업데이트 확인 <span class="section-note" id="appVersionLabel" style="margin-left:6px;">v1.4.36</span></h2></summary>
+    <summary class="acc-head"><h2 class="section-title">앱 버전 · 업데이트 확인 <span class="section-note" id="appVersionLabel" style="margin-left:6px;">v1.4.37</span></h2></summary>
     <div class="acc-body">
       <p class="settings-desc">새 버전이 나와도 저절로 바뀌지 않아요. 아래 버튼으로 확인하고, 원할 때만 업데이트할 수 있어요. 업데이트해도 이 폰에 저장된 기록은 그대로 남아요.</p>
       <div class="settings-btn-row">
@@ -8568,7 +8568,7 @@
 
   // ── 앱 버전 · 선택적 업데이트 ────────────────────────────────────────────
   // 버전을 올릴 때는 이 값과 version.json, sw.js의 버전을 함께 바꿉니다.
-  const APP_VERSION = "1.4.36";
+  const APP_VERSION = "1.4.37";
   const UPDATE_DISMISS_KEY = "dl_update_dismissed";
   const VERSION_URL = "./version.json";
   let latestRemoteVersion = "";
@@ -8702,7 +8702,9 @@
     getPlatforms: () => getPlatforms(),
     savePlatforms: (list) => savePlatforms(list),
     renderPlatCfgModal: () => renderPlatCfgModal(),
-    rerender: () => render()
+    rerender: () => render(),
+    syncEntryToSheet: (action, payload) => autoSyncEntryToSheet(action, payload),
+    syncRideToSheet: (dateStr, rideObj) => autoSyncRideToSheet(dateStr, rideObj)
   };
 
   render();
@@ -9417,7 +9419,7 @@
     const lm = new Image();
     lm.onload = () => { logoImg = lm; logoReady = true; if (userImg) renderSnsCanvas(); cb && cb(); };
     lm.onerror = () => { logoReady = true; cb && cb(); };
-    lm.src = "./icon-192.png?v=1.4.36";
+    lm.src = "./icon-192.png?v=1.4.37";
   }
 
   function initInputs() {
@@ -9942,7 +9944,7 @@
 })();
 </script>
 
-<!-- Delivery Route Square Map Modal (v1.4.36) -->
+<!-- Delivery Route Square Map Modal (v1.4.37) -->
 <div class="backdrop center-pop" id="routeModal" role="dialog" aria-modal="true" aria-labelledby="routeModalTitle">
   <div class="popup">
     <div class="sheet-head" style="margin-bottom:10px;">
@@ -9975,6 +9977,10 @@
 <script id="dlRouteJs">
 (function () {
   const ROUTE_KEY = "dl_routes_v1";
+  // v1.4.37: 창달트랙 #route= 자동 저장 브리지 — 매출/운행시간은 기존 스키마 그대로 부분 갱신
+  const ENTRY_PREFIX = "dl_entry_";
+  const DAY_META_PREFIX = "dl_day_meta_";
+  const DELETED_SEEDS_KEY = "dl_deleted_seeds";
   let leafletReady = null;
   let routeMap = null;
   let routeLayer = null;
@@ -10012,6 +10018,151 @@
     if (h > 0) return m > 0 ? `${h}시간 ${m}분` : `${h}시간`;
     return `${m}분`;
   }
+  function toNum(v) {
+    const n = Number(v);
+    return Number.isFinite(n) ? n : 0;
+  }
+  function round2(n) {
+    return Math.round(n * 100) / 100;
+  }
+  function commaNum(n) {
+    return String(Math.round(toNum(n))).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  }
+  function formatHoursLabel(h) {
+    const totalMin = Math.round(toNum(h) * 60);
+    if (totalMin <= 0) return "0분";
+    const hh = Math.floor(totalMin / 60);
+    const mm = totalMin % 60;
+    if (hh > 0 && mm > 0) return `${hh}시간 ${mm}분`;
+    if (hh > 0) return `${hh}시간`;
+    return `${mm}분`;
+  }
+  function escHtml(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+  }
+  // Both legacy (km/sec/m) and v1.0.20 payload keys (dist/dur/mk) work in the map modal
+  function routeKm(r) {
+    if (!r) return 0;
+    return toNum(r.km != null ? r.km : (r.dist != null ? r.dist : 0));
+  }
+  function routeSec(r) {
+    if (!r) return 0;
+    return toNum(r.sec != null ? r.sec : (r.dur != null ? r.dur : 0));
+  }
+  function routeMarkers(r) {
+    if (!r) return [];
+    if (Array.isArray(r.m)) return r.m;
+    if (Array.isArray(r.mk)) return r.mk;
+    return [];
+  }
+  function loadLocalEntries() {
+    const list = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(ENTRY_PREFIX)) {
+        try {
+          const item = JSON.parse(localStorage.getItem(k) || "null");
+          if (item && item.date) {
+            item.id = k.slice(ENTRY_PREFIX.length);
+            list.push(item);
+          }
+        } catch (e) {}
+      }
+    }
+    return list;
+  }
+  function findSeedEntry(dateStr, platform) {
+    const seeds = (window.SEED_DATA && Array.isArray(window.SEED_DATA.entries)) ? window.SEED_DATA.entries : [];
+    return seeds.find((s) => s && s.date === dateStr && (s.platform || "기타") === platform) || null;
+  }
+  function unmarkDeletedSeed(key) {
+    try {
+      const arr = JSON.parse(localStorage.getItem(DELETED_SEEDS_KEY) || "[]");
+      if (!Array.isArray(arr) || !arr.includes(key)) return;
+      localStorage.setItem(DELETED_SEEDS_KEY, JSON.stringify(arr.filter((x) => x !== key)));
+    } catch (e) {}
+  }
+  // Auto-save ONLY each platform's base delivery amount (gross) + count.
+  // Existing promo/mission/memo on that entry stay untouched; other platforms are never touched.
+  function applyRouteSales(dateStr, sales) {
+    const saved = [];
+    if (!sales || typeof sales !== "object" || Array.isArray(sales)) return saved;
+    const stamp = Date.now();
+    Object.keys(sales).forEach((rawKey, idx) => {
+      const plat = String(rawKey || "").trim();
+      const rec = sales[rawKey];
+      if (!plat || !rec || typeof rec !== "object") return;
+      const amt = Math.max(0, Math.round(toNum(rec.amt)));
+      const cnt = Math.max(0, Math.round(toNum(rec.cnt)));
+      if (!(amt > 0 || cnt > 0)) return;
+
+      const existing = loadLocalEntries().find((e) => e.date === dateStr && (e.platform || "기타") === plat);
+      let payload;
+      if (existing) {
+        payload = Object.assign({}, existing);
+        delete payload.id;
+        delete payload.isSeed;
+        payload.gross = amt;
+        payload.count = cnt;
+        payload.updatedAt = stamp + idx;
+        localStorage.setItem(ENTRY_PREFIX + existing.id, JSON.stringify(payload));
+      } else {
+        const seed = findSeedEntry(dateStr, plat);
+        payload = {
+          date: dateStr,
+          platform: plat,
+          gross: amt,
+          count: cnt,
+          promo: seed ? toNum(seed.promo) : 0,
+          promos: seed && Array.isArray(seed.promos) ? seed.promos : [],
+          memo: (seed && seed.memo) || "",
+          updatedAt: stamp + idx
+        };
+        let id = `${dateStr}_${stamp + idx}`;
+        while (localStorage.getItem(ENTRY_PREFIX + id) !== null) id += "x";
+        localStorage.setItem(ENTRY_PREFIX + id, JSON.stringify(payload));
+      }
+      unmarkDeletedSeed(`${dateStr}|${plat}`);
+      if (window.__cdl && typeof window.__cdl.syncEntryToSheet === "function") {
+        try { window.__cdl.syncEntryToSheet("upsert_entry", payload); } catch (e) {}
+      }
+      saved.push({ platform: plat, amt, cnt });
+    });
+    return saved;
+  }
+  // Auto-save ONLY the day's driving hours. distance / startKm / endKm are carried over untouched.
+  function applyRouteHours(dateStr, durSec) {
+    const sec = toNum(durSec);
+    if (!(sec > 0)) return 0;
+    const hours = round2(sec / 3600);
+    if (!(hours > 0)) return 0;
+    const key = DAY_META_PREFIX + dateStr;
+    let meta = null;
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw) meta = JSON.parse(raw);
+    } catch (e) { meta = null; }
+    if (!meta || typeof meta !== "object") {
+      const seedRide = window.SEED_DATA && window.SEED_DATA.rides && window.SEED_DATA.rides[dateStr];
+      meta = seedRide ? {
+        hours: toNum(seedRide.hours),
+        distance: toNum(seedRide.distance),
+        startKm: toNum(seedRide.startKm),
+        endKm: toNum(seedRide.endKm)
+      } : { hours: 0, distance: 0, startKm: 0, endKm: 0 };
+    }
+    const next = {
+      hours,
+      distance: toNum(meta.distance), // preserved as-is
+      startKm: toNum(meta.startKm),   // preserved as-is
+      endKm: toNum(meta.endKm)        // preserved as-is
+    };
+    localStorage.setItem(key, JSON.stringify(next));
+    if (window.__cdl && typeof window.__cdl.syncRideToSheet === "function") {
+      try { window.__cdl.syncRideToSheet(dateStr, next); } catch (e) {}
+    }
+    return hours;
+  }
   function importFromHash() {
     const h = location.hash || "";
     const m = h.match(/route=([A-Za-z0-9_-]+)/);
@@ -10019,23 +10170,51 @@
     try {
       const data = JSON.parse(b64urlToUtf8(m[1]));
       if (!data || !data.d || !Array.isArray(data.segs)) return;
+      const dateStr = String(data.d);
+      // Route object saved as-is, plus legacy aliases so the square map modal keeps working whether
+      // 창달트랙 sends dist/dur/mk (v1.0.20) or km/sec/m (older).
+      const routeObj = Object.assign({}, data);
+      if (routeObj.km == null && routeObj.dist != null) routeObj.km = routeObj.dist;
+      if (routeObj.sec == null && routeObj.dur != null) routeObj.sec = routeObj.dur;
+      if (!Array.isArray(routeObj.m) && Array.isArray(routeObj.mk)) routeObj.m = routeObj.mk;
       const all = loadRoutes();
-      all[data.d] = data;
+      all[dateStr] = routeObj;
       saveRoutes(all);
+
+      // v1.4.37 auto-save: sales (base amount + count only) and driving hours (never distance/km)
+      let savedSales = [];
+      let savedHours = 0;
+      try { savedSales = applyRouteSales(dateStr, data.sales); } catch (e) { savedSales = []; }
+      const durSec = typeof data.dur === "number" ? data.dur : (typeof data.sec === "number" ? data.sec : 0);
+      try { savedHours = applyRouteHours(dateStr, durSec); } catch (e) { savedHours = 0; }
+
       history.replaceState(null, "", location.pathname + location.search);
+      if (window.__cdl && typeof window.__cdl.rerender === "function") {
+        try { window.__cdl.rerender(); } catch (e) {}
+      }
+
+      const parts = ["동선"];
+      if (savedSales.length) parts.push("매출");
+      if (savedHours) parts.push("운행시간");
+      const savedMsg = `${parts.join(" · ")} 저장 완료!`;
+      const detailBits = [];
+      savedSales.forEach((s) => detailBits.push(`${s.platform} ${commaNum(s.amt)}원${s.cnt ? ` ${commaNum(s.cnt)}건` : ""}`));
+      if (savedHours) detailBits.push(`운행 ${formatHoursLabel(savedHours)}`);
+      const detailMsg = detailBits.join(" · ");
+
       const isSilent = /(?:^|[#&?])bg=1(?:&|$)/.test(h);
-      toast(`✅ ${data.d} 배달경로 연동 완료!`);
+      toast(`✅ ${dateStr} ${savedMsg}`);
       if (isSilent) {
         setTimeout(() => { try { window.close(); } catch (e) {} }, 700);
         setTimeout(() => {
           const ov = document.createElement("div");
-          ov.style.cssText = "position:fixed;inset:0;z-index:10000;background:#0F172A;color:#F8FAFC;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-family:sans-serif;text-align:center;padding:24px;";
-          ov.innerHTML = `<div style="font-size:44px;">✅</div><div style="font-size:20px;font-weight:800;">${data.d} 경로 연동 완료!</div><div style="font-size:14px;color:#94A3B8;">이 창을 닫고 창달트랙으로 돌아가셔도 됩니다.</div>`;
+          ov.style.cssText = "position:fixed;inset:0;z-index:10000;background:#0F172A;color:#F8FAFC;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-family:sans-serif;text-align:center;padding:24px;";
+          ov.innerHTML = `<div style="font-size:44px;">✅</div><div style="font-size:20px;font-weight:800;">${escHtml(dateStr)} 자동 저장 완료!</div><div style="font-size:15px;font-weight:700;color:#22E58B;">${savedMsg}</div>${detailMsg ? `<div style="font-size:13px;color:#94A3B8;line-height:1.5;">${escHtml(detailMsg)}</div>` : ""}<div style="font-size:14px;color:#94A3B8;">이 창을 닫고 창달트랙으로 돌아가셔도 됩니다.</div>`;
           document.body.appendChild(ov);
         }, 900);
       } else {
         setTimeout(() => {
-          if (typeof window.__openRouteForDate === "function") window.__openRouteForDate(data.d);
+          if (typeof window.__openRouteForDate === "function") window.__openRouteForDate(dateStr);
         }, 300);
       }
     } catch (e) {
@@ -10082,9 +10261,10 @@
     }
 
     delBtn.style.display = "inline-flex";
-    const cnt = Array.isArray(r.m) ? r.m.filter((x) => x.t === "c").length || r.m.filter((x) => x.t === "p").length : 0;
-    const kmStr = Number(r.km || 0).toFixed(1);
-    badge.textContent = `운행 ${formatDur(r.sec)} · ${kmStr} km${cnt ? ` · ${cnt}건` : ""}`;
+    const rMarkers = routeMarkers(r);
+    const cnt = rMarkers.filter((x) => x.t === "c").length || rMarkers.filter((x) => x.t === "p").length;
+    const kmStr = routeKm(r).toFixed(1);
+    badge.textContent = `운행 ${formatDur(routeSec(r))} · ${kmStr} km${cnt ? ` · ${cnt}건` : ""}`;
     badge.style.display = "block";
     attr.style.display = "block";
 
@@ -10102,7 +10282,7 @@
         window.L.polyline(seg, { color: "#FFFFFF", weight: 7, opacity: 0.9, lineCap: "round", lineJoin: "round" }).addTo(routeLayer);
         window.L.polyline(seg, { color: "#DC2626", weight: 4.5, opacity: 0.98, lineCap: "round", lineJoin: "round" }).addTo(routeLayer);
       });
-      const markers = Array.isArray(r.m) ? r.m : [];
+      const markers = routeMarkers(r);
       markers.forEach((mk) => {
         if (typeof mk.la !== "number" || typeof mk.ln !== "number") return;
         const cls = mk.t === "c" ? "c" : "p";
@@ -10143,7 +10323,7 @@
     btn.dataset.date = ds;
     if (r) {
       btn.classList.remove("empty");
-      btn.textContent = `🗺️ 배달경로 보기 (${Number(r.km || 0).toFixed(1)}km)`;
+      btn.textContent = `🗺️ 배달경로 보기 (${routeKm(r).toFixed(1)}km)`;
     } else {
       btn.classList.add("empty");
       btn.textContent = "🗺️ 배달경로 (트랙에서 보내기)";
