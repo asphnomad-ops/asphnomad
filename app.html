@@ -5,6 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#132A3E">
 <meta name="application-name" content="창달판">
+<script>
+/* v1.4.38 #2: 창달트랙 → 창달판 bg=1 자동 저장 — 첫 페인트 전에 다크 최소 화면으로 덮어 흰 화면·UI 깜빡임을 없앤다 */
+(function () {
+  var h = location.hash || "";
+  if (/(?:^|[#&?])route=[A-Za-z0-9_-]+/.test(h) && /(?:^|[#&?])bg=1(?:&|$)/.test(h)) {
+    document.documentElement.className += (document.documentElement.className ? " " : "") + "dl-bg-boot";
+    window.__dlBgBoot = true;
+  }
+})();
+</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="창달판">
@@ -3027,10 +3037,48 @@
     padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 800;
     box-shadow: 0 8px 24px rgba(0,0,0,0.35);
   }
+
+  /* v1.4.38 #2: bg=1 자동 저장 최소 다크 화면 (창달트랙 배경 #0B1220) */
+  #dlBgBoot {
+    display: none; position: fixed; inset: 0; z-index: 2147483646;
+    background: #0B1220; color: #F8FAFC;
+    flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    text-align: center; padding: 24px;
+    font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html.dl-bg-boot, html.dl-bg-boot body { background: #0B1220 !important; }
+  html.dl-bg-boot body > *:not(#dlBgBoot) { display: none !important; }
+  html.dl-bg-boot #dlBgBoot { display: flex; }
+  #dlBgIcon.dl-bg-spin {
+    width: 28px; height: 28px; border-radius: 50%;
+    border: 3px solid rgba(34, 229, 139, 0.22); border-top-color: #22E58B;
+    animation: dlBgSpin 0.7s linear infinite;
+  }
+  #dlBgTitle { font-size: 18px; font-weight: 800; letter-spacing: -0.2px; }
+  #dlBgMsg { font-size: 14px; font-weight: 800; color: #22E58B; }
+  #dlBgMsg:empty, #dlBgDetail:empty, #dlBgHint:empty { display: none; }
+  #dlBgDetail { font-size: 13px; color: #94A3B8; line-height: 1.5; }
+  #dlBgHint { font-size: 13px; color: #94A3B8; margin-top: 4px; }
+  @keyframes dlBgSpin { to { transform: rotate(360deg); } }
+
+  /* v1.4.38 #1: '트랙' 탭이 붙으면 4칸 그리드 (iOS에서는 탭이 없어 기존 3칸 유지) */
+  .app-tabs.has-track {
+    grid-template-columns: repeat(4, 1fr);
+    max-width: 336px;
+  }
+  .app-tabs.has-track .app-tab-btn { font-size: 13px; }
 </style>
 
 </head>
 <body>
+<div id="dlBgBoot" role="status" aria-live="polite">
+  <div id="dlBgIcon" class="dl-bg-spin" aria-hidden="true"></div>
+  <div id="dlBgTitle">저장 중…</div>
+  <div id="dlBgMsg"></div>
+  <div id="dlBgDetail"></div>
+  <div id="dlBgHint"></div>
+</div>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none;" aria-hidden="true">
   <symbol id="glyph-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="glyph-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
@@ -3050,6 +3098,7 @@
   <nav class="app-tabs" role="tablist" aria-label="화면 전환">
     <button class="app-tab-btn active" id="tabBtnHome" type="button" role="tab" aria-selected="true">기록장</button>
     <button class="app-tab-btn" id="tabBtnStats" type="button" role="tab" aria-selected="false">분석</button>
+    <button class="app-tab-btn" id="tabBtnTrack" type="button" role="button" aria-label="창달트랙 앱 열기" style="display:none;">트랙</button>
     <button class="app-tab-btn" id="tabBtnSettings" type="button" role="tab" aria-selected="false">설정</button>
   </nav>
   <button type="button" id="openSnsAuthBtn" class="sns-mini-trigger">수익인증</button>
@@ -3486,7 +3535,7 @@
   </details>
 
   <details class="card acc-card">
-    <summary class="acc-head"><h2 class="section-title">앱 버전 · 업데이트 확인 <span class="section-note" id="appVersionLabel" style="margin-left:6px;">v1.4.37</span></h2></summary>
+    <summary class="acc-head"><h2 class="section-title">앱 버전 · 업데이트 확인 <span class="section-note" id="appVersionLabel" style="margin-left:6px;">v1.4.38</span></h2></summary>
     <div class="acc-body">
       <p class="settings-desc">새 버전이 나와도 저절로 바뀌지 않아요. 아래 버튼으로 확인하고, 원할 때만 업데이트할 수 있어요. 업데이트해도 이 폰에 저장된 기록은 그대로 남아요.</p>
       <div class="settings-btn-row">
@@ -7256,6 +7305,37 @@
   $("tabBtnHome").addEventListener("click", () => switchAppTab("home"));
   $("tabBtnStats").addEventListener("click", () => switchAppTab("stats"));
   $("tabBtnSettings").addEventListener("click", () => switchAppTab("settings"));
+
+  // v1.4.38 #1: '트랙' 탭 — 창달트랙(Android) 딥링크로 즉시 이동. iPhone/iPad에서는 탭 자체를 숨긴다.
+  (function initTrackTab() {
+    const btn = $("tabBtnTrack");
+    const nav = document.querySelector(".app-tabs");
+    if (!btn || !nav) return;
+    const ua = navigator.userAgent || "";
+    const isIOS = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && (navigator.maxTouchPoints || 0) > 1);
+    if (isIOS) { btn.remove(); return; }
+    btn.style.display = "";
+    nav.classList.add("has-track");
+    btn.addEventListener("click", () => {
+      try {
+        const a = document.createElement("a");
+        a.href = "changdaltrack://open";
+        a.style.display = "none";
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => { try { a.remove(); } catch (e) {} }, 400);
+      } catch (e) {}
+      // 앱이 설치돼 있지 않아 페이지에 그대로 머무르면 안내
+      setTimeout(() => {
+        if (document.visibilityState !== "visible") return;
+        const t = document.createElement("div");
+        t.className = "dl-route-toast";
+        t.textContent = "창달트랙 앱이 설치돼 있어야 열려요";
+        document.body.appendChild(t);
+        setTimeout(() => { t.style.opacity = "0"; t.style.transition = "opacity .3s"; setTimeout(() => t.remove(), 350); }, 2600);
+      }, 1500);
+    });
+  })();
   $("openPlatCfgSettings").addEventListener("click", openPlatCfgModal);
 
   function fmtShortMetric(val, metric) {
@@ -8568,7 +8648,7 @@
 
   // ── 앱 버전 · 선택적 업데이트 ────────────────────────────────────────────
   // 버전을 올릴 때는 이 값과 version.json, sw.js의 버전을 함께 바꿉니다.
-  const APP_VERSION = "1.4.37";
+  const APP_VERSION = "1.4.38";
   const UPDATE_DISMISS_KEY = "dl_update_dismissed";
   const VERSION_URL = "./version.json";
   let latestRemoteVersion = "";
@@ -8865,27 +8945,62 @@
     next_day: "익일정산"
   };
 
-  function calcPlatformTax(platName, gross, promo, count) {
+  // ── v1.4.38 #3: 지급일 기준 원천징수세율 (소득세법 법률 제22151호 · 2026-12-22 공포) ──
+  // 2026-12-31까지 지급분: 소득세 3% + 지방소득세 0.3% (3.3%) / 2027-01-01 이후 지급분: 소득세 2% + 지방소득세 0.2% (2.2%)
+  const WHT_RATE_CHANGE_DATE = "2027-01-01";
+  function whtRatesForPayDate(payDateStr) {
+    if (String(payDateStr || "") >= WHT_RATE_CHANGE_DATE) return { incomeTaxRate: 2.0, localTaxRate: 0.2 };
+    return { incomeTaxRate: 3.0, localTaxRate: 0.3 };
+  }
+  // 정산 주기(지급 묶음): 익일정산·주정산은 수~화 주간(화요일 날짜), 일정산은 그날
+  function settleCycleEnd(platName, dateStr) {
     const cfg = getCfg(platName);
+    if (cfg.type === "baemin_daily") return dateStr;
+    return getWedTueRange(dateStr).endStr;
+  }
+  // 지급일: 익일정산·주정산은 주간 종료(화) +3영업일, 일정산은 그날
+  function settlePayDate(platName, cycleEndStr) {
+    const cfg = getCfg(platName);
+    if (cfg.type === "baemin_daily") return cycleEndStr;
+    return addBusinessDays(cycleEndStr, 3);
+  }
+  // v1.4.38 #3: 산재·고용보험 부과 기준 '총배달료' = 배달료(기본매출) + 추가지급.
+  // 창달판은 추가지급을 따로 받지 않으므로 미션·프로모션 항목(promos) 중 이름에 '추가'가 들어간 금액(예: 추가지급)을 총배달료에 합산한다.
+  function extraPayOfEntry(e) {
+    const promos = Array.isArray(e && e.promos) ? e.promos : [];
+    let sum = 0;
+    for (const p of promos) {
+      if (p && /추가/.test(String(p.name || ""))) sum += Number(p.amount || 0);
+    }
+    return sum;
+  }
+
+  function calcPlatformTax(platName, gross, promo, count, opts) {
+    const o = opts || {};
+    const cfg = Object.assign({}, getCfg(platName));
+    // 원천징수세율은 지급일 기준으로 결정 (2027-01-01 이후 지급분 2.2%)
+    const rates = whtRatesForPayDate(o.payDate);
+    cfg.incomeTaxRate = rates.incomeTaxRate;
+    cfg.localTaxRate = rates.localTaxRate;
     const total = gross + promo;
     const isNextDay = cfg.type === "next_day";
-    // Actual settlement sheet: insurance is charged on base delivery fee (gross), withholding tax on total
-    const insBase = gross;
-    const weeklyBase = isNextDay ? promo : 0;
+    // 산재·고용보험 부과 기준: 총배달료(배달료 + 추가지급). 주간 미션·프로모션은 제외.
+    const extraPay = Math.max(0, Number(o.extraPay || 0));
+    const insBase = gross + extraPay;
 
     const incTax = trunc10(total * (Number(cfg.incomeTaxRate) / 100));
-    const locTax = trunc10(total * (Number(cfg.localTaxRate) / 100));
+    const locTax = trunc10(incTax * 0.1); // 지방소득세 = 소득세의 10%
     const indIns = trunc10(insBase * (Number(cfg.indInsRate) / 100));
-    const empIns = trunc10(insBase * (Number(cfg.empInsRate) / 100));
+    const empIns = Math.round(insBase * (Number(cfg.empInsRate) / 100) / 10) * 10; // 고용보험은 10원 단위 반올림(정산서 금액 일치)
     const fee = isNextDay ? (count * Number(cfg.nextDayFeePerOrder || 0)) : 0;
 
     // For next_day split (verified 0~1원 error against actual deposits: 5.0% pre-deduct + per-order fee incl. VAT):
     const ndPreDeduct = isNextDay ? Math.round(gross * 0.05) : 0;
     const ndIncTax = isNextDay ? trunc10(gross * (Number(cfg.incomeTaxRate) / 100)) : 0;
-    const ndLocTax = isNextDay ? trunc10(gross * (Number(cfg.localTaxRate) / 100)) : 0;
+    const ndLocTax = isNextDay ? trunc10(ndIncTax * 0.1) : 0;
     const ndNet = isNextDay ? Math.max(0, gross - (ndPreDeduct + fee)) : 0;
     const wkIncTax = isNextDay ? trunc10(promo * (Number(cfg.incomeTaxRate) / 100)) : 0;
-    const wkLocTax = isNextDay ? trunc10(promo * (Number(cfg.localTaxRate) / 100)) : 0;
+    const wkLocTax = isNextDay ? trunc10(wkIncTax * 0.1) : 0;
     const wkNet = isNextDay ? Math.max(0, promo - (wkIncTax + wkLocTax)) : 0;
 
     const taxSum = incTax + locTax + indIns + empIns + fee;
@@ -8894,12 +9009,52 @@
     const wkReconcileNet = isNextDay ? Math.max(0, net - ndNet) : 0;
     const preDeductDiff = isNextDay ? (ndPreDeduct - (ndIncTax + ndLocTax + indIns + empIns)) : 0;
     return {
-      name: platName, cfg, gross, promo, count, total,
+      name: platName, cfg, gross, promo, count, total, extraPay, insBase, payDate: o.payDate || "",
       incTax, locTax, indIns, empIns, fee, taxSum, net,
       isNextDay, ndPreDeduct, ndNet, wkNet: wkReconcileNet, preDeductDiff,
-      ndIncTax, ndLocTax, wkIncTax, wkLocTax
+      ndIncTax, ndLocTax, wkIncTax, wkLocTax,
+      incomeRateLabel: `${cfg.incomeTaxRate}%`, localRateLabel: `${cfg.localTaxRate}%`
     };
   }
+
+  // 기간(월·연)이 여러 정산 주기에 걸치면 주기별로 지급일 요율을 적용해 합산한다.
+  function calcPlatformTaxByCycles(platName, agg) {
+    const cycleKeys = Object.keys(agg.cycles || {}).sort();
+    if (cycleKeys.length <= 1) {
+      const ck = cycleKeys[0] || "";
+      return calcPlatformTax(platName, agg.gross, agg.promo, agg.count, {
+        extraPay: agg.extraPay,
+        payDate: ck ? settlePayDate(platName, ck) : ""
+      });
+    }
+    const sum = {
+      name: platName, gross: agg.gross, promo: agg.promo, count: agg.count, total: agg.gross + agg.promo,
+      extraPay: agg.extraPay, insBase: agg.gross + agg.extraPay,
+      incTax: 0, locTax: 0, indIns: 0, empIns: 0, fee: 0, taxSum: 0, net: 0,
+      ndPreDeduct: 0, ndNet: 0, wkNet: 0, preDeductDiff: 0, ndIncTax: 0, ndLocTax: 0
+    };
+    const rateOrder = [];
+    let lastCfg = null, isNextDay = false;
+    cycleKeys.forEach((ck) => {
+      const c = agg.cycles[ck];
+      const r = calcPlatformTax(platName, c.gross, c.promo, c.count, { extraPay: c.extraPay, payDate: settlePayDate(platName, ck) });
+      ["incTax", "locTax", "indIns", "empIns", "fee", "taxSum", "net", "ndPreDeduct", "ndNet", "wkNet", "preDeductDiff", "ndIncTax", "ndLocTax"].forEach((k) => { sum[k] += r[k]; });
+      lastCfg = r.cfg; isNextDay = r.isNextDay;
+      if (!rateOrder.some((x) => x.income === r.cfg.incomeTaxRate)) rateOrder.push({ income: r.cfg.incomeTaxRate, local: r.cfg.localTaxRate });
+    });
+    sum.cfg = lastCfg;
+    sum.isNextDay = isNextDay;
+    sum.payDate = settlePayDate(platName, cycleKeys[cycleKeys.length - 1]);
+    if (rateOrder.length === 1) {
+      sum.incomeRateLabel = `${rateOrder[0].income}%`;
+      sum.localRateLabel = `${rateOrder[0].local}%`;
+    } else {
+      sum.incomeRateLabel = `${rateOrder[0].income}%→${rateOrder[rateOrder.length - 1].income}%`;
+      sum.localRateLabel = `${rateOrder[0].local}%→${rateOrder[rateOrder.length - 1].local}%`;
+    }
+    return sum;
+  }
+
 
   function openSettlementModal(mode, refDateStr) {
     const entries = C ? C.loadAllEntries() : [];
@@ -8947,14 +9102,21 @@
     const byPlat = {};
     for (const e of filtered) {
       const nm = e.platform || "기타";
-      if (!byPlat[nm]) byPlat[nm] = { gross: 0, promo: 0, count: 0 };
-      byPlat[nm].gross += Number(e.gross || 0);
-      byPlat[nm].promo += Number(e.promo || 0);
-      byPlat[nm].count += Number(e.count || 0);
+      if (!byPlat[nm]) byPlat[nm] = { gross: 0, promo: 0, count: 0, extraPay: 0, cycles: {} };
+      const g = Number(e.gross || 0), p = Number(e.promo || 0), c = Number(e.count || 0);
+      const ex = extraPayOfEntry(e);
+      const ck = settleCycleEnd(nm, e.date);
+      if (!byPlat[nm].cycles[ck]) byPlat[nm].cycles[ck] = { gross: 0, promo: 0, count: 0, extraPay: 0 };
+      const cy = byPlat[nm].cycles[ck];
+      cy.gross += g; cy.promo += p; cy.count += c; cy.extraPay += ex;
+      byPlat[nm].gross += g;
+      byPlat[nm].promo += p;
+      byPlat[nm].count += c;
+      byPlat[nm].extraPay += ex;
     }
 
     const rows = Object.keys(byPlat)
-      .map((nm) => calcPlatformTax(nm, byPlat[nm].gross, byPlat[nm].promo, byPlat[nm].count))
+      .map((nm) => calcPlatformTaxByCycles(nm, byPlat[nm]))
       .sort((a, b) => b.total - a.total);
 
     const totalIncome = rows.reduce((s, r) => s + r.total, 0);
@@ -8985,7 +9147,8 @@
           const wg = wkEntries.reduce((s, e) => s + Number(e.gross || 0), 0);
           const wp = wkEntries.reduce((s, e) => s + Number(e.promo || 0), 0);
           const wc = wkEntries.reduce((s, e) => s + Number(e.count || 0), 0);
-          const wkCalc = calcPlatformTax(r.name, wg, wp, wc);
+          const wkExtra = wkEntries.reduce((s, e) => s + extraPayOfEntry(e), 0);
+          const wkCalc = calcPlatformTax(r.name, wg, wp, wc, { extraPay: wkExtra, payDate: settlePayDate(r.name, dayRng.endStr) });
           if (r.isNextDay) {
             cumHtml = `
               <div class="stl-cum-box green">
@@ -9021,10 +9184,11 @@
               ${r.fee > 0 ? `<div class="stl-plat-kv"><span>익일 수수료 (${r.count}×${r.cfg.nextDayFeePerOrder})</span><span>-${fmtW(r.fee)}</span></div>` : ""}
               <div class="stl-plat-kv net"><span>익일 입금 예정 (공제 -${fmtW(r.ndPreDeduct + r.fee)})</span><span>${fmtW(r.ndNet)}</span></div>
             ` : `
-              <div class="stl-plat-kv"><span>소득세 (${r.cfg.incomeTaxRate}%)</span><span>-${fmtW(r.incTax)}</span></div>
-              <div class="stl-plat-kv"><span>주민세 (${r.cfg.localTaxRate}%)</span><span>-${fmtW(r.locTax)}</span></div>
+              <div class="stl-plat-kv"><span>소득세 (${r.incomeRateLabel})</span><span>-${fmtW(r.incTax)}</span></div>
+              <div class="stl-plat-kv"><span>주민세 (${r.localRateLabel})</span><span>-${fmtW(r.locTax)}</span></div>
               <div class="stl-plat-kv"><span>산재보험 (${r.cfg.indInsRate}%)</span><span>-${fmtW(r.indIns)}</span></div>
               <div class="stl-plat-kv"><span>고용보험 (${r.cfg.empInsRate}%)</span><span>-${fmtW(r.empIns)}</span></div>
+              ${r.extraPay > 0 ? `<div class="stl-plat-kv" style="color:var(--quiet);font-size:10.5px;"><span>산재·고용 기준 = 총배달료 (추가지급 ${fmtW(r.extraPay)} 포함)</span><span>${fmtW(r.insBase)}</span></div>` : ""}
               ${r.isNextDay && r.fee > 0 ? `<div class="stl-plat-kv"><span>익일 수수료 (${r.count}×${r.cfg.nextDayFeePerOrder})</span><span>-${fmtW(r.fee)}</span></div>` : ""}
               <div class="stl-plat-kv net"><span>정산 예정 (공제 -${fmtW(r.taxSum)})</span><span>${fmtW(r.net)}</span></div>
             `}
@@ -9039,7 +9203,7 @@
       }).join("");
     }
 
-    html += `<div class="stl-note">※ <strong>설정 → 플랫폼 관리 → 정산 설정</strong>에서 정산 방식·색상을 바꿀 수 있어요. 실제 입금액은 원단위 절사 등으로 소액 차이가 날 수 있습니다.</div>`;
+    html += `<div class="stl-note">※ <strong>설정 → 플랫폼 관리 → 정산 설정</strong>에서 정산 방식·색상을 바꿀 수 있어요. 원천세는 지급일 기준(2027-01-01 이후 지급분 소득세 2%·지방소득세 0.2%, 그 전 3%·0.3%)이고, 배플·쿠플 산재·고용보험은 총배달료(기본매출 + 이름에 '추가'가 든 미션·프로모션 항목) 기준이에요. 실제 입금액은 원단위 절사 등으로 소액 차이가 날 수 있습니다.</div>`;
 
     $("settlementBody").innerHTML = html;
     $("settlementModal").classList.add("open");
@@ -9419,7 +9583,7 @@
     const lm = new Image();
     lm.onload = () => { logoImg = lm; logoReady = true; if (userImg) renderSnsCanvas(); cb && cb(); };
     lm.onerror = () => { logoReady = true; cb && cb(); };
-    lm.src = "./icon-192.png?v=1.4.37";
+    lm.src = "./icon-192.png?v=1.4.38";
   }
 
   function initInputs() {
@@ -10163,13 +10327,41 @@
     }
     return hours;
   }
+  // v1.4.38 #2: bg=1 최소 다크 화면 제어 (head 스크립트가 첫 페인트 전에 html.dl-bg-boot 를 붙인다)
+  function bgBootDone(savedMsg, detailMsg) {
+    document.documentElement.classList.add("dl-bg-boot");
+    const icon = document.getElementById("dlBgIcon");
+    const title = document.getElementById("dlBgTitle");
+    const msg = document.getElementById("dlBgMsg");
+    const detail = document.getElementById("dlBgDetail");
+    if (icon) icon.style.display = "none";
+    if (title) title.textContent = "✅ 저장 완료!";
+    if (msg) msg.textContent = savedMsg;
+    if (detail) detail.textContent = detailMsg || "";
+  }
+  function bgBootFallback(dateStr, savedMsg, detailMsg) {
+    const icon = document.getElementById("dlBgIcon");
+    const title = document.getElementById("dlBgTitle");
+    const msg = document.getElementById("dlBgMsg");
+    const detail = document.getElementById("dlBgDetail");
+    const hint = document.getElementById("dlBgHint");
+    if (icon) icon.style.display = "none";
+    if (title) title.textContent = `✅ ${dateStr} 자동 저장 완료!`;
+    if (msg) msg.textContent = savedMsg;
+    if (detail) detail.textContent = detailMsg || "";
+    if (hint) hint.textContent = "이 창을 닫고 창달트랙으로 돌아가셔도 됩니다.";
+  }
+  function exitBgBoot() {
+    document.documentElement.classList.remove("dl-bg-boot");
+    window.__dlBgBoot = false;
+  }
   function importFromHash() {
     const h = location.hash || "";
     const m = h.match(/route=([A-Za-z0-9_-]+)/);
     if (!m) return;
     try {
       const data = JSON.parse(b64urlToUtf8(m[1]));
-      if (!data || !data.d || !Array.isArray(data.segs)) return;
+      if (!data || !data.d || !Array.isArray(data.segs)) { exitBgBoot(); return; }
       const dateStr = String(data.d);
       // Route object saved as-is, plus legacy aliases so the square map modal keeps working whether
       // 창달트랙 sends dist/dur/mk (v1.0.20) or km/sec/m (older).
@@ -10188,11 +10380,6 @@
       const durSec = typeof data.dur === "number" ? data.dur : (typeof data.sec === "number" ? data.sec : 0);
       try { savedHours = applyRouteHours(dateStr, durSec); } catch (e) { savedHours = 0; }
 
-      history.replaceState(null, "", location.pathname + location.search);
-      if (window.__cdl && typeof window.__cdl.rerender === "function") {
-        try { window.__cdl.rerender(); } catch (e) {}
-      }
-
       const parts = ["동선"];
       if (savedSales.length) parts.push("매출");
       if (savedHours) parts.push("운행시간");
@@ -10202,22 +10389,33 @@
       if (savedHours) detailBits.push(`운행 ${formatHoursLabel(savedHours)}`);
       const detailMsg = detailBits.join(" · ");
 
-      const isSilent = /(?:^|[#&?])bg=1(?:&|$)/.test(h);
-      toast(`✅ ${dateStr} ${savedMsg}`);
+      const isSilent = window.__dlBgBoot === true || /(?:^|[#&?])bg=1(?:&|$)/.test(h);
+      history.replaceState(null, "", location.pathname + location.search);
+
       if (isSilent) {
-        setTimeout(() => { try { window.close(); } catch (e) {} }, 700);
+        // v1.4.38 #2: 다크 최소 화면을 '✅ 저장 완료!'로 바꿔 100ms 만에 닫는다 (700ms → 100ms)
+        if (!window.__dlBgBoot) document.documentElement.classList.add("dl-bg-boot");
+        bgBootDone(savedMsg, detailMsg);
+        setTimeout(() => { try { window.close(); } catch (e) {} }, 100);
+        // window.close()가 막힌 브라우저용 폴백(900ms): 같은 화면에 안내 문구 + 날짜 표시
         setTimeout(() => {
-          const ov = document.createElement("div");
-          ov.style.cssText = "position:fixed;inset:0;z-index:10000;background:#0F172A;color:#F8FAFC;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-family:sans-serif;text-align:center;padding:24px;";
-          ov.innerHTML = `<div style="font-size:44px;">✅</div><div style="font-size:20px;font-weight:800;">${escHtml(dateStr)} 자동 저장 완료!</div><div style="font-size:15px;font-weight:700;color:#22E58B;">${savedMsg}</div>${detailMsg ? `<div style="font-size:13px;color:#94A3B8;line-height:1.5;">${escHtml(detailMsg)}</div>` : ""}<div style="font-size:14px;color:#94A3B8;">이 창을 닫고 창달트랙으로 돌아가셔도 됩니다.</div>`;
-          document.body.appendChild(ov);
+          bgBootFallback(dateStr, savedMsg, detailMsg);
+          if (window.__cdl && typeof window.__cdl.rerender === "function") {
+            try { window.__cdl.rerender(); } catch (e) {}
+          }
         }, 900);
-      } else {
-        setTimeout(() => {
-          if (typeof window.__openRouteForDate === "function") window.__openRouteForDate(dateStr);
-        }, 300);
+        return;
       }
+
+      if (window.__cdl && typeof window.__cdl.rerender === "function") {
+        try { window.__cdl.rerender(); } catch (e) {}
+      }
+      toast(`✅ ${dateStr} ${savedMsg}`);
+      setTimeout(() => {
+        if (typeof window.__openRouteForDate === "function") window.__openRouteForDate(dateStr);
+      }, 300);
     } catch (e) {
+      exitBgBoot();
       toast("경로 데이터를 읽지 못했어요");
     }
   }
