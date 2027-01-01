@@ -3535,7 +3535,7 @@
   </details>
 
   <details class="card acc-card">
-    <summary class="acc-head"><h2 class="section-title">앱 버전 · 업데이트 확인 <span class="section-note" id="appVersionLabel" style="margin-left:6px;">v1.4.39</span></h2></summary>
+    <summary class="acc-head"><h2 class="section-title">앱 버전 · 업데이트 확인 <span class="section-note" id="appVersionLabel" style="margin-left:6px;">v1.4.40</span></h2></summary>
     <div class="acc-body">
       <p class="settings-desc">새 버전이 나와도 저절로 바뀌지 않아요. 아래 버튼으로 확인하고, 원할 때만 업데이트할 수 있어요. 업데이트해도 이 폰에 저장된 기록은 그대로 남아요.</p>
       <div class="settings-btn-row">
@@ -8648,7 +8648,7 @@
 
   // ── 앱 버전 · 선택적 업데이트 ────────────────────────────────────────────
   // 버전을 올릴 때는 이 값과 version.json, sw.js의 버전을 함께 바꿉니다.
-  const APP_VERSION = "1.4.39";
+  const APP_VERSION = "1.4.40";
   const UPDATE_DISMISS_KEY = "dl_update_dismissed";
   const VERSION_URL = "./version.json";
   let latestRemoteVersion = "";
@@ -9459,6 +9459,7 @@
     <div id="snsResultArea" style="display:none;">
       <div class="sns-color-row" id="snsColorBtns" style="margin:8px 0 6px;">
         <button type="button" class="sns-seg-btn active" data-sns-color="white">화이트</button>
+        <button type="button" class="sns-seg-btn" data-sns-color="silver">실버</button>
         <button type="button" class="sns-seg-btn" data-sns-color="mint">민트</button>
         <button type="button" class="sns-seg-btn" data-sns-color="orange">오렌지</button>
         <button type="button" class="sns-seg-btn" data-sns-color="black">블랙</button>
@@ -9520,7 +9521,8 @@
     transition: transform 120ms ease, background 120ms ease;
   }
   .sns-mini-trigger:active { transform: scale(0.96); }
-  .sns-color-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .sns-color-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+  .sns-color-row .sns-seg-btn { padding: 8px 2px; font-size: 12px; }
   .sns-seg-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
   .sns-style-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
   .sns-seg-btn {
@@ -9557,7 +9559,7 @@
   const ctx = canvas.getContext("2d");
 
   let userImg = null;
-  let snsColor = "white"; // white | mint | orange | black
+  let snsColor = "white"; // v1.4.40: white(플랫) | silver(3D 광택) | mint | orange | black
   let snsLayout = "bottom-left"; // bottom-left | center
   let snsBlurOn = false;  // default OFF = raw sharp original photo
   let logoImg = null;
@@ -9566,7 +9568,10 @@
   let camFacing = "user";
 
   const PALETTES = {
-    white: { stops: ["#FFFFFF", "#FFFFFF", "#DCE2EC", "#EFF3F8", "#FFFFFF"], lip: "rgba(255,255,255,0.85)", extrude: "rgba(88,102,124,0.82)", drop: "rgba(0,0,0,0.58)", bevel: "rgba(28,38,56,0.54)", glint: "rgba(255,255,255,0.96)", scrim: "rgba(10, 12, 16, 0.36)", line: "rgba(255,255,255,0.68)", lineShadow: "rgba(0,0,0,0.48)", vigAlpha: 0.34 },
+    // v1.4.40: 화이트 = 플랫 순수 #FFFFFF (입체·3D·베벨·은빛 그라데이션·광택 전부 제거, 얇은 다크 그림자만)
+    white: { flat: true, face: "#FFFFFF", drop: "rgba(0,0,0,0.45)", scrim: "rgba(10, 12, 16, 0.36)", line: "rgba(255,255,255,0.85)", lineShadow: "rgba(0,0,0,0.38)", vigAlpha: 0.34 },
+    // v1.4.40: 기존 광택·입체 화이트를 '실버'로 이동 (스타일 그대로)
+    silver: { stops: ["#FFFFFF", "#FFFFFF", "#DCE2EC", "#EFF3F8", "#FFFFFF"], lip: "rgba(255,255,255,0.85)", extrude: "rgba(88,102,124,0.82)", drop: "rgba(0,0,0,0.58)", bevel: "rgba(28,38,56,0.54)", glint: "rgba(255,255,255,0.96)", scrim: "rgba(10, 12, 16, 0.36)", line: "rgba(255,255,255,0.68)", lineShadow: "rgba(0,0,0,0.48)", vigAlpha: 0.34 },
     mint:  { stops: ["#C0FFE0", "#5FFAB4", "#15D17E", "#34EB97", "#B8FFDE"], lip: "rgba(10,45,28,0.55)", extrude: "rgba(10,74,44,0.82)", drop: "rgba(0,0,0,0.56)", bevel: "rgba(6,58,34,0.54)", glint: "rgba(235,255,244,0.94)", scrim: "rgba(10, 14, 18, 0.22)", line: "rgba(160,255,212,0.72)", lineShadow: "rgba(0,0,0,0.46)", vigAlpha: 0.30 },
     orange:{ stops: ["#FFD2BA", "#FF8F5C", "#E8541A", "#FF703A", "#FFC4A3"], lip: "rgba(60,18,4,0.55)", extrude: "rgba(102,32,8,0.82)", drop: "rgba(0,0,0,0.56)", bevel: "rgba(74,24,6,0.56)", glint: "rgba(255,242,232,0.92)", scrim: "rgba(12, 14, 18, 0.22)", line: "rgba(255,192,160,0.72)", lineShadow: "rgba(0,0,0,0.46)", vigAlpha: 0.30 },
     black: { stops: ["#262C38", "#0E121A", "#3A4456", "#111620", "#222936"], lip: "rgba(255,255,255,0.68)", extrude: "rgba(220,226,236,0.78)", drop: "rgba(255,255,255,0.42)", bevel: "rgba(0,0,0,0.60)", glint: "rgba(255,255,255,0.34)", scrim: "rgba(255, 255, 255, 0.22)", line: "rgba(18,24,34,0.62)", lineShadow: "rgba(255,255,255,0.55)", vigAlpha: 0.16 }
@@ -9583,7 +9588,7 @@
     const lm = new Image();
     lm.onload = () => { logoImg = lm; logoReady = true; if (userImg) renderSnsCanvas(); cb && cb(); };
     lm.onerror = () => { logoReady = true; cb && cb(); };
-    lm.src = "./icon-192.png?v=1.4.39";
+    lm.src = "./icon-192.png?v=1.4.40";
   }
 
   function initInputs() {
@@ -9704,9 +9709,24 @@
     ctx.drawImage(off, 0, 0);
   }
 
-  // Strong 3D embossed glossy text supporting white / mint / orange / black palettes
+  // v1.4.40: 화이트(flat) = 순수 #FFFFFF 플랫 / 실버·민트·오렌지·블랙 = 3D 입체 광택
   function drawGlossyText(text, x, y, font, depth, align = "center") {
-    const pal = PALETTES[snsColor] || PALETTES.white;
+    const pal = PALETTES[snsColor] || PALETTES.silver;
+    if (pal.flat === true) {
+      // 입체·3D extrude·bevel·은빛 그라데이션·glint 없이 가독성용 얇은 다크 드롭 섀도우 + 순수 #FFFFFF 단색만
+      ctx.save();
+      ctx.font = font;
+      ctx.textAlign = align;
+      ctx.textBaseline = "middle";
+      ctx.shadowColor = "rgba(0,0,0,0.45)";
+      ctx.shadowOffsetX = 0;
+      ctx.shadowOffsetY = 2;
+      ctx.shadowBlur = Math.min(10, Math.max(6, 6 + depth * 0.7));
+      ctx.fillStyle = pal.face || "#FFFFFF";
+      ctx.fillText(text, x, y);
+      ctx.restore();
+      return;
+    }
     const tmp = document.createElement("canvas");
     tmp.width = 1080;
     tmp.height = 240;
@@ -9823,14 +9843,15 @@
   }
 
   function drawEmbossedLine(x1, y, x2, pal) {
+    const flat = pal && pal.flat === true;
     ctx.save();
-    ctx.strokeStyle = pal.lineShadow || "rgba(0,0,0,0.45)";
-    ctx.lineWidth = 3;
+    ctx.strokeStyle = (pal && pal.lineShadow) || "rgba(0,0,0,0.45)";
+    ctx.lineWidth = flat ? 2 : 3;
     ctx.beginPath();
-    ctx.moveTo(x1 + 1, y + 2);
-    ctx.lineTo(x2 + 1, y + 2);
+    ctx.moveTo(x1 + (flat ? 0 : 1), y + 2);
+    ctx.lineTo(x2 + (flat ? 0 : 1), y + 2);
     ctx.stroke();
-    ctx.strokeStyle = pal.line || "rgba(255,255,255,0.68)";
+    ctx.strokeStyle = (pal && pal.line) || "rgba(255,255,255,0.68)";
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(x1, y);
@@ -9862,7 +9883,7 @@
   function renderSnsCanvas() {
     initInputs();
     if (!userImg) return;
-    const pal = PALETTES[snsColor] || PALETTES.white;
+    const pal = PALETTES[snsColor] || PALETTES.silver;
     const s = calcDayStats();
     const W = 1080, H = 1350;
     ctx.clearRect(0, 0, W, H);
