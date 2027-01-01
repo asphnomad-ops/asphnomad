@@ -3535,7 +3535,7 @@
   </details>
 
   <details class="card acc-card">
-    <summary class="acc-head"><h2 class="section-title">앱 버전 · 업데이트 확인 <span class="section-note" id="appVersionLabel" style="margin-left:6px;">v1.4.38</span></h2></summary>
+    <summary class="acc-head"><h2 class="section-title">앱 버전 · 업데이트 확인 <span class="section-note" id="appVersionLabel" style="margin-left:6px;">v1.4.39</span></h2></summary>
     <div class="acc-body">
       <p class="settings-desc">새 버전이 나와도 저절로 바뀌지 않아요. 아래 버튼으로 확인하고, 원할 때만 업데이트할 수 있어요. 업데이트해도 이 폰에 저장된 기록은 그대로 남아요.</p>
       <div class="settings-btn-row">
@@ -8648,7 +8648,7 @@
 
   // ── 앱 버전 · 선택적 업데이트 ────────────────────────────────────────────
   // 버전을 올릴 때는 이 값과 version.json, sw.js의 버전을 함께 바꿉니다.
-  const APP_VERSION = "1.4.38";
+  const APP_VERSION = "1.4.39";
   const UPDATE_DISMISS_KEY = "dl_update_dismissed";
   const VERSION_URL = "./version.json";
   let latestRemoteVersion = "";
@@ -9583,7 +9583,7 @@
     const lm = new Image();
     lm.onload = () => { logoImg = lm; logoReady = true; if (userImg) renderSnsCanvas(); cb && cb(); };
     lm.onerror = () => { logoReady = true; cb && cb(); };
-    lm.src = "./icon-192.png?v=1.4.38";
+    lm.src = "./icon-192.png?v=1.4.39";
   }
 
   function initInputs() {
@@ -10248,6 +10248,8 @@
   }
   // Auto-save ONLY each platform's base delivery amount (gross) + count.
   // Existing promo/mission/memo on that entry stay untouched; other platforms are never touched.
+  // v1.4.39: 선택 필드 안전 수신 — sales[label] 에 보낸 키(amt / cnt)만 갱신하고,
+  // 보내지 않은 키(매출 OFF → amt 없음, 건수 OFF → cnt 없음)는 기존 값(또는 시드 값)을 그대로 보존한다.
   function applyRouteSales(dateStr, sales) {
     const saved = [];
     if (!sales || typeof sales !== "object" || Array.isArray(sales)) return saved;
@@ -10255,10 +10257,16 @@
     Object.keys(sales).forEach((rawKey, idx) => {
       const plat = String(rawKey || "").trim();
       const rec = sales[rawKey];
-      if (!plat || !rec || typeof rec !== "object") return;
-      const amt = Math.max(0, Math.round(toNum(rec.amt)));
-      const cnt = Math.max(0, Math.round(toNum(rec.cnt)));
-      if (!(amt > 0 || cnt > 0)) return;
+      if (!plat || !rec || typeof rec !== "object" || Array.isArray(rec)) return;
+      const hasAmt = Object.prototype.hasOwnProperty.call(rec, "amt") && rec.amt != null;
+      const hasCnt = Object.prototype.hasOwnProperty.call(rec, "cnt") && rec.cnt != null;
+      if (!hasAmt && !hasCnt) return;
+      const amt = hasAmt ? Math.max(0, Math.round(toNum(rec.amt))) : null;
+      const cnt = hasCnt ? Math.max(0, Math.round(toNum(rec.cnt))) : null;
+      // 둘 다 온 경우는 기존처럼 하나라도 > 0 이면 저장, 한쪽만 온 경우는 그 값이 > 0 일 때만 저장
+      if (hasAmt && !hasCnt && !(amt > 0)) return;
+      if (!hasAmt && hasCnt && !(cnt > 0)) return;
+      if (hasAmt && hasCnt && !(amt > 0 || cnt > 0)) return;
 
       const existing = loadLocalEntries().find((e) => e.date === dateStr && (e.platform || "기타") === plat);
       let payload;
@@ -10266,8 +10274,8 @@
         payload = Object.assign({}, existing);
         delete payload.id;
         delete payload.isSeed;
-        payload.gross = amt;
-        payload.count = cnt;
+        if (hasAmt) payload.gross = amt;   // v1.4.39: amt 를 보낸 경우에만 매출(기본금액) 갱신
+        if (hasCnt) payload.count = cnt;   // v1.4.39: cnt 를 보낸 경우에만 건수 갱신
         payload.updatedAt = stamp + idx;
         localStorage.setItem(ENTRY_PREFIX + existing.id, JSON.stringify(payload));
       } else {
@@ -10275,8 +10283,8 @@
         payload = {
           date: dateStr,
           platform: plat,
-          gross: amt,
-          count: cnt,
+          gross: hasAmt ? amt : (seed ? toNum(seed.gross != null ? seed.gross : seed.amount) : 0),
+          count: hasCnt ? cnt : (seed ? toNum(seed.count) : 0),
           promo: seed ? toNum(seed.promo) : 0,
           promos: seed && Array.isArray(seed.promos) ? seed.promos : [],
           memo: (seed && seed.memo) || "",
@@ -10290,16 +10298,17 @@
       if (window.__cdl && typeof window.__cdl.syncEntryToSheet === "function") {
         try { window.__cdl.syncEntryToSheet("upsert_entry", payload); } catch (e) {}
       }
-      saved.push({ platform: plat, amt, cnt });
+      saved.push({ platform: plat, amt: payload.gross, cnt: payload.count, amtSent: hasAmt, cntSent: hasCnt });
     });
     return saved;
   }
-  // Auto-save ONLY the day's driving hours. distance / startKm / endKm are carried over untouched.
-  function applyRouteHours(dateStr, durSec) {
-    const sec = toNum(durSec);
-    if (!(sec > 0)) return 0;
-    const hours = round2(sec / 3600);
-    if (!(hours > 0)) return 0;
+  // Auto-save the day's driving hours and/or distance.
+  // v1.4.39: 운행시간(sec)은 보낸 경우에만, 거리(km → 정수 km 반올림)는 syncKm === true 이고 km 가 숫자일 때만
+  // 갱신한다. 보내지 않은 값(hours / distance / startKm / endKm)은 기존 값을 그대로 보존한다.
+  function applyRouteRide(dateStr, durSec, km) {
+    const hasHours = typeof durSec === "number" && Number.isFinite(durSec) && durSec > 0 && round2(durSec / 3600) > 0;
+    const hasDist = typeof km === "number" && Number.isFinite(km);
+    if (!hasHours && !hasDist) return { hours: 0, distSynced: false, distance: 0 };
     const key = DAY_META_PREFIX + dateStr;
     let meta = null;
     try {
@@ -10315,9 +10324,11 @@
         endKm: toNum(seedRide.endKm)
       } : { hours: 0, distance: 0, startKm: 0, endKm: 0 };
     }
+    const hours = hasHours ? round2(durSec / 3600) : toNum(meta.hours);
+    const distance = hasDist ? Math.max(0, Math.round(km)) : toNum(meta.distance);
     const next = {
       hours,
-      distance: toNum(meta.distance), // preserved as-is
+      distance,
       startKm: toNum(meta.startKm),   // preserved as-is
       endKm: toNum(meta.endKm)        // preserved as-is
     };
@@ -10325,7 +10336,7 @@
     if (window.__cdl && typeof window.__cdl.syncRideToSheet === "function") {
       try { window.__cdl.syncRideToSheet(dateStr, next); } catch (e) {}
     }
-    return hours;
+    return { hours: hasHours ? hours : 0, distSynced: hasDist, distance: hasDist ? distance : 0 };
   }
   // v1.4.38 #2: bg=1 최소 다크 화면 제어 (head 스크립트가 첫 페인트 전에 html.dl-bg-boot 를 붙인다)
   function bgBootDone(savedMsg, detailMsg) {
@@ -10361,32 +10372,50 @@
     if (!m) return;
     try {
       const data = JSON.parse(b64urlToUtf8(m[1]));
-      if (!data || !data.d || !Array.isArray(data.segs)) { exitBgBoot(); return; }
+      if (!data || !data.d) { exitBgBoot(); return; }
       const dateStr = String(data.d);
-      // Route object saved as-is, plus legacy aliases so the square map modal keeps working whether
-      // 창달트랙 sends dist/dur/mk (v1.0.20) or km/sec/m (older).
-      const routeObj = Object.assign({}, data);
-      if (routeObj.km == null && routeObj.dist != null) routeObj.km = routeObj.dist;
-      if (routeObj.sec == null && routeObj.dur != null) routeObj.sec = routeObj.dur;
-      if (!Array.isArray(routeObj.m) && Array.isArray(routeObj.mk)) routeObj.m = routeObj.mk;
-      const all = loadRoutes();
-      all[dateStr] = routeObj;
-      saveRoutes(all);
+      // v1.4.39: 선택 필드 안전 수신 — segs 키가 있고 비어 있지 않을 때만 동선을 저장/덮어쓴다.
+      // 경로 OFF(segs 키 없음) · hasRoute === false · 빈 segs 이면 기존 dl_routes_v1[date]를 절대 건드리지 않는다.
+      const hasSegsKey = Object.prototype.hasOwnProperty.call(data, "segs");
+      const segsArr = Array.isArray(data.segs) ? data.segs : [];
+      const hasRoute = data.hasRoute !== false && hasSegsKey && segsArr.length > 0;
+      if (hasRoute) {
+        // Route object saved as-is, plus legacy aliases so the square map modal keeps working whether
+        // 창달트랙 sends dist/dur/mk (v1.0.20) or km/sec/m (older).
+        const routeObj = Object.assign({}, data);
+        if (routeObj.km == null && routeObj.dist != null) routeObj.km = routeObj.dist;
+        if (routeObj.sec == null && routeObj.dur != null) routeObj.sec = routeObj.dur;
+        if (!Array.isArray(routeObj.m) && Array.isArray(routeObj.mk)) routeObj.m = routeObj.mk;
+        const all = loadRoutes();
+        all[dateStr] = routeObj;
+        saveRoutes(all);
+      }
 
-      // v1.4.37 auto-save: sales (base amount + count only) and driving hours (never distance/km)
+      // v1.4.37 auto-save: sales (base amount + count only) and driving hours
+      // v1.4.39: 보낸 항목만 갱신 — sales 키 자체가 없으면 성과 기록 전부 보존, sec 없으면 운행시간 보존,
+      // syncKm === true && km 숫자일 때만 거리(정수 km 반올림) 갱신(구버전 APK 는 syncKm 이 없어 거리 무변경).
       let savedSales = [];
-      let savedHours = 0;
+      let ride = { hours: 0, distSynced: false, distance: 0 };
       try { savedSales = applyRouteSales(dateStr, data.sales); } catch (e) { savedSales = []; }
-      const durSec = typeof data.dur === "number" ? data.dur : (typeof data.sec === "number" ? data.sec : 0);
-      try { savedHours = applyRouteHours(dateStr, durSec); } catch (e) { savedHours = 0; }
+      const durSec = typeof data.sec === "number" ? data.sec : (typeof data.dur === "number" ? data.dur : null);
+      const kmVal = data.syncKm === true && typeof data.km === "number" ? data.km : null;
+      try { ride = applyRouteRide(dateStr, durSec, kmVal); } catch (e) { ride = { hours: 0, distSynced: false, distance: 0 }; }
 
-      const parts = ["동선"];
+      const parts = [];
+      if (hasRoute) parts.push("동선");
       if (savedSales.length) parts.push("매출");
-      if (savedHours) parts.push("운행시간");
-      const savedMsg = `${parts.join(" · ")} 저장 완료!`;
+      if (ride.hours) parts.push("운행시간");
+      if (ride.distSynced) parts.push("거리");
+      const savedMsg = parts.length ? `${parts.join(" · ")} 저장 완료!` : "변경 없음";
       const detailBits = [];
-      savedSales.forEach((s) => detailBits.push(`${s.platform} ${commaNum(s.amt)}원${s.cnt ? ` ${commaNum(s.cnt)}건` : ""}`));
-      if (savedHours) detailBits.push(`운행 ${formatHoursLabel(savedHours)}`);
+      savedSales.forEach((s) => {
+        const bits = [];
+        if (s.amtSent) bits.push(`${commaNum(s.amt)}원`);
+        if (s.cntSent) bits.push(`${commaNum(s.cnt)}건`);
+        detailBits.push(`${s.platform} ${bits.join(" ")}`);
+      });
+      if (ride.hours) detailBits.push(`운행 ${formatHoursLabel(ride.hours)}`);
+      if (ride.distSynced) detailBits.push(`거리 ${commaNum(ride.distance)} km`);
       const detailMsg = detailBits.join(" · ");
 
       const isSilent = window.__dlBgBoot === true || /(?:^|[#&?])bg=1(?:&|$)/.test(h);
@@ -10412,7 +10441,8 @@
       }
       toast(`✅ ${dateStr} ${savedMsg}`);
       setTimeout(() => {
-        if (typeof window.__openRouteForDate === "function") window.__openRouteForDate(dateStr);
+        // v1.4.39: 이번에 동선을 저장한 경우에만 배달경로 팝업을 연다(경로 OFF 전송이면 지도 없음)
+        if (hasRoute && typeof window.__openRouteForDate === "function") window.__openRouteForDate(dateStr);
       }, 300);
     } catch (e) {
       exitBgBoot();
