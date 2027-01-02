@@ -3535,7 +3535,7 @@
   </details>
 
   <details class="card acc-card">
-    <summary class="acc-head"><h2 class="section-title">앱 버전 · 업데이트 확인 <span class="section-note" id="appVersionLabel" style="margin-left:6px;">v1.4.40</span></h2></summary>
+    <summary class="acc-head"><h2 class="section-title">앱 버전 · 업데이트 확인 <span class="section-note" id="appVersionLabel" style="margin-left:6px;">v1.4.41</span></h2></summary>
     <div class="acc-body">
       <p class="settings-desc">새 버전이 나와도 저절로 바뀌지 않아요. 아래 버튼으로 확인하고, 원할 때만 업데이트할 수 있어요. 업데이트해도 이 폰에 저장된 기록은 그대로 남아요.</p>
       <div class="settings-btn-row">
@@ -8648,7 +8648,7 @@
 
   // ── 앱 버전 · 선택적 업데이트 ────────────────────────────────────────────
   // 버전을 올릴 때는 이 값과 version.json, sw.js의 버전을 함께 바꿉니다.
-  const APP_VERSION = "1.4.40";
+  const APP_VERSION = "1.4.41";
   const UPDATE_DISMISS_KEY = "dl_update_dismissed";
   const VERSION_URL = "./version.json";
   let latestRemoteVersion = "";
@@ -8952,6 +8952,41 @@
     if (String(payDateStr || "") >= WHT_RATE_CHANGE_DATE) return { incomeTaxRate: 2.0, localTaxRate: 0.2 };
     return { incomeTaxRate: 3.0, localTaxRate: 0.3 };
   }
+  // ── v1.4.41: 익일정산 선공제율 (지급일 기준) ──
+  // 원천세 3.3%→2.2%(-1.1%p) 인하와 같은 2027-01-01 지급분부터 익일 선공제도 5.0%→3.9%(-1.1%p).
+  // 익일정산 지급일 = 근무일 다음 날(주말·공휴일 없이 매일 지급 — 2027-01-01 근무분 1/2 토요일 입금 확인).
+  const ND_PREDEDUCT_RATE_BEFORE = 0.05;
+  const ND_PREDEDUCT_RATE_AFTER = 0.039;
+  function ndPreDeductRateForPayDate(payDateStr) {
+    return String(payDateStr || "") >= WHT_RATE_CHANGE_DATE ? ND_PREDEDUCT_RATE_AFTER : ND_PREDEDUCT_RATE_BEFORE;
+  }
+  function ndPayDateForWorkDate(dateStr) {
+    return dateStr ? addDays(dateStr, 1) : "";
+  }
+  function ndRateLabel(rate) {
+    return (Math.round(Number(rate) * 1000) / 10).toFixed(1) + "%"; // 0.039 → "3.9%", 0.05 → "5.0%"
+  }
+  // 일자별 익일정산 선공제 합계(일자별 반올림) + 적용 요율 목록
+  function ndPreDeductFromDays(days) {
+    let total = 0;
+    const rates = [];
+    Object.keys(days || {}).sort().forEach((d) => {
+      const g = Number(days[d] || 0);
+      if (g <= 0) return;
+      const rate = ndPreDeductRateForPayDate(ndPayDateForWorkDate(d));
+      total += Math.round(g * rate);
+      if (rates.indexOf(rate) < 0) rates.push(rate);
+    });
+    return { total, rates };
+  }
+  function ndPreDeductFromEntries(entries) {
+    const days = {};
+    for (const e of entries || []) {
+      if (!e || !e.date) continue;
+      days[e.date] = (days[e.date] || 0) + Number(e.gross || 0);
+    }
+    return ndPreDeductFromDays(days);
+  }
   // 정산 주기(지급 묶음): 익일정산·주정산은 수~화 주간(화요일 날짜), 일정산은 그날
   function settleCycleEnd(platName, dateStr) {
     const cfg = getCfg(platName);
@@ -8994,8 +9029,15 @@
     const empIns = Math.round(insBase * (Number(cfg.empInsRate) / 100) / 10) * 10; // 고용보험은 10원 단위 반올림(정산서 금액 일치)
     const fee = isNextDay ? (count * Number(cfg.nextDayFeePerOrder || 0)) : 0;
 
-    // For next_day split (verified 0~1원 error against actual deposits: 5.0% pre-deduct + per-order fee incl. VAT):
-    const ndPreDeduct = isNextDay ? Math.round(gross * 0.05) : 0;
+    // For next_day split (verified against actual deposits: pre-deduct % by payout date + per-order fee incl. VAT):
+    // v1.4.41: 2026-12-31 이전 지급분 5.0% / 2027-01-01 이후 지급분 3.9%. opts.ndPreDeduct·ndRates 가 오면(일자별 혼합 주간) 그 값을 우선 사용.
+    const ndDefaultRate = ndPreDeductRateForPayDate(o.ndPayDate !== undefined ? o.ndPayDate : o.payDate);
+    const ndPreDeduct = isNextDay
+      ? (o.ndPreDeduct !== undefined && o.ndPreDeduct !== null ? Math.max(0, Math.round(Number(o.ndPreDeduct))) : Math.round(gross * ndDefaultRate))
+      : 0;
+    const ndRates = isNextDay
+      ? (Array.isArray(o.ndRates) && o.ndRates.length ? o.ndRates.slice() : [ndDefaultRate])
+      : [];
     const ndIncTax = isNextDay ? trunc10(gross * (Number(cfg.incomeTaxRate) / 100)) : 0;
     const ndLocTax = isNextDay ? trunc10(ndIncTax * 0.1) : 0;
     const ndNet = isNextDay ? Math.max(0, gross - (ndPreDeduct + fee)) : 0;
@@ -9012,6 +9054,7 @@
       name: platName, cfg, gross, promo, count, total, extraPay, insBase, payDate: o.payDate || "",
       incTax, locTax, indIns, empIns, fee, taxSum, net,
       isNextDay, ndPreDeduct, ndNet, wkNet: wkReconcileNet, preDeductDiff,
+      ndRates, ndRateLabel: isNextDay ? ndRates.map(ndRateLabel).join("→") : "",
       ndIncTax, ndLocTax, wkIncTax, wkLocTax,
       incomeRateLabel: `${cfg.incomeTaxRate}%`, localRateLabel: `${cfg.localTaxRate}%`
     };
@@ -9020,12 +9063,25 @@
   // 기간(월·연)이 여러 정산 주기에 걸치면 주기별로 지급일 요율을 적용해 합산한다.
   function calcPlatformTaxByCycles(platName, agg) {
     const cycleKeys = Object.keys(agg.cycles || {}).sort();
+    const isNextDayPlat = getCfg(platName).type === "next_day";
     if (cycleKeys.length <= 1) {
       const ck = cycleKeys[0] || "";
-      return calcPlatformTax(platName, agg.gross, agg.promo, agg.count, {
+      const opts = {
         extraPay: agg.extraPay,
         payDate: ck ? settlePayDate(platName, ck) : ""
-      });
+      };
+      // v1.4.41: 익일정산 선공제는 근무일별 익일 지급일 기준 요율(12/31 이전 5.0% · 1/1 이후 3.9%)로 일자별 합산
+      if (isNextDayPlat) {
+        const dayMap = (agg.days && Object.keys(agg.days).length) ? agg.days : ((ck && agg.cycles && agg.cycles[ck] && agg.cycles[ck].days) || null);
+        if (dayMap) {
+          const nd = ndPreDeductFromDays(dayMap);
+          opts.ndPreDeduct = nd.total;
+          opts.ndRates = nd.rates;
+        } else if (ck) {
+          opts.ndPayDate = ndPayDateForWorkDate(ck); // 일자 정보가 없는 경우: 주기 끝(마지막 근무일)의 익일 지급일 기준
+        }
+      }
+      return calcPlatformTax(platName, agg.gross, agg.promo, agg.count, opts);
     }
     const sum = {
       name: platName, gross: agg.gross, promo: agg.promo, count: agg.count, total: agg.gross + agg.promo,
@@ -9034,17 +9090,29 @@
       ndPreDeduct: 0, ndNet: 0, wkNet: 0, preDeductDiff: 0, ndIncTax: 0, ndLocTax: 0
     };
     const rateOrder = [];
+    const ndRateOrder = [];
     let lastCfg = null, isNextDay = false;
     cycleKeys.forEach((ck) => {
       const c = agg.cycles[ck];
-      const r = calcPlatformTax(platName, c.gross, c.promo, c.count, { extraPay: c.extraPay, payDate: settlePayDate(platName, ck) });
+      const opts = { extraPay: c.extraPay, payDate: settlePayDate(platName, ck) };
+      if (isNextDayPlat && c.days) {
+        const nd = ndPreDeductFromDays(c.days);
+        opts.ndPreDeduct = nd.total;
+        opts.ndRates = nd.rates;
+      } else if (isNextDayPlat && ck) {
+        opts.ndPayDate = ndPayDateForWorkDate(ck);
+      }
+      const r = calcPlatformTax(platName, c.gross, c.promo, c.count, opts);
       ["incTax", "locTax", "indIns", "empIns", "fee", "taxSum", "net", "ndPreDeduct", "ndNet", "wkNet", "preDeductDiff", "ndIncTax", "ndLocTax"].forEach((k) => { sum[k] += r[k]; });
       lastCfg = r.cfg; isNextDay = r.isNextDay;
       if (!rateOrder.some((x) => x.income === r.cfg.incomeTaxRate)) rateOrder.push({ income: r.cfg.incomeTaxRate, local: r.cfg.localTaxRate });
+      (r.ndRates || []).forEach((rt) => { if (ndRateOrder.indexOf(rt) < 0) ndRateOrder.push(rt); });
     });
     sum.cfg = lastCfg;
     sum.isNextDay = isNextDay;
     sum.payDate = settlePayDate(platName, cycleKeys[cycleKeys.length - 1]);
+    sum.ndRates = ndRateOrder;
+    sum.ndRateLabel = isNextDay ? ndRateOrder.map(ndRateLabel).join("→") : "";
     if (rateOrder.length === 1) {
       sum.incomeRateLabel = `${rateOrder[0].income}%`;
       sum.localRateLabel = `${rateOrder[0].local}%`;
@@ -9102,13 +9170,15 @@
     const byPlat = {};
     for (const e of filtered) {
       const nm = e.platform || "기타";
-      if (!byPlat[nm]) byPlat[nm] = { gross: 0, promo: 0, count: 0, extraPay: 0, cycles: {} };
+      if (!byPlat[nm]) byPlat[nm] = { gross: 0, promo: 0, count: 0, extraPay: 0, cycles: {}, days: {} };
       const g = Number(e.gross || 0), p = Number(e.promo || 0), c = Number(e.count || 0);
       const ex = extraPayOfEntry(e);
       const ck = settleCycleEnd(nm, e.date);
-      if (!byPlat[nm].cycles[ck]) byPlat[nm].cycles[ck] = { gross: 0, promo: 0, count: 0, extraPay: 0 };
+      if (!byPlat[nm].cycles[ck]) byPlat[nm].cycles[ck] = { gross: 0, promo: 0, count: 0, extraPay: 0, days: {} };
       const cy = byPlat[nm].cycles[ck];
       cy.gross += g; cy.promo += p; cy.count += c; cy.extraPay += ex;
+      cy.days[e.date] = (cy.days[e.date] || 0) + g;
+      byPlat[nm].days[e.date] = (byPlat[nm].days[e.date] || 0) + g;
       byPlat[nm].gross += g;
       byPlat[nm].promo += p;
       byPlat[nm].count += c;
@@ -9148,7 +9218,8 @@
           const wp = wkEntries.reduce((s, e) => s + Number(e.promo || 0), 0);
           const wc = wkEntries.reduce((s, e) => s + Number(e.count || 0), 0);
           const wkExtra = wkEntries.reduce((s, e) => s + extraPayOfEntry(e), 0);
-          const wkCalc = calcPlatformTax(r.name, wg, wp, wc, { extraPay: wkExtra, payDate: settlePayDate(r.name, dayRng.endStr) });
+          const wkNd = ndPreDeductFromEntries(wkEntries); // v1.4.41: 주간 누적도 일자별 익일 지급일 요율(5.0%/3.9%)로 합산
+          const wkCalc = calcPlatformTax(r.name, wg, wp, wc, { extraPay: wkExtra, payDate: settlePayDate(r.name, dayRng.endStr), ndPreDeduct: wkNd.total, ndRates: wkNd.rates });
           if (r.isNextDay) {
             cumHtml = `
               <div class="stl-cum-box green">
@@ -9180,7 +9251,7 @@
               <span class="stl-val">${fmtW(r.total)} <span class="stl-pct">${fmtP(r.total, totalIncome)}</span></span>
             </div>
             ${isDayNextCycle && r.isNextDay ? `
-              <div class="stl-plat-kv"><span>익일 선공제 (5.0%)</span><span>-${fmtW(r.ndPreDeduct)}</span></div>
+              <div class="stl-plat-kv"><span>익일 선공제 (${r.ndRateLabel})</span><span>-${fmtW(r.ndPreDeduct)}</span></div>
               ${r.fee > 0 ? `<div class="stl-plat-kv"><span>익일 수수료 (${r.count}×${r.cfg.nextDayFeePerOrder})</span><span>-${fmtW(r.fee)}</span></div>` : ""}
               <div class="stl-plat-kv net"><span>익일 입금 예정 (공제 -${fmtW(r.ndPreDeduct + r.fee)})</span><span>${fmtW(r.ndNet)}</span></div>
             ` : `
@@ -9203,7 +9274,7 @@
       }).join("");
     }
 
-    html += `<div class="stl-note">※ <strong>설정 → 플랫폼 관리 → 정산 설정</strong>에서 정산 방식·색상을 바꿀 수 있어요. 원천세는 지급일 기준(2027-01-01 이후 지급분 소득세 2%·지방소득세 0.2%, 그 전 3%·0.3%)이고, 배플·쿠플 산재·고용보험은 총배달료(기본매출 + 이름에 '추가'가 든 미션·프로모션 항목) 기준이에요. 실제 입금액은 원단위 절사 등으로 소액 차이가 날 수 있습니다.</div>`;
+    html += `<div class="stl-note">※ <strong>설정 → 플랫폼 관리 → 정산 설정</strong>에서 정산 방식·색상을 바꿀 수 있어요. 원천세는 지급일 기준(2027-01-01 이후 지급분 소득세 2%·지방소득세 0.2%, 그 전 3%·0.3%)이고, 익일정산 선공제율도 지급일 기준으로 같은 날부터 5.0% → 3.9%로 내려갔어요(익일 지급일 = 근무일 다음 날). 배플·쿠플 산재·고용보험은 총배달료(기본매출 + 이름에 '추가'가 든 미션·프로모션 항목) 기준이에요. 실제 입금액은 원단위 절사 등으로 소액 차이가 날 수 있습니다.</div>`;
 
     $("settlementBody").innerHTML = html;
     $("settlementModal").classList.add("open");
@@ -9588,7 +9659,7 @@
     const lm = new Image();
     lm.onload = () => { logoImg = lm; logoReady = true; if (userImg) renderSnsCanvas(); cb && cb(); };
     lm.onerror = () => { logoReady = true; cb && cb(); };
-    lm.src = "./icon-192.png?v=1.4.40";
+    lm.src = "./icon-192.png?v=1.4.41";
   }
 
   function initInputs() {
